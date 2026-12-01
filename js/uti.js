@@ -216,7 +216,92 @@
   }
   function confereResposta(resp, dado, tol) { if (!(dado >= 0) || !isFinite(dado)) return false; return Math.abs(dado - resp) <= Math.max(0.05, Math.abs(resp) * (tol || 0.03)); }
 
-  var api = { pesoPredito: pesoPredito, PULMOES: PULMOES, ventilar: ventilar, amostra: amostra, alarmesVent: alarmesVent, PEEP_FIO2: PEEP_FIO2, frParaPaCO2: frParaPaCO2, irrs: irrs, DOPE: DOPE, DESMAME: DESMAME,
+  // ======================= Assistente de ventilação inicial (paciente) =======================
+  // Regras: Diretrizes Brasileiras de Ventilação Mecânica (AMIB/SBPT 2013), ARDSNet, GINA/GOLD, Brain Trauma Foundation.
+  var CONDICOES = {
+    padrao: { nome: 'Sem doença pulmonar (proteção)', vt: 6, vtF: '6–8', fr: 14, frF: '12–16', ie: 2, peep: 5, peepF: '5', spo2: '93–97%', pulmao: 'normal',
+      notas: ['Mesmo com pulmão normal, volume corrente pelo peso predito reduz lesão pulmonar.'] },
+    sdra: { nome: 'SDRA / hipoxemia grave', vt: 6, vtF: '4–8 (alvo 6)', fr: 20, frF: '20–35', ie: 2, peep: 10, peepF: 'pela tabela PEEP × FiO₂', spo2: '88–95% (PaO₂ 55–80 mmHg)', pulmao: 'sdra',
+      notas: ['Platô ≤ 30 e driving pressure ≤ 15 cmH₂O.', 'Hipercapnia permissiva (pH ≥ 7,20–7,25).', 'PaO₂/FiO₂ < 150: considerar posição prona (≥ 16 h/dia) e bloqueio neuromuscular nas primeiras 48 h, conforme a equipe.'] },
+    dpoc: { nome: 'DPOC exacerbada', vt: 6, vtF: '6–8', fr: 10, frF: '8–12', ie: 3, peep: 5, peepF: '5 (até ≈ 80% da auto-PEEP medida)', spo2: '88–92%', pulmao: 'obstrutivo', fluxo: '60–80 L/min',
+      notas: ['Tempo expiratório longo (I:E ≥ 1:3) para evitar auto-PEEP.', 'Corrigir o pH, não "normalizar" a PaCO₂ de um retentor crônico.', 'Medir auto-PEEP (pausa expiratória) e observar hipotensão por hiperinsuflação.'] },
+    asma: { nome: 'Asma grave', vt: 6, vtF: '6–8', fr: 10, frF: '8–12', ie: 4, peep: 5, peepF: '5', spo2: '93–95%', pulmao: 'obstrutivo', fluxo: '60–100 L/min',
+      notas: ['FR baixa e expiração muito longa (I:E 1:4–1:5); hipercapnia permissiva.', 'Platô < 30 cmH₂O; auto-PEEP pode causar hipotensão e barotrauma.', 'Broncodilatador por via inalatória no circuito.'] },
+    obeso: { nome: 'Obesidade', vt: 6, vtF: '6–8 (pelo peso PREDITO, não o real)', fr: 16, frF: '16–20', ie: 2, peep: 10, peepF: '8–12 ou mais', spo2: '93–97%', pulmao: 'obeso',
+      notas: ['Nunca calcular volume pelo peso real.', 'Cabeceira elevada / proclive; PEEP mais alta para evitar atelectasia.'] },
+    tce: { nome: 'TCE / hipertensão intracraniana', vt: 6, vtF: '6–8', fr: 16, frF: '14–20', ie: 2, peep: 5, peepF: '5–8', spo2: '≥ 94%', pulmao: 'normal',
+      notas: ['PaCO₂ alvo 35–40 mmHg: evitar hiperventilação, exceto herniação iminente (temporária).', 'Evitar hipotensão (PAS ≥ 100–110) e hipóxia; cabeceira 30°, cabeça alinhada.'] },
+    acidose: { nome: 'Acidose metabólica grave (ex.: cetoacidose, choque)', vt: 7, vtF: '6–8', fr: 24, frF: '20–30', ie: 2, peep: 5, peepF: '5', spo2: '93–97%', pulmao: 'normal',
+      notas: ['Manter a hiperventilação compensatória: volume-minuto próximo ao de antes da intubação.', 'Risco alto de piora da acidose e PCR durante a apneia da intubação.', 'Gasometria 20–30 min após ajustar.'] }
+  };
+  function arred10(v) { return Math.round(v / 10) * 10; }
+  // d: { altura, sexo, peso, cond, peepAtual, fio2Atual (0–1 ou %) }
+  function assistenteVM(d) {
+    var pp = pesoPredito(d.altura, d.sexo), K = CONDICOES[d.cond] || CONDICOES.padrao;
+    if (!pp) return null;
+    var vt = arred10(K.vt * pp), T = 60 / K.fr, ti = Math.round(T / (1 + K.ie) * 10) / 10, fluxo = Math.round(vt / 1000 / ti * 60);
+    var r = { pp: pp, cond: K, vt: vt, vtMin: arred10(4 * pp), vtMax: arred10(8 * pp), fr: K.fr, ti: ti, ie: K.ie, fluxo: fluxo, peep: K.peep, ve: vt * K.fr / 1000, alertas: [], tabela: null };
+    var f = d.fio2Atual > 1 ? d.fio2Atual / 100 : d.fio2Atual;
+    if (d.cond === 'sdra' && f > 0) {
+      var linha = PEEP_FIO2.filter(function (x) { return x[0] >= f - 1e-9; })[0] || PEEP_FIO2[PEEP_FIO2.length - 1];
+      r.tabela = linha; r.peep = parseFloat(String(linha[1]).split('–')[0]);
+    }
+    if (d.peepAtual != null && d.peepAtual >= 0) {
+      if (d.peepAtual < 5) r.alertas.push(['warn', 'PEEP atual de ' + d.peepAtual + ' cmH₂O está abaixo de 5: a PEEP mínima usual é 5 cmH₂O para evitar colapso alveolar.']);
+      if (d.cond === 'sdra' && d.peepAtual < r.peep) r.alertas.push(['bad', 'Na SDRA, PEEP de ' + d.peepAtual + ' provavelmente é insuficiente: sugerido ' + r.peep + ' cmH₂O ou mais (tabela PEEP × FiO₂).']);
+      if (d.cond === 'obeso' && d.peepAtual < 8) r.alertas.push(['warn', 'No obeso, PEEP de ' + d.peepAtual + ' tende a ser baixa (sugerido 8–12).']);
+      if (d.cond === 'tce' && d.peepAtual > 10) r.alertas.push(['warn', 'PEEP alta no TCE: pode reduzir o retorno venoso cerebral; monitorar PIC e PAM.']);
+      if ((d.cond === 'dpoc' || d.cond === 'asma') && d.peepAtual > 8) r.alertas.push(['warn', 'PEEP alta na doença obstrutiva pode piorar a hiperinsuflação se exceder a auto-PEEP.']);
+    }
+    if (d.peso > 0 && d.peso > pp * 1.3) r.alertas.push(['info', 'Peso real (' + Math.round(d.peso) + ' kg) bem acima do predito (' + Math.round(pp) + ' kg): o volume corrente segue o peso PREDITO.']);
+    return r;
+  }
+  var MEDS_UTI = {
+    midazolam: { nome: 'Midazolam', papel: 'Sedativo (benzodiazepínico)', inf: 'midazolam', sri: 'midazolam', sed: true,
+      alertas: ['Acumula em infusão prolongada, idosos, obesos e insuficiência renal/hepática: despertar lento.', 'Associado a delirium: preferir sedação leve (RASS 0 a −2) quando possível.'] },
+    fentanil: { nome: 'Fentanil', papel: 'Analgésico opioide (analgesia primeiro)', inf: 'fentanil', sri: 'fentanil', opi: true,
+      alertas: ['Rigidez torácica em bolus rápido.', 'Acumula em infusão prolongada; avaliar dor com BPS/CPOT; prevenir constipação.'] },
+    propofol: { nome: 'Propofol', papel: 'Sedativo hipnótico', inf: 'propofol', sri: 'propofol', sed: true,
+      alertas: ['Hipotensão frequente, sobretudo na indução.', 'Síndrome de infusão do propofol: evitar > 4 mg/kg/h por > 48 h.', 'Monitorar triglicerídeos; contar as calorias lipídicas (≈ 1,1 kcal/mL).', 'Técnica asséptica; trocar frasco e equipo a cada 12 h.'] },
+    dexmedetomidina: { nome: 'Dexmedetomidina', papel: 'Sedativo alfa-2 (sedação leve, preserva o drive)', inf: 'dexmedetomidina', sed: true, leve: true,
+      alertas: ['Bradicardia e hipotensão.', 'Sem efeito amnésico: inadequada para sedação profunda ou com bloqueador neuromuscular.'] },
+    cetamina: { nome: 'Cetamina', papel: 'Analgesia e sedação dissociativa; broncodilatadora', sri: 'cetamina', sed: true,
+      alertas: ['Taquicardia e aumento da PA; reações ao despertar (alucinações).', 'Escetamina (S+) tem cerca do dobro da potência da racêmica: conferir a apresentação.'] },
+    etomidato: { nome: 'Etomidato', papel: 'Indutor da intubação (estável hemodinamicamente)', sri: 'etomidato', bolus: true,
+      alertas: ['Dose única: causa supressão adrenal transitória; não usar em infusão.', 'Mioclonias na indução.'] },
+    succinilcolina: { nome: 'Succinilcolina', papel: 'Bloqueador neuromuscular despolarizante (intubação)', sri: 'succinilcolina', bolus: true, bnm: true, curto: true,
+      alertas: ['Efeito curto (≈ 5–10 min): a sedação e a analgesia contínuas precisam estar correndo logo após a intubação.',
+        'CONTRAINDICADA: hipercalemia, queimadura ou esmagamento após 24–72 h, rabdomiólise, doença neuromuscular, imobilização prolongada, história de hipertermia maligna.',
+        'Pode causar bradicardia (crianças, dose repetida), hipercalemia e fasciculações.'] },
+    rocuronio: { nome: 'Rocurônio', papel: 'Bloqueador neuromuscular adespolarizante', sri: 'rocuronio', bolus: true, bnm: true,
+      alertas: ['Paralisia por 30–60 min: o paciente não consegue mostrar dor nem despertar — garantir sedação e analgesia.', 'Reversão com sugamadex.'] },
+    cisatracurio: { nome: 'Cisatracúrio', papel: 'Bloqueador neuromuscular em infusão (SDRA grave)', bnm: true,
+      alertas: ['Exige sedação profunda (RASS −5) e modo ventilatório controlado.', 'Proteção ocular, mudança de decúbito e avaliação do bloqueio (TOF) conforme protocolo; prevenir fraqueza adquirida.'] },
+    noradrenalina: { nome: 'Noradrenalina', papel: 'Vasopressor (meta PAM ≥ 65 mmHg)', inf: 'noradrenalina', vaso: true,
+      alertas: ['Acesso central preferencial; risco de necrose por extravasamento.', 'Titular pela PAM; nunca interromper bruscamente.'] }
+  };
+  // Alertas da combinação de medicamentos com a condição e a PEEP
+  function alertasMedsVM(sel, cond) {
+    var a = [], tem = function (k) { return sel.indexOf(k) >= 0; }, M = MEDS_UTI;
+    var sed = sel.some(function (k) { return M[k] && M[k].sed; }), sedProf = sel.some(function (k) { return M[k] && M[k].sed && !M[k].leve; }),
+      opi = sel.some(function (k) { return M[k] && M[k].opi; }), bnmLongo = sel.some(function (k) { return M[k] && M[k].bnm && !M[k].curto; }), bnm = sel.some(function (k) { return M[k] && M[k].bnm; });
+    if (bnmLongo && !sedProf) a.push(['bad', 'Bloqueador neuromuscular SEM sedativo adequado: risco de o paciente ficar consciente e paralisado. Associar sedação (midazolam, propofol ou cetamina) e analgesia.']);
+    else if (bnm && !sedProf) a.push(['bad', 'Succinilcolina sem sedação contínua programada: o bloqueio acaba em minutos — iniciar sedoanalgesia logo após a intubação.']);
+    if (bnm && !opi) a.push(['warn', 'Bloqueio neuromuscular sem opioide: garantir analgesia (o paciente não consegue mostrar dor).']);
+    if (sed && opi) a.push(['info', 'Sedoanalgesia (sedativo + opioide): efeito somado na PA e no drive respiratório. Titular por metas (RASS e escala de dor) e fazer interrupção/redução diária conforme o protocolo.']);
+    if (tem('midazolam') && tem('propofol')) a.push(['warn', 'Dois sedativos (midazolam + propofol): hipotensão somada; rever a necessidade.']);
+    if (tem('dexmedetomidina') && bnm) a.push(['warn', 'Dexmedetomidina isolada não é sedação suficiente durante bloqueio neuromuscular.']);
+    if (tem('succinilcolina') && tem('rocuronio')) a.push(['info', 'Succinilcolina e rocurônio juntos: na sequência rápida usa-se um OU outro; conferir a prescrição.']);
+    if (tem('etomidato') && cond === 'acidose') a.push(['info', 'Paciente grave/séptico: etomidato causa supressão adrenal transitória — discutir alternativa (cetamina) com a equipe.']);
+    if (cond === 'asma' && !tem('cetamina')) a.push(['info', 'Asma grave: cetamina é opção de indução/sedação pelo efeito broncodilatador.']);
+    if (cond === 'tce' && (tem('propofol') || tem('midazolam'))) a.push(['warn', 'TCE: sedação ajuda a controlar a PIC, mas hipotensão é deletéria — monitorar PAM de perto.']);
+    if (sel.some(function (k) { return M[k] && (M[k].sed || M[k].bnm); }) && !tem('noradrenalina')) a.push(['info', 'Hipotensão após a intubação é comum (sedação + pressão positiva): PA a cada 5 min nos primeiros 30 min e vasopressor preparado.']);
+    if (cond === 'sdra' && bnm) a.push(['info', 'SDRA grave com bloqueio: modo controlado, sem esforço respiratório; associar posição prona se P/F < 150.']);
+    return a;
+  }
+  var METAS_SEDACAO = ['RASS alvo −2 a 0 na maioria dos pacientes (sedação leve); RASS −4/−5 só com indicação (bloqueio, SDRA grave inicial, HIC refratária).', 'Dor: BPS ≤ 5 ou CPOT < 3; analgesia antes da sedação.', 'Delirium: CAM-ICU a cada turno.', 'Gasometria arterial 20–30 min após os ajustes iniciais.'];
+
+  var api = { CONDICOES: CONDICOES, assistenteVM: assistenteVM, MEDS_UTI: MEDS_UTI, alertasMedsVM: alertasMedsVM, METAS_SEDACAO: METAS_SEDACAO, pesoPredito: pesoPredito, PULMOES: PULMOES, ventilar: ventilar, amostra: amostra, alarmesVent: alarmesVent, PEEP_FIO2: PEEP_FIO2, frParaPaCO2: frParaPaCO2, irrs: irrs, DOPE: DOPE, DESMAME: DESMAME,
     gasometria: gasometria, CASOS_GASO: CASOS_GASO, REGIOES_QUEIM: REGIOES_QUEIM, scq: scq, gravidadeQueim: gravidadeQueim, CODIGOS: CODIGOS, statusMeta: statusMeta,
     questaoCalculo: questaoCalculo, confereResposta: confereResposta };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
