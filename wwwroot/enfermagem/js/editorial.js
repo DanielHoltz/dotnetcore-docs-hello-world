@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
   var EDITORIAL = {
-    versao: '2026.12.8',
+    versao: '2026.12.9',
     data: '2026-12-01',
     contato: '',
     conselho: [
@@ -19,6 +19,7 @@
       'Correções são registradas no histórico com data e versão do conteúdo.', 'Relatos de erro enviados pelo app são triados pelo conselho; erros de dose têm prioridade máxima e são corrigidos e comunicados.',
       'Revisão completa periódica (sugestão: anual) e sempre que uma diretriz de referência for atualizada.'],
     historico: [
+      ['2026-12-01', '2026.12.9', 'Base científica ampliada: 36 temas (nova área materno-infantil e qualidade/segurança) e 49 fórmulas interativas. Pendente de revisão do conselho editorial.'],
       ['2026-12-01', '2026.12.8', 'Base técnico-científica: 20 temas de fisiologia, fisiopatologia e farmacologia com o porquê de cada cuidado e referências, 27 fórmulas clínicas interativas e glossário de 61 siglas. Pendente de revisão do conselho editorial.'],
       ['2026-12-01', '2026.12.7', 'Simulação ampliada: 26 casos clínicos (todas as áreas com casos) e 120 questões de quiz (12 por área), com explicação e fonte. Material de estudo — pendente de revisão do conselho editorial.'],
       ['2026-12-01', '2026.12.6', 'Simulação e treino como área separada com menu próprio: simuladores, 12 casos clínicos interativos, quiz de 10 áreas (60 questões com explicação e fonte), progresso por área. Material de estudo — pendente de revisão do conselho editorial.'],

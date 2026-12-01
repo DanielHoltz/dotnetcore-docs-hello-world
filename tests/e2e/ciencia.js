@@ -13,13 +13,13 @@ const path = require('path');
   await p.goto(base + '#/'); await p.waitForTimeout(500);
   await p.click('.pill[href="#/ciencia"]'); await p.waitForTimeout(500);
   ok('Abre a Base científica pela tela inicial, dentro da aba Protocolos', (await p.evaluate(() => location.hash)) === '#/ciencia' && /active/.test(await p.$eval('.tabbar a[href="#/protocolos"]', a => a.className)));
-  ok('Lista os 20 temas', (await p.$$('.ci-card')).length >= 20);
+  ok('Lista os 36 temas', (await p.$$('.ci-card')).length >= 36);
   await shot('v16-ciencia');
   await p.fill('#ci-q', 'potassio'); await p.waitForTimeout(150);
   ok('Busca de tema', (await p.$$('.ci-card')).length >= 1 && /Potássio/.test(await p.textContent('#ci-lista')));
   await p.fill('#ci-q', '');
   await p.click('.chipnav-b[data-f="resp"]'); await p.waitForTimeout(150);
-  ok('Filtro por área', (await p.$$('.ci-card')).length === 2);
+  ok('Filtro por área', (await p.$$('.ci-card')).length === 4);
   await p.click('.chipnav-b[data-f=""]');
 
   await p.goto(base + '#/ciencia/tema/oxigenacao'); await p.waitForTimeout(400);
@@ -53,7 +53,7 @@ const path = require('path');
   ok('Protocolo leva aos fundamentos científicos', (await p.getAttribute('.ci-ponte', 'href')) === '#/ciencia/tema/potassio');
   // menu lateral e busca rápida
   await p.click('#btn-menu'); await p.waitForTimeout(400);
-  ok('Menu lateral com a seção de conhecimento', (await p.$$('.gav-sec[data-sec="ciencia"] .gav-i')).length >= 23);
+  ok('Menu lateral com a seção de conhecimento', (await p.$$('.gav-sec[data-sec="ciencia"] .gav-i')).length >= 39);
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   await p.keyboard.press('/'); await p.waitForTimeout(300); await p.fill('#pal-q', 'frank-starling'); await p.waitForTimeout(400);
   ok('Busca rápida encontra o conteúdo científico', /Base científica/.test(await p.textContent('#pal-res')));
