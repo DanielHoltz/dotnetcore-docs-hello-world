@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
   var EDITORIAL = {
-    versao: '2026.12.10',
+    versao: '2026.12.11',
     data: '2026-12-01',
     contato: '',
     conselho: [
@@ -19,6 +19,7 @@
       'Correções são registradas no histórico com data e versão do conteúdo.', 'Relatos de erro enviados pelo app são triados pelo conselho; erros de dose têm prioridade máxima e são corrigidos e comunicados.',
       'Revisão completa periódica (sugestão: anual) e sempre que uma diretriz de referência for atualizada.'],
     historico: [
+      ['2026-12-01', '2026.12.11', 'Estudo: 7 trilhas guiadas, flashcards com revisão espaçada (4 baralhos), caderno de anotações, sequência de dias de estudo e ajuste do tamanho do texto.'],
       ['2026-12-01', '2026.12.10', 'Novo layout para celular, tablet e computador; EnfCalc como plataforma de prática, informação e estudo, com pilares na tela inicial e destaques do dia.'],
       ['2026-12-01', '2026.12.9', 'Base científica ampliada: 36 temas (nova área materno-infantil e qualidade/segurança) e 49 fórmulas interativas. Pendente de revisão do conselho editorial.'],
       ['2026-12-01', '2026.12.8', 'Base técnico-científica: 20 temas de fisiologia, fisiopatologia e farmacologia com o porquê de cada cuidado e referências, 27 fórmulas clínicas interativas e glossário de 61 siglas. Pendente de revisão do conselho editorial.'],
