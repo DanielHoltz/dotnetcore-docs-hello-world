@@ -15,7 +15,9 @@ const path = require('path');
   const ov0 = await p.evaluate(() => [...document.querySelectorAll('.tabbar a')].some(a => a.scrollWidth > a.clientWidth + 1));
   ok('Rótulos da barra cabem no celular', !ov0);
   await p.click('.tabbar a[href="#/uti"]'); await p.waitForTimeout(400);
-  ok('Aba UTI ativa e com simuladores', /active/.test(await p.$eval('.tabbar a[href="#/uti"]', a => a.className)) && (await p.$$('.tile')).length === 4);
+  ok('Aba UTI ativa só com ferramentas do plantão', /active/.test(await p.$eval('.tabbar a[href="#/uti"]', a => a.className)) && (await p.$$('.tile')).length === 4 &&
+    !(await p.$('#app .tile[href="#/ventilador"], #app .tile[href="#/monitor"], #app .card[href="#/ventilador"]')));
+  ok('Simulação aparece separada, depois do divisor', !!(await p.$('.sim-divisor + .sim-banner[href="#/simuladores"]')));
   if (out) await p.screenshot({ path: path.join(out, 'v9-uti.png'), fullPage: true });
 
   await p.click('.uti-hero'); await p.waitForTimeout(300);
@@ -54,7 +56,7 @@ const path = require('path');
 
   await p.click('#avm-sim'); await p.waitForTimeout(800);
   ok('Abre o simulador com os parâmetros', (await p.evaluate(() => location.hash)) === '#/ventilador' && (await p.inputValue('#vm-vt')) === '400' && (await p.inputValue('#vm-peep')) === '10');
-  ok('Ventilador dentro da aba UTI', /active/.test(await p.$eval('.tabbar a[href="#/uti"]', a => a.className)));
+  ok('Simulador marcado como ambiente de simulação', await p.$eval('body', b => b.classList.contains('modo-sim')) && /Simulador/.test(await p.textContent('#page-title')));
 
   const ov = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
   ok('Sem estouro de largura', !ov);

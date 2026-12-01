@@ -897,7 +897,7 @@
     e.push({ key: 'view:lab', href: '#/laboratorio', icon: '🧪', title: 'Valores laboratoriais', desc: 'Faixas de referência de exames', search: 'exames laboratorio valores referencia normais ' + CO.LAB.map(function (l) { return l[1]; }).join(' ') });
     e.push({ key: 'view:ecg', href: '#/ecg', icon: '📈', title: 'ECG básico', desc: 'Valores normais e ritmos', search: 'ecg eletrocardiograma ritmo arritmia ' + CO.RITMOS_ECG.map(function (r) { return r.nome; }).join(' ') });
     e.push({ key: 'view:avm', href: '#/assistente-vm', icon: '🫁', title: 'Assistente de ventilação inicial', desc: 'Invasiva, VNI e alto fluxo → parâmetros, doses e alertas', search: 'vni ventilacao nao invasiva bipap cpap ipap epap cateter nasal alto fluxo cnaf rox hacor edema agudo assistente ventilacao inicial parametros iniciais ventilador intubacao sedacao analgesia midazolam fentanil propofol succinilcolina rocuronio peep peso predito sdra dpoc asma' });
-    e.push({ key: 'view:vent', href: '#/ventilador', icon: '🫁', title: 'Ventilação mecânica (simulador)', desc: 'Curvas, mecânica, alarmes, PEEP/FiO₂, DOPE, desmame', search: 'ventilador ventilacao mecanica vm curvas pressao platô plato driving peep fio2 volume corrente sdra dope desmame tre irrs paco2' });
+    e.push({ key: 'view:vent', href: '#/ventilador', icon: '🎓', title: 'Simulador: ventilação mecânica', desc: 'Simulação para estudo — curvas, mecânica, alarmes, DOPE, desmame', search: 'ventilador ventilacao mecanica vm curvas pressao platô plato driving peep fio2 volume corrente sdra dope desmame tre irrs paco2' });
     e.push({ key: 'view:codigos', href: '#/codigos', icon: '⏱️', title: 'Códigos de emergência', desc: 'Sepse, AVC, IAM e Trauma com metas de tempo', search: 'codigo sepse avc iam infarto trauma porta agulha porta balao trombolise janela cronometro metas' });
     Object.keys(window.UTI.CODIGOS).forEach(function (k) { var c = window.UTI.CODIGOS[k]; e.push({ key: 'cod:' + k, href: '#/codigo/' + k, icon: c.icon, title: c.nome, desc: 'Código de emergência com metas de tempo', search: c.nome + ' codigo cronometro metas ' + k }); });
     [['view:uti', '#/uti', '🏥', 'Aba UTI', 'Simuladores e assistente de ventilação'], ['view:emergencia', '#/emergencia', '🧰', 'Central de emergência', 'PCR, códigos e atalhos'], ['view:pops', '#/pops', '📘', 'POPs de enfermagem', 'Procedimentos passo a passo'],
@@ -906,8 +906,9 @@
     ].forEach(function (v) { e.push({ key: v[0], href: v[1], icon: v[2], title: v[3], desc: v[4], search: v[3] + ' ' + v[4] }); });
     e.push({ key: 'view:gaso', href: '#/gasometria', icon: '🧪', title: 'Interpretar gasometria', desc: 'Distúrbio, compensação, ânion gap', search: 'gasometria acidose alcalose metabolica respiratoria winter anion gap ph paco2 hco3 bicarbonato' });
     e.push({ key: 'view:queim', href: '#/queimados', icon: '🔥', title: 'Queimados: mapa corporal', desc: 'Regra dos nove e Parkland', search: 'queimado queimadura regra dos nove scq superficie corporal queimada parkland' });
-    e.push({ key: 'view:monitor', href: '#/monitor', icon: '📈', title: 'Monitor cardíaco (ECG ao vivo)', desc: '14 ritmos simulados', search: 'monitor ecg ritmo arritmia fibrilacao taquicardia bav assistolia simulador' });
-    e.push({ key: 'view:treino', href: '#/treino', icon: '🎓', title: 'Treino', desc: 'Ritmos, gasometria e cálculos com pontuação', search: 'treino quiz estudo simulado exercicio pratica pontuacao' });
+    e.push({ key: 'view:monitor', href: '#/monitor', icon: '🎓', title: 'Simulador: monitor cardíaco', desc: 'Simulação para estudo — 14 ritmos', search: 'monitor ecg ritmo arritmia fibrilacao taquicardia bav assistolia simulador' });
+    e.push({ key: 'view:treino', href: '#/treino', icon: '🎓', title: 'Treino', desc: 'Simulação para estudo — ritmos, gasometria e cálculos com pontuação' });
+    e.push({ key: 'view:sims', href: '#/simuladores', icon: '🎓', title: 'Simulação e treino', desc: 'Simuladores de ventilação e monitor, casos e quiz', search: 'simulacao simulador treino estudo ventilador monitor quiz casos', search: 'treino quiz estudo simulado exercicio pratica pontuacao' });
     e.push({ key: 'view:antimicrobianos', href: '#/antimicrobianos', icon: '🦠', title: 'Antibióticos e resistência', desc: 'Tipo de infecção, bactéria e antibiograma → indicações', search: 'antibiotico antimicrobiano resistencia bacteria antibiograma mrsa vre esbl kpc ndm carbapenem pseudomonas acinetobacter clostridium infeccao cultura isolamento precaucao contato' });
     e.push({ key: 'view:infusao', href: '#/infusao', icon: '🫀', title: 'Infusão contínua / DVA', desc: 'mcg/kg/min ↔ mL/h', search: 'droga vasoativa noradrenalina dobutamina sedacao bomba' });
     CALCS.forEach(function (c) { e.push({ key: 'calc:' + c.id, href: '#/calc/' + c.id, icon: c.icon, title: c.title, desc: c.desc, search: c.title + ' ' + c.desc }); });
@@ -1055,9 +1056,10 @@
         tileG('#/escalas', '📋', 'Escalas', D.SCALES.length + ' escalas clínicas', '#c2410c') +
       '</div>' +
       '<div class="pills">' +
-        '<a class="pill" href="#/codigos">⏱️ Códigos</a><a class="pill" href="#/ventilador">🫁 Ventilador</a><a class="pill" href="#/monitor">📈 Monitor</a><a class="pill" href="#/gasometria">🧪 Gasometria</a><a class="pill" href="#/treino">🎓 Treino</a><a class="pill" href="#/antimicrobianos">🦠 Antibióticos e resistência</a><a class="pill" href="#/processo-enfermagem">🧾 Processo de Enfermagem</a><a class="pill" href="#/pops">📘 POPs</a><a class="pill" href="#/laboratorio">🧪 Exames</a><a class="pill" href="#/ecg">📈 ECG</a><a class="pill" href="#/classes">🧭 Classes</a><a class="pill" href="#/emergencia">🚑 Emergência</a><a class="pill" href="#/compatibilidade">🔗 Interações</a>' +
+        '<a class="pill" href="#/codigos">⏱️ Códigos</a><a class="pill" href="#/assistente-vm">🫁 Ventilação inicial</a><a class="pill" href="#/gasometria">🧪 Gasometria</a><a class="pill" href="#/queimados">🔥 Queimados</a><a class="pill" href="#/antimicrobianos">🦠 Antibióticos e resistência</a><a class="pill" href="#/processo-enfermagem">🧾 Processo de Enfermagem</a><a class="pill" href="#/pops">📘 POPs</a><a class="pill" href="#/laboratorio">🧪 Exames</a><a class="pill" href="#/ecg">📈 ECG</a><a class="pill" href="#/classes">🧭 Classes</a><a class="pill" href="#/emergencia">🚑 Emergência</a><a class="pill" href="#/compatibilidade">🔗 Interações</a>' +
         '<a class="pill" href="#/hipodermoclise">💧 Hipodermóclise</a><a class="pill" href="#/sbar">📝 Passagem SBAR</a><a class="pill" href="#/ferramentas">⚙️ Mais</a>' +
       '</div>' +
+      simBanner() +
       secT('Por área de atuação') +
       '<div class="hscroll">' + MOD.MODULOS.map(function (m) {
         return '<a class="mod-c" href="#/modulo/' + m.id + '"><span class="mod-ic">' + m.icon + '</span><b>' + esc(m.nome) + '</b><small>' + esc(m.desc) + '</small></a>';
@@ -1250,7 +1252,7 @@
   // ---- ECG básico ----
   function viewECG() {
     setHeader('ECG básico', true);
-    $app.innerHTML = '<p class="lead">Leitura sistemática e reconhecimento dos principais ritmos. Apoio ao reconhecimento: a interpretação final é médica.</p><a class="btn" href="#/monitor">🖥️ Abrir monitor com ritmos ao vivo</a>' +
+    $app.innerHTML = '<p class="lead">Leitura sistemática e reconhecimento dos principais ritmos. Apoio ao reconhecimento: a interpretação final é médica.</p><a class="btn ghost sim-btn" href="#/monitor">🎓 Ver os ritmos no simulador</a>' +
       '<div class="sec"><h3>📏 Valores normais e papel</h3>' + CO.ECG_NORMAIS.map(function (n) { return '<div class="lab-r"><span>' + esc(n[0]) + '</span><b>' + esc(n[1]) + '</b></div>'; }).join('') + '</div>' +
       '<div class="sec"><h3>🧭 Leitura em 5 passos</h3><ol class="steps"><li>Frequência (regular? 300 ÷ quadrados grandes).</li><li>Ritmo: regular ou irregular?</li><li>Onda P antes de cada QRS?</li><li>PR e QRS (estreito &lt; 0,12 s ou largo?).</li><li>Segmento ST e onda T (supra ou infra?).</li></ol></div>' +
       '<h3 class="sub-h">Ritmos</h3><div class="am-ops">' + CO.RITMOS_ECG.map(function (r) {
@@ -1340,7 +1342,7 @@
 
   // ---------------- Ventilador mecânico ----------------
   function viewVentilador() {
-    setHeader('Ventilação mecânica', true);
+    setHeader('Simulador · Ventilação', true);
     var st = store.get('vmEstado', { modo: 'vcv', vt: 420, pinsp: 14, fr: 16, ti: 1.0, peep: 8, fio2: 40, pausa: 0.2, pulmao: 'normal', C: 50, R: 10, altura: 170, sexo: 'm' });
     $app.innerHTML = '<p class="lead">Simulador de ventilação mecânica: ajuste os parâmetros e o pulmão e veja as curvas de pressão, fluxo e volume ciclo a ciclo, a mecânica respiratória e os alarmes de ventilação protetora.</p>' +
       '<section class="vm-tela"><div class="vm-topo"><span class="vm-modo" id="vm-modo-t">VCV</span><span id="vm-pulmao-t"></span><span class="vm-led" id="vm-led"></span></div>' +
@@ -1544,7 +1546,7 @@
   // ---------------- Monitor cardíaco ----------------
   function viewMonitor(tipo) {
     var T = GR.ECG_TIPOS, atual = T.filter(function (x) { return x[0] === tipo; })[0] || T[0];
-    setHeader('Monitor cardíaco', true);
+    setHeader('Simulador · Monitor', true);
     var info = CO.RITMOS_ECG.filter(function (r) { return r.nome === atual[1]; })[0];
     $app.innerHTML = '<section class="mon"><div class="mon-topo"><span>II</span><span>25 mm/s</span><span class="mon-fc"><small>FC</small><b id="mon-fc">' + (atual[2] ? atual[2] : '---') + '</b><i class="mon-cor" id="mon-cor">♥</i></span></div><canvas id="mon-cv" aria-label="Traçado de ECG simulado: ' + esc(atual[1]) + '"></canvas>' +
       '<div class="mon-base"><b id="mon-nome">' + esc(atual[1]) + '</b><button type="button" class="linklike" id="mon-esconder">ocultar nome (treino)</button><label class="mon-som"><input type="checkbox" id="mon-som"> 🔊 bip</label></div></section>' +
@@ -1562,7 +1564,7 @@
   function salvaPlacar(modo, p) { var t = store.get('treino', {}); t[modo] = p; store.set('treino', t); }
   function viewTreino(modo) {
     if (!modo) {
-      setHeader('Treino', true);
+      setHeader('Treino · Simulação', true);
       var mods = [['ritmo', '📈', 'Identifique o ritmo', 'Monitor ao vivo com 14 ritmos'], ['gaso', '🧪', 'Interprete a gasometria', 'Casos clínicos de distúrbio ácido-base'], ['calculo', '🧮', 'Cálculo rápido', 'Gotejamento, regra de três, bomba e DVA']];
       $app.innerHTML = '<p class="lead">Treine no plantão tranquilo ou na faculdade. Cada acerto soma pontos; a sequência de acertos vale recorde.</p><div class="cod-grid">' + mods.map(function (m) {
         var p = placar(m[0]); return '<a class="cod-tile" href="#/treino/' + m[0] + '"><span class="cod-ic">' + m[1] + '</span><b>' + esc(m[2]) + '</b><small>' + esc(m[3]) + '</small><small class="tr-rec">🏆 recorde ' + p.best + ' · ' + (p.total ? Math.round(p.acertos / p.total * 100) + '% de acerto' : 'novo') + '</small></a>';
@@ -1622,24 +1624,44 @@
   }
 
   // ---------------- Aba UTI: hub ----------------
+  function simBanner(curto) {
+    return '<a class="sim-banner" href="#/simuladores"><span class="sim-tag">SIMULAÇÃO</span><span class="sim-ic">🎓</span><span class="sim-t"><b>Simulação e treino</b><small>' +
+      (curto ? 'Ventilador, monitor e quiz — para estudo' : 'Simulador de ventilação, monitor com 14 ritmos, casos de gasometria e cálculo — ambiente de estudo, separado das ferramentas do plantão') + '</small></span><span class="chev">›</span></a>';
+  }
   function viewUTI() {
-    setHeader('UTI e simuladores', false);
+    setHeader('UTI', false);
     var a = store.get('avmEstado', null), cs = store.get('codigos', {}), ativos = Object.keys(cs).filter(function (k) { return cs[k] && cs[k].inicio && !cs[k].fim; });
     $app.innerHTML =
+      '<p class="lead">Ferramentas para o paciente crítico, à beira do leito.</p>' +
       '<a class="uti-hero" href="#/assistente-vm"><span class="uti-hero-ic">🫁</span><span class="uti-hero-t"><small>ASSISTENTE DO PACIENTE</small><b>Ventilação inicial e sedoanalgesia</b>' +
-        '<span>' + (a && a.altura ? 'Último: ' + esc((U.CONDICOES[a.cond] || {}).nome || '') + ' · ' + esc((a.meds || []).map(function (k) { return U.MEDS_UTI[k].nome; }).join(', ') || 'sem medicações') : 'Dados do paciente → parâmetros do ventilador, doses, vazões e alertas das combinações') + '</span></span><span class="chev">›</span></a>' +
+        '<span>' + (a && a.altura ? 'Último: ' + esc((U.CONDICOES[a.cond] || {}).nome || '') + ' · ' + esc((a.meds || []).map(function (k) { return U.MEDS_UTI[k].nome; }).join(', ') || 'sem medicações') : 'Dados do paciente → parâmetros do ventilador, VNI, alto fluxo, doses, vazões e alertas') + '</span></span><span class="chev">›</span></a>' +
       (ativos.length ? '<div class="alert bad">⏱️ ' + ativos.map(function (k) { return '<a href="#/codigo/' + k + '">' + esc(U.CODIGOS[k].nome) + ' em andamento</a>'; }).join(' · ') + '</div>' : '') +
-      '<div class="sec-t"><h2>Simuladores</h2></div><div class="tiles">' +
-        tileG('#/ventilador', '🫁', 'Ventilador', 'Curvas, mecânica e alarmes', '#0ea5e9') + tileG('#/monitor', '📈', 'Monitor cardíaco', '14 ritmos ao vivo', '#22c55e') +
-        tileG('#/gasometria', '🧪', 'Gasometria', 'Interpretação passo a passo', '#a855f7') + tileG('#/queimados', '🔥', 'Queimados', 'Mapa corporal e Parkland', '#f97316') + '</div>' +
-      '<div class="sec-t"><h2>Treino</h2><a class="sec-a" href="#/treino">Ver placar ›</a></div><div class="pills">' +
-        '<a class="pill" href="#/treino/ritmo">📈 Identifique o ritmo</a><a class="pill" href="#/treino/gaso">🧪 Gasometria</a><a class="pill" href="#/treino/calculo">🧮 Cálculo rápido</a></div>' +
-      '<div class="sec-t"><h2>Ferramentas da UTI</h2></div><div class="list">' +
-        card('#/infusao', '🫀', 'Drogas vasoativas e sedação em bomba', 'mcg/kg/min ↔ mL/h', 'view:infusao') + card('#/sri', '💉', 'Intubação — sequência rápida', 'Doses por peso e checklist', 'view:sri') +
-        card('#/codigos', '⏱️', 'Códigos de emergência', 'Sepse, AVC, IAM, Trauma', 'view:codigos') + card('#/pcr', '🚨', 'Modo PCR guiado', 'Algoritmo AHA', 'view:pcr') +
+      secT('🩺 Ferramentas do plantão') + '<div class="tiles">' +
+        tileG('#/infusao', '🫀', 'Drogas vasoativas', 'mcg/kg/min ↔ mL/h', '#e11d48') + tileG('#/gasometria', '🧪', 'Gasometria', 'Interpretação passo a passo', '#a855f7') +
+        tileG('#/codigos', '⏱️', 'Códigos', 'Sepse, AVC, IAM, Trauma', '#f59e0b') + tileG('#/queimados', '🔥', 'Queimados', 'Mapa corporal e Parkland', '#f97316') + '</div>' +
+      '<div class="list">' +
+        card('#/sri', '💉', 'Intubação — sequência rápida', 'Doses por peso e checklist', 'view:sri') + card('#/pcr', '🚨', 'Modo PCR guiado', 'Algoritmo AHA', 'view:pcr') +
+        card('#/calc/relacao-pf', '🫁', 'Relação P/F', 'PaO₂/FiO₂', 'calc:relacao-pf') + card('#/calc/peso-predito', '📏', 'Peso predito', 'Para volume corrente', 'calc:peso-predito') +
         card('#/escala/rass', '📋', 'RASS', 'Sedação e agitação', 'escala:rass') + card('#/escala/cam-icu', '📋', 'CAM-ICU', 'Delirium', 'escala:cam-icu') +
         card('#/escala/bps', '📋', 'BPS', 'Dor no paciente ventilado', 'escala:bps') + card('#/escala/sofa', '📋', 'SOFA', 'Disfunção orgânica', 'escala:sofa') +
-        card('#/protocolo/pav', '🛡️', 'Prevenção de PAV', 'Bundle do ventilador', 'prot:pav') + card('#/antimicrobianos', '🦠', 'Antibióticos e resistência', 'Infecção + antibiograma') + '</div>';
+        card('#/protocolo/pav', '🛡️', 'Prevenção de PAV', 'Bundle do ventilador', 'prot:pav') + card('#/antimicrobianos', '🦠', 'Antibióticos e resistência', 'Infecção + antibiograma') +
+        card('#/ecg', '💓', 'ECG básico', 'Valores normais e ritmos', 'view:ecg') + card('#/laboratorio', '🧪', 'Valores laboratoriais', 'Faixas de referência', 'view:lab') + '</div>' +
+      '<div class="sim-divisor"><span>Área de estudo</span></div>' + simBanner();
+  }
+
+  // ---------------- Simulação e treino: área separada ----------------
+  function viewSimuladores() {
+    setHeader('Simulação e treino', false);
+    $app.innerHTML =
+      '<div class="sim-aviso"><b>🎓 Ambiente de simulação</b><span>Tudo aqui é para estudo e treino: pulmões, ritmos e casos são simulados. Para o paciente real, use as ferramentas do plantão.</span></div>' +
+      secT('Simuladores') + '<div class="sim-grade">' +
+        '<a class="sim-card" href="#/ventilador"><span class="sim-tag">SIMULADOR</span><span class="sim-big">🫁</span><b>Ventilação mecânica</b><small>Modos VCV/PCV, curvas de pressão, fluxo e volume, mecânica, alarmes, DOPE e desmame</small></a>' +
+        '<a class="sim-card" href="#/monitor"><span class="sim-tag">SIMULADOR</span><span class="sim-big">📈</span><b>Monitor cardíaco</b><small>14 ritmos ao vivo com som de QRS — reconheça arritmias</small></a>' + '</div>' +
+      secT('Treino com pontuação', '<a class="sec-a" href="#/treino">Placar ›</a>') + '<div class="sim-grade">' +
+        [['ritmo', '📈', 'Identifique o ritmo'], ['gaso', '🧪', 'Casos de gasometria'], ['calculo', '🧮', 'Cálculo rápido']].map(function (m) { var p = placar(m[0]);
+          return '<a class="sim-card mini" href="#/treino/' + m[0] + '"><span class="sim-big">' + m[1] + '</span><b>' + esc(m[2]) + '</b><small>🏆 recorde ' + (p.best || 0) + '</small></a>'; }).join('') + '</div>' +
+      '<div class="sim-divisor"><span>Ferramentas do plantão</span></div>' +
+      '<div class="list">' + card('#/uti', '🏥', 'Voltar para as ferramentas da UTI', 'Assistente de ventilação, DVA, gasometria, escalas') + card('#/emergencia', '🧰', 'Central de emergência', 'PCR, códigos e suporte imediato') + '</div>';
   }
 
   // ---------------- Assistente: ventilação inicial + medicações ----------------
@@ -1681,7 +1703,7 @@
         linhaVM('Tempo inspiratório', fmt(r.ti, 1) + ' s', 'I:E 1:' + r.ie) + linhaVM('Fluxo (VCV)', r.fluxo + ' L/min', K.fluxo || 'ajustar ao conforto') + linhaVM('Volume-minuto', fmt(r.ve, 1) + ' L/min', '') +
         linhaVM('Peso predito', fmt(r.pp, 1) + ' kg', 'VT 4–8: ' + r.vtMin + '–' + r.vtMax + ' mL') + linhaVM('Limites', 'Platô ≤ 30', 'driving pressure ≤ 15') +
         '</div>' + (r.alertas.length ? '<div class="vm-alarmes">' + r.alertas.map(function (a) { return '<div class="vm-al vm-al-' + (a[0] === 'info' ? 'ok' : a[0]) + '">' + (a[0] === 'bad' ? '🔴 ' : a[0] === 'warn' ? '🟡 ' : 'ℹ️ ') + esc(a[1]) + '</div>'; }).join('') + '</div>' : '') + '</section>' +
-        '<div class="ref-btns"><button class="btn" id="avm-sim" type="button">🫁 Abrir no simulador com estes parâmetros</button><button class="btn ghost" id="avm-copy" type="button">📋 Copiar plano</button></div>' +
+        '<div class="ref-btns"><button class="btn ghost sim-btn" id="avm-sim" type="button">🎓 Treinar no simulador com estes parâmetros</button><button class="btn ghost" id="avm-copy" type="button">📋 Copiar plano</button></div>' +
         '<div class="sec"><h3>📌 Particularidades: ' + esc(K.nome) + '</h3><ul class="pcr-list">' + K.notas.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>';
       var hInv = h; h = '';
       // medicações
@@ -1807,8 +1829,8 @@
       '<a class="btn pcr-start" href="#/pcr">🚨 MODO PCR</a>' +
       '<h2>⏱️ Códigos de emergência</h2><div class="cod-grid">' + Object.keys(window.UTI.CODIGOS).map(function (k) { var c = window.UTI.CODIGOS[k], at = cs[k] && cs[k].inicio && !cs[k].fim;
         return '<a class="cod-tile' + (at ? ' ativo' : '') + '" href="#/codigo/' + k + '"><span class="cod-ic">' + c.icon + '</span><b>' + esc(c.nome.replace('Código ', '')) + '</b><small>' + (at ? '⏱️ em andamento' : 'metas cronometradas') + '</small></a>'; }).join('') + '</div>' +
-      '<h2>🖥️ Central de cuidados críticos</h2><div class="tiles">' +
-        tileG('#/ventilador', '🫁', 'Ventilador', 'Curvas, mecânica e alarmes', '#0ea5e9') + tileG('#/monitor', '📈', 'Monitor ECG', '14 ritmos ao vivo', '#22c55e') +
+      '<h2>🩺 Cuidados críticos</h2><div class="tiles">' +
+        tileG('#/assistente-vm', '🫁', 'Ventilação inicial', 'VM, VNI e alto fluxo', '#0ea5e9') + tileG('#/infusao', '🫀', 'Drogas vasoativas', 'mcg/kg/min ↔ mL/h', '#e11d48') +
         tileG('#/gasometria', '🧪', 'Gasometria', 'Interpretação passo a passo', '#a855f7') + tileG('#/queimados', '🔥', 'Queimados', 'Mapa corporal e Parkland', '#f97316') + '</div>' +
       '<h2>Suporte imediato</h2><div class="list">' +
         card('#/sri', '🫁', 'Intubação — sequência rápida', 'Indutores e bloqueadores em mg e mL + checklist', 'view:sri') +
@@ -4508,7 +4530,7 @@
   var FAB_MAX = 10;
   // ações prontas para o botão: as do padrão e outras de urgência/UTI
   var FAB_SUGERIDAS = FAB_PADRAO.concat([['#/codigos', '⏱️', 'Códigos de emergência', 0], ['#/infusao/noradrenalina', '🫀', 'Noradrenalina (mL/h)', 0], ['#/infusao', '💧', 'Bomba de infusão / DVA', 0],
-    ['#/assistente-vm', '🫁', 'Assistente de ventilação', 0], ['#/gasometria', '🧪', 'Gasometria', 0], ['#/monitor', '📈', 'Monitor cardíaco', 0], ['#/queimados', '🔥', 'Queimados (Parkland)', 0],
+    ['#/assistente-vm', '🫁', 'Assistente de ventilação', 0], ['#/gasometria', '🧪', 'Gasometria', 0], ['#/queimados', '🔥', 'Queimados (Parkland)', 0],
     ['#/escala/glasgow', '🧠', 'Escala de Glasgow', 0], ['#/escala/news2', '📋', 'NEWS2', 0], ['#/sbar', '📝', 'Passagem SBAR', 0], ['#/compatibilidade', '🔗', 'Compatibilidade em Y', 0], ['#/antimicrobianos', '🦠', 'Antibióticos', 0]]);
   function fabValida(a) { return Array.isArray(a) && typeof a[0] === 'string' && /^#\/[\w\-\/%.]*$/.test(a[0]) && typeof a[2] === 'string' && a[2].length > 0 && a[2].length <= 60; }
   function fabAcoes() { var v = store.get('fabAcoes', null); v = Array.isArray(v) ? v.filter(fabValida).slice(0, FAB_MAX) : null; return v && v.length ? v : FAB_PADRAO.slice(); }
@@ -4518,15 +4540,15 @@
     return [
       ['emerg', '🚨', 'Emergência', [['#/pcr', '🚨', 'Modo PCR'], ['#/codigos', '⏱️', 'Códigos de emergência'], ['#/codigo/sepse', '🦠', 'Código Sepse'], ['#/codigo/avc', '🧠', 'Código AVC'], ['#/codigo/iam', '❤️', 'Código IAM'],
         ['#/codigo/trauma', '🚑', 'Código Trauma'], ['#/sri', '💉', 'Intubação — sequência rápida'], ['#/emergencia-ped', '👶', 'Emergência pediátrica'], ['#/queimados', '🔥', 'Queimados: mapa e Parkland'], ['#/emergencia', '🧰', 'Central de emergência']]],
-      ['uti', '🫁', 'UTI e paciente crítico', [['#/uti', '🏥', 'Aba UTI'], ['#/assistente-vm', '🫁', 'Assistente de ventilação (VM, VNI, alto fluxo)'], ['#/ventilador', '📉', 'Simulador de ventilação'], ['#/infusao', '🫀', 'Drogas vasoativas / infusão contínua'],
-        ['#/gasometria', '🧪', 'Interpretar gasometria'], ['#/monitor', '📈', 'Monitor cardíaco ao vivo'], ['#/ecg', '💓', 'ECG básico']]],
+      ['uti', '🫁', 'UTI e paciente crítico', [['#/uti', '🏥', 'Aba UTI'], ['#/assistente-vm', '🫁', 'Assistente de ventilação (VM, VNI, alto fluxo)'], ['#/infusao', '🫀', 'Drogas vasoativas / infusão contínua'],
+        ['#/gasometria', '🧪', 'Interpretar gasometria'], ['#/calc/relacao-pf', '🫁', 'Relação P/F'], ['#/escala/rass', '📋', 'RASS'], ['#/ecg', '💓', 'ECG básico']]],
       ['med', '💊', 'Medicamentos', [['#/drogas', '💊', 'Bulário'], ['#/classes', '🧭', 'Classes de medicamentos'], ['#/antimicrobianos', '🦠', 'Antibióticos e resistência'], ['#/compatibilidade', '🔗', 'Interações e compatibilidade em Y'],
         ['#/hipodermoclise', '💧', 'Hipodermóclise'], ['#/scanner', '📷', 'Ler código de barras da caixa'], ['#/conferencia', '✅', 'Conferência das fichas']]],
       ['calc', '🧮', 'Cálculos e avaliação', [['#/calculadoras', '🧮', 'Todas as calculadoras'], ['#/calc/gotejamento', '💧', 'Gotejamento'], ['#/escalas', '📋', 'Escalas clínicas'], ['#/escala/glasgow', '🧠', 'Glasgow'], ['#/escala/news2', '📊', 'NEWS2'],
         ['#/escala-historico', '🗂️', 'Avaliações salvas'], ['#/laboratorio', '🧪', 'Valores laboratoriais']]],
       ['cuid', '📑', 'Protocolos e cuidado', [['#/protocolos', '📑', 'Protocolos'], ['#/pops', '📘', 'POPs de enfermagem'], ['#/processo-enfermagem', '🧾', 'Processo de Enfermagem']].concat(MOD.MODULOS.map(function (m) { return ['#/modulo/' + m.id, m.icon, m.nome]; }))],
       ['plant', '🩺', 'Plantão', [['#/turno', '🩺', 'Painel do plantão'], ['#/plantao', '🗓️', 'Agenda de medicações'], ['#/sbar', '📝', 'Passagem de plantão (SBAR)'], ['#/atender', '🏠', 'Atendimento / administração'], ['#/maletas', '🧰', 'Minhas maletas']]],
-      ['estudo', '🎓', 'Estudo e simulação', [['#/treino', '🎓', 'Modo treino'], ['#/ventilador', '📉', 'Ventilador com curvas'], ['#/monitor', '📈', 'Ritmos cardíacos']]],
+      ['estudo', '🎓', 'Simulação e treino (estudo)', [['#/simuladores', '🎓', 'Central de simulação'], ['#/ventilador', '🫁', 'Simulador de ventilação mecânica'], ['#/monitor', '📈', 'Simulador de monitor cardíaco'], ['#/treino/ritmo', '📈', 'Treino: identifique o ritmo'], ['#/treino/gaso', '🧪', 'Treino: casos de gasometria'], ['#/treino/calculo', '🧮', 'Treino: cálculo rápido'], ['#/treino', '🏆', 'Placar do treino']]],
       ['app', '⚙️', 'Personalizar e app', [['#/favoritos', '★', 'Meus favoritos'], ['#/botao-emergencia', '🎛️', 'Personalizar botão de emergência'], ['#/instituicao', '🏥', 'Protocolos da instituição'], ['#/conteudo', '🛡️', 'Conteúdo, revisão e fontes'],
         ['#/ferramentas', '🛠️', 'Ferramentas'], ['#/sobre', 'ⓘ', 'Sobre, backup e dados']]]
     ];
@@ -4593,7 +4615,7 @@
   function chaveFavRota(parts) {
     var k = { uti: 'view:uti', emergencia: 'view:emergencia', codigos: 'view:codigos', pops: 'view:pops', escalas: 'view:escalas', turno: 'view:turno', calculadoras: 'view:calculadoras', drogas: 'view:drogas',
       protocolos: 'view:protocolos', maletas: parts[1] ? '' : 'view:maletas', plantao: 'view:plantao', sbar: 'view:sbar', laboratorio: 'view:lab', ecg: 'view:ecg', gasometria: 'view:gaso', queimados: 'view:queim',
-      monitor: 'view:monitor', treino: 'view:treino', ventilador: 'view:vent', 'assistente-vm': 'view:avm', pcr: 'view:pcr', sri: 'view:sri', 'emergencia-ped': 'view:emergped', antimicrobianos: 'view:antimicrobianos',
+      monitor: 'view:monitor', treino: parts[1] ? '' : 'view:treino', simuladores: 'view:sims', ventilador: 'view:vent', 'assistente-vm': 'view:avm', pcr: 'view:pcr', sri: 'view:sri', 'emergencia-ped': 'view:emergped', antimicrobianos: 'view:antimicrobianos',
       compatibilidade: 'view:compat', hipodermoclise: 'view:hipo', scanner: 'view:scanner', classes: 'view:classes', 'processo-enfermagem': 'view:pe', codigo: parts[1] ? 'cod:' + parts[1] : '',
       maleta: parts[1] && !parts[2] ? 'maleta:' + parts[1] : '', infusao: 'view:infusao' }[parts[0]];
     return k || '';
@@ -4768,6 +4790,7 @@
       case 'protocolo-local': viewProtocoloLocal(parts[1]); break;
       case 'conteudo': viewConteudo(); break;
       case 'uti': viewUTI(); break;
+      case 'simuladores': viewSimuladores(); break;
       case 'assistente-vm': viewAssistenteVM(); break;
       case 'ventilador': viewVentilador(); break;
       case 'codigos': viewCodigos(); break;
@@ -4795,6 +4818,7 @@
     }
     acessibilidade();
     atualizaEstrela(parts);
+    document.body.classList.toggle('modo-sim', /^(simuladores|ventilador|monitor|treino)$/.test(parts[0]));
   }
 
   // validação visual de todo campo numérico do app

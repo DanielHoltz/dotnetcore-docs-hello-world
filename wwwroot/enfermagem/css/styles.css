@@ -1210,3 +1210,32 @@ details.gav-sec > summary.gav-h span { flex: 1; }
 .fab-menu a.fab-pers { background: #1e293b; font-size: .82rem; }
 .fab-off { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .gav-painel, .gav-fundo { transition: none; } .gaveta.aberta .gav-sec, .gaveta.aberta .gav-ecg path, .vazio-fav .vf-ic { animation: none; } .gav-ecg path { stroke-dashoffset: 0; } }
+
+/* ===== simulação separada das ferramentas do plantão ===== */
+:root { --sim: #7c3aed; --sim-2: #c026d3; --sim-soft: color-mix(in srgb, #7c3aed 12%, var(--surface)); }
+.sim-tag { font: 800 .62rem var(--mono, monospace); letter-spacing: .14em; padding: 3px 7px; border-radius: 6px; background: linear-gradient(90deg, var(--sim), var(--sim-2)); color: #fff; }
+.sim-banner { position: relative; display: flex; align-items: center; gap: 12px; margin: 18px 0 6px; padding: 16px 14px; border-radius: 18px; text-decoration: none; color: var(--text);
+  background: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--sim) 5%, transparent) 10px 20px), var(--sim-soft); border: 1.5px dashed color-mix(in srgb, var(--sim) 55%, transparent); }
+.sim-banner .sim-tag { position: absolute; top: -9px; left: 14px; }
+.sim-ic { width: 46px; height: 46px; flex: none; border-radius: 14px; display: grid; place-items: center; font-size: 1.5rem; background: linear-gradient(135deg, var(--sim), var(--sim-2)); }
+.sim-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .sim-t small { color: var(--muted); font-size: .8rem; line-height: 1.35; }
+.sim-divisor { display: flex; align-items: center; gap: 10px; margin: 26px 4px 4px; color: var(--sim); font: 700 .7rem var(--mono, monospace); letter-spacing: .14em; text-transform: uppercase; }
+.sim-divisor::before, .sim-divisor::after { content: ""; flex: 1; border-top: 1.5px dashed color-mix(in srgb, var(--sim) 45%, transparent); }
+.sim-aviso { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 16px; color: #fff; background: linear-gradient(135deg, #3b0764, #6d28d9 60%, #a21caf); box-shadow: 0 12px 26px -16px #6d28d9; }
+.sim-aviso span { font-size: .86rem; opacity: .92; line-height: 1.4; }
+.sim-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sim-card { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 16px 14px 14px; border-radius: 18px; text-decoration: none; color: #fff; overflow: hidden;
+  background: radial-gradient(220px 140px at 100% 0%, rgba(192, 38, 211, .35), transparent 60%), linear-gradient(160deg, #1e1b4b, #312e81); border: 1px solid rgba(167, 139, 250, .35); }
+.sim-card small { color: #ddd6fe; font-size: .78rem; line-height: 1.35; } .sim-card b { font-size: 1rem; }
+.sim-card .sim-tag { align-self: flex-start; margin-bottom: 4px; }
+.sim-big { font-size: 1.8rem; }
+.sim-card.mini { padding: 12px; } .sim-card.mini .sim-big { font-size: 1.4rem; }
+.sim-grade .sim-card.mini:last-child:nth-child(odd) { grid-column: span 2; }
+.sim-btn { border-color: var(--sim) !important; color: var(--sim) !important; }
+/* barra superior roxa e faixa "SIMULAÇÃO" nas telas de estudo */
+body.modo-sim .topbar { background: linear-gradient(120deg, #2e1065, #6d28d9 70%, #a21caf) !important; }
+body.modo-sim .topbar::after { background: linear-gradient(90deg, transparent, #f0abfc, #c4b5fd, transparent); }
+body.modo-sim #app::before { content: "🎓 SIMULAÇÃO · AMBIENTE DE ESTUDO"; display: block; margin: 0 0 12px; padding: 6px 10px; border-radius: 10px; text-align: center;
+  font: 800 .68rem var(--mono, monospace); letter-spacing: .14em; color: var(--sim); background: var(--sim-soft); border: 1px dashed color-mix(in srgb, var(--sim) 50%, transparent); }
+.gav-sec[data-sec="estudo"] { background: var(--sim-soft); border-radius: 12px; border: 1px dashed color-mix(in srgb, var(--sim) 45%, transparent); margin-top: 6px; }
+.gav-sec[data-sec="estudo"] .gav-h span { color: var(--sim); }
