@@ -899,6 +899,11 @@
     e.push({ key: 'view:avm', href: '#/assistente-vm', icon: '🫁', title: 'Assistente de ventilação inicial', desc: 'Invasiva, VNI e alto fluxo → parâmetros, doses e alertas', search: 'vni ventilacao nao invasiva bipap cpap ipap epap cateter nasal alto fluxo cnaf rox hacor edema agudo assistente ventilacao inicial parametros iniciais ventilador intubacao sedacao analgesia midazolam fentanil propofol succinilcolina rocuronio peep peso predito sdra dpoc asma' });
     e.push({ key: 'view:vent', href: '#/ventilador', icon: '🫁', title: 'Ventilação mecânica (simulador)', desc: 'Curvas, mecânica, alarmes, PEEP/FiO₂, DOPE, desmame', search: 'ventilador ventilacao mecanica vm curvas pressao platô plato driving peep fio2 volume corrente sdra dope desmame tre irrs paco2' });
     e.push({ key: 'view:codigos', href: '#/codigos', icon: '⏱️', title: 'Códigos de emergência', desc: 'Sepse, AVC, IAM e Trauma com metas de tempo', search: 'codigo sepse avc iam infarto trauma porta agulha porta balao trombolise janela cronometro metas' });
+    Object.keys(window.UTI.CODIGOS).forEach(function (k) { var c = window.UTI.CODIGOS[k]; e.push({ key: 'cod:' + k, href: '#/codigo/' + k, icon: c.icon, title: c.nome, desc: 'Código de emergência com metas de tempo', search: c.nome + ' codigo cronometro metas ' + k }); });
+    [['view:uti', '#/uti', '🏥', 'Aba UTI', 'Simuladores e assistente de ventilação'], ['view:emergencia', '#/emergencia', '🧰', 'Central de emergência', 'PCR, códigos e atalhos'], ['view:pops', '#/pops', '📘', 'POPs de enfermagem', 'Procedimentos passo a passo'],
+      ['view:escalas', '#/escalas', '📋', 'Escalas clínicas', 'Todas as escalas'], ['view:turno', '#/turno', '🩺', 'Painel do plantão', 'Tudo do turno em um lugar'], ['view:calculadoras', '#/calculadoras', '🧮', 'Calculadoras', 'Todas as calculadoras'],
+      ['view:drogas', '#/drogas', '💊', 'Bulário', 'Busca de medicamentos'], ['view:protocolos', '#/protocolos', '📑', 'Protocolos', 'Condutas resumidas'], ['view:maletas', '#/maletas', '🧰', 'Minhas maletas', 'Kits, validade e conferência']
+    ].forEach(function (v) { e.push({ key: v[0], href: v[1], icon: v[2], title: v[3], desc: v[4], search: v[3] + ' ' + v[4] }); });
     e.push({ key: 'view:gaso', href: '#/gasometria', icon: '🧪', title: 'Interpretar gasometria', desc: 'Distúrbio, compensação, ânion gap', search: 'gasometria acidose alcalose metabolica respiratoria winter anion gap ph paco2 hco3 bicarbonato' });
     e.push({ key: 'view:queim', href: '#/queimados', icon: '🔥', title: 'Queimados: mapa corporal', desc: 'Regra dos nove e Parkland', search: 'queimado queimadura regra dos nove scq superficie corporal queimada parkland' });
     e.push({ key: 'view:monitor', href: '#/monitor', icon: '📈', title: 'Monitor cardíaco (ECG ao vivo)', desc: '14 ritmos simulados', search: 'monitor ecg ritmo arritmia fibrilacao taquicardia bav assistolia simulador' });
@@ -1025,7 +1030,8 @@
     setHeader('EnfCalc', false);
     var entries = allEntries();
     var f = favs();
-    var favEntries = entries.filter(function (e) { return f.indexOf(e.key) >= 0; });
+    var mapaH = {}; entries.forEach(function (e) { if (!mapaH[e.key]) mapaH[e.key] = e; });
+    var favEntries = f.map(function (k) { return mapaH[k]; }).filter(Boolean);
     var nDrog = (D.DRUGS.length + BX.EXTRAS.length + CT.total).toLocaleString('pt-BR');
     var hoje = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
     $app.innerHTML =
@@ -1057,7 +1063,7 @@
         return '<a class="mod-c" href="#/modulo/' + m.id + '"><span class="mod-ic">' + m.icon + '</span><b>' + esc(m.nome) + '</b><small>' + esc(m.desc) + '</small></a>';
       }).join('') + '</div>' +
       homeRecentes(entries) +
-      (favEntries.length ? secT('★ Favoritos') + '<div class="list">' + favEntries.map(function (e) { return card(e.href, e.icon, e.title, e.desc); }).join('') + '</div>' : '') +
+      (favEntries.length ? secT('★ Favoritos', '<a class="sec-link" href="#/favoritos">' + (favEntries.length > 6 ? 'ver todos (' + favEntries.length + ')' : 'organizar') + '</a>') + '<div class="list">' + favEntries.slice(0, 6).map(function (e) { return card(e.href, e.icon, e.title, e.desc); }).join('') + '</div>' : '') +
       '<p class="disclaimer">Ferramenta de apoio. Confira sempre a prescrição, a bula e os protocolos da instituição. <a href="#/sobre">Sobre</a></p>' +
       '</div>';
 
@@ -4480,7 +4486,7 @@
       var btn = this;
       ask({ titulo: 'Apagar dados', msg: 'Apagar os dados do paciente, registros, agenda, SBAR, avaliações, PCR, favoritos e preferências deste aparelho? As maletas serão mantidas.', ok: 'Apagar', perigo: true }).then(function (sim) {
         if (!sim) return;
-        var CHAVES = ['favs', 'recentes', 'paciente', 'registro', 'peso', 'plantao', 'plantaoDia', 'plantaoAviso', 'sbar', 'sbarAtual', 'escHist', 'pcr', 'scanHist',
+        var CHAVES = ['favs', 'fabAcoes', 'fabMostrar', 'menuFechadas', 'recentes', 'paciente', 'registro', 'peso', 'plantao', 'plantaoDia', 'plantaoAviso', 'sbar', 'sbarAtual', 'escHist', 'pcr', 'scanHist',
           'apPref', 'bulCat', 'bulTipo', 'bulLetra', 'drugTab', 'confFiltro', 'amEstado', 'conferente', 'sri', 'sriConc', 'sriSeq'];
         var falhas = CHAVES.filter(function (k) { return !store.del(k); });
         if (falhas.length) { toast('Não foi possível apagar tudo (' + falhas.join(', ') + '). Tente de novo.', true); return; }
@@ -4496,8 +4502,227 @@
 
   // ---------- roteador ----------
   function decodificar(x) { try { return decodeURIComponent(x); } catch (e) { return null; } }
+  // ---------- menu lateral, favoritos e botão de emergência personalizável ----------
+  var FAB_PADRAO = [['#/pcr', '🚨', 'PCR', 1], ['#/codigo/sepse', '🦠', 'Código Sepse', 1], ['#/codigo/avc', '🧠', 'Código AVC', 1], ['#/codigo/iam', '❤️', 'Código IAM', 1], ['#/codigo/trauma', '🚑', 'Código Trauma', 1],
+    ['#/sri', '💉', 'Intubação (SRI)', 0], ['#/emergencia-ped', '👶', 'Emergência pediátrica', 0], ['#/emergencia', '🧰', 'Central de emergência', 0]];
+  var FAB_MAX = 10;
+  // ações prontas para o botão: as do padrão e outras de urgência/UTI
+  var FAB_SUGERIDAS = FAB_PADRAO.concat([['#/codigos', '⏱️', 'Códigos de emergência', 0], ['#/infusao/noradrenalina', '🫀', 'Noradrenalina (mL/h)', 0], ['#/infusao', '💧', 'Bomba de infusão / DVA', 0],
+    ['#/assistente-vm', '🫁', 'Assistente de ventilação', 0], ['#/gasometria', '🧪', 'Gasometria', 0], ['#/monitor', '📈', 'Monitor cardíaco', 0], ['#/queimados', '🔥', 'Queimados (Parkland)', 0],
+    ['#/escala/glasgow', '🧠', 'Escala de Glasgow', 0], ['#/escala/news2', '📋', 'NEWS2', 0], ['#/sbar', '📝', 'Passagem SBAR', 0], ['#/compatibilidade', '🔗', 'Compatibilidade em Y', 0], ['#/antimicrobianos', '🦠', 'Antibióticos', 0]]);
+  function fabValida(a) { return Array.isArray(a) && typeof a[0] === 'string' && /^#\/[\w\-\/%.]*$/.test(a[0]) && typeof a[2] === 'string' && a[2].length > 0 && a[2].length <= 60; }
+  function fabAcoes() { var v = store.get('fabAcoes', null); v = Array.isArray(v) ? v.filter(fabValida).slice(0, FAB_MAX) : null; return v && v.length ? v : FAB_PADRAO.slice(); }
+  function fabSalvar(lista) { var ok = lista ? store.set('fabAcoes', lista.slice(0, FAB_MAX)) : store.del('fabAcoes'); window.dispatchEvent(new Event('enfcalc:fab')); return ok; }
+
+  function menuSecoes() {
+    return [
+      ['emerg', '🚨', 'Emergência', [['#/pcr', '🚨', 'Modo PCR'], ['#/codigos', '⏱️', 'Códigos de emergência'], ['#/codigo/sepse', '🦠', 'Código Sepse'], ['#/codigo/avc', '🧠', 'Código AVC'], ['#/codigo/iam', '❤️', 'Código IAM'],
+        ['#/codigo/trauma', '🚑', 'Código Trauma'], ['#/sri', '💉', 'Intubação — sequência rápida'], ['#/emergencia-ped', '👶', 'Emergência pediátrica'], ['#/queimados', '🔥', 'Queimados: mapa e Parkland'], ['#/emergencia', '🧰', 'Central de emergência']]],
+      ['uti', '🫁', 'UTI e paciente crítico', [['#/uti', '🏥', 'Aba UTI'], ['#/assistente-vm', '🫁', 'Assistente de ventilação (VM, VNI, alto fluxo)'], ['#/ventilador', '📉', 'Simulador de ventilação'], ['#/infusao', '🫀', 'Drogas vasoativas / infusão contínua'],
+        ['#/gasometria', '🧪', 'Interpretar gasometria'], ['#/monitor', '📈', 'Monitor cardíaco ao vivo'], ['#/ecg', '💓', 'ECG básico']]],
+      ['med', '💊', 'Medicamentos', [['#/drogas', '💊', 'Bulário'], ['#/classes', '🧭', 'Classes de medicamentos'], ['#/antimicrobianos', '🦠', 'Antibióticos e resistência'], ['#/compatibilidade', '🔗', 'Interações e compatibilidade em Y'],
+        ['#/hipodermoclise', '💧', 'Hipodermóclise'], ['#/scanner', '📷', 'Ler código de barras da caixa'], ['#/conferencia', '✅', 'Conferência das fichas']]],
+      ['calc', '🧮', 'Cálculos e avaliação', [['#/calculadoras', '🧮', 'Todas as calculadoras'], ['#/calc/gotejamento', '💧', 'Gotejamento'], ['#/escalas', '📋', 'Escalas clínicas'], ['#/escala/glasgow', '🧠', 'Glasgow'], ['#/escala/news2', '📊', 'NEWS2'],
+        ['#/escala-historico', '🗂️', 'Avaliações salvas'], ['#/laboratorio', '🧪', 'Valores laboratoriais']]],
+      ['cuid', '📑', 'Protocolos e cuidado', [['#/protocolos', '📑', 'Protocolos'], ['#/pops', '📘', 'POPs de enfermagem'], ['#/processo-enfermagem', '🧾', 'Processo de Enfermagem']].concat(MOD.MODULOS.map(function (m) { return ['#/modulo/' + m.id, m.icon, m.nome]; }))],
+      ['plant', '🩺', 'Plantão', [['#/turno', '🩺', 'Painel do plantão'], ['#/plantao', '🗓️', 'Agenda de medicações'], ['#/sbar', '📝', 'Passagem de plantão (SBAR)'], ['#/atender', '🏠', 'Atendimento / administração'], ['#/maletas', '🧰', 'Minhas maletas']]],
+      ['estudo', '🎓', 'Estudo e simulação', [['#/treino', '🎓', 'Modo treino'], ['#/ventilador', '📉', 'Ventilador com curvas'], ['#/monitor', '📈', 'Ritmos cardíacos']]],
+      ['app', '⚙️', 'Personalizar e app', [['#/favoritos', '★', 'Meus favoritos'], ['#/botao-emergencia', '🎛️', 'Personalizar botão de emergência'], ['#/instituicao', '🏥', 'Protocolos da instituição'], ['#/conteudo', '🛡️', 'Conteúdo, revisão e fontes'],
+        ['#/ferramentas', '🛠️', 'Ferramentas'], ['#/sobre', 'ⓘ', 'Sobre, backup e dados']]]
+    ];
+  }
+  function entradasPorChave() { var m = {}; allEntries().forEach(function (e) { if (!m[e.key]) m[e.key] = e; }); return m; }
+  function favEntradas(mapa) { mapa = mapa || entradasPorChave(); return favs().map(function (k) { return mapa[k]; }).filter(Boolean); }
+
+  var soltarMenu = null;
+  function fecharMenu() {
+    var g = document.getElementById('gaveta'); if (!g) return;
+    g.classList.remove('aberta'); var b = document.getElementById('btn-menu'); if (b) b.setAttribute('aria-expanded', 'false');
+    if (soltarMenu) { soltarMenu(); soltarMenu = null; }
+    setTimeout(function () { g.remove(); }, 260);
+  }
+  function abrirMenu() {
+    if (document.getElementById('gaveta')) return;
+    var hash = location.hash || '#/', fechadas = store.get('menuFechadas', []), fe = favs().length ? favEntradas() : [];
+    function item(a) { var at = hash === a[0]; return '<a href="' + esc(a[0]) + '" class="gav-i' + (at ? ' atual' : '') + '"' + (at ? ' aria-current="page"' : '') + ' data-busca="' + esc(norm(a[2])) + '"><span>' + a[1] + '</span>' + esc(a[2]) + '</a>'; }
+    var g = document.createElement('div'); g.id = 'gaveta'; g.className = 'gaveta';
+    g.innerHTML = '<div class="gav-fundo"></div><nav class="gav-painel" role="dialog" aria-modal="true" aria-label="Menu">' +
+      '<div class="gav-topo"><div class="gav-logo">✚ EnfCalc<small>urgência · emergência · UTI</small></div><button type="button" class="icon-btn gav-x" aria-label="Fechar menu">✕</button></div>' +
+      '<svg class="gav-ecg" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14 H110 l4 -3 l4 3 H130 l3 -12 l5 20 l3 -10 l2 2 H160 l6 -4 l6 4 H300"/></svg>' +
+      '<div class="gav-busca"><input id="gav-q" type="search" placeholder="Filtrar o menu…" aria-label="Filtrar o menu" autocomplete="off"></div>' +
+      '<div class="gav-corpo">' +
+        '<div class="gav-sec gav-fav"><div class="gav-h"><span>★ Favoritos</span><a href="#/favoritos" class="gav-mais">editar</a></div>' +
+          (fe.length ? fe.slice(0, 8).map(function (e) { return item([e.href, e.icon, e.title]); }).join('') : '<p class="gav-vazio">Toque na ☆ de qualquer tela para fixar aqui.</p>') + '</div>' +
+        menuSecoes().map(function (s) {
+          return '<details class="gav-sec" data-sec="' + s[0] + '"' + (fechadas.indexOf(s[0]) >= 0 ? '' : ' open') + '><summary class="gav-h"><span>' + s[1] + ' ' + esc(s[2]) + '</span><small>' + s[3].length + '</small></summary>' + s[3].map(item).join('') + '</details>';
+        }).join('') +
+        '<p class="gav-rodape">Ferramenta de apoio — confira prescrição, bula e protocolos da instituição.</p>' +
+      '</div></nav>';
+    document.body.appendChild(g);
+    var b = document.getElementById('btn-menu'); if (b) b.setAttribute('aria-expanded', 'true');
+    void g.offsetWidth; g.classList.add('aberta');
+    soltarMenu = prenderFoco(g);
+    g.querySelector('.gav-fundo').onclick = fecharMenu;
+    g.querySelector('.gav-x').onclick = fecharMenu;
+    g.addEventListener('keydown', function (e) { if (e.key === 'Escape') fecharMenu(); });
+    g.addEventListener('click', function (e) { var a = e.target.closest('a[href]'); if (a) { if (a.getAttribute('href') === hash) fecharMenu(); else setTimeout(fecharMenu, 0); } });
+    g.querySelectorAll('details.gav-sec').forEach(function (d) {
+      d.addEventListener('toggle', function () { if (g.classList.contains('filtrando')) return; var f = store.get('menuFechadas', []).filter(function (x) { return x !== d.getAttribute('data-sec'); }); if (!d.open) f.push(d.getAttribute('data-sec')); store.set('menuFechadas', f); });
+    });
+    var q = g.querySelector('#gav-q');
+    q.oninput = function () {
+      var t = norm(q.value.trim());
+      g.classList.toggle('filtrando', !!t);
+      g.querySelectorAll('.gav-sec').forEach(function (s) {
+        var n = 0; s.querySelectorAll('.gav-i').forEach(function (a) { var v = !t || a.getAttribute('data-busca').indexOf(t) >= 0; a.hidden = !v; if (v) n++; });
+        s.hidden = !!t && !n; if (t && s.tagName === 'DETAILS') s.open = true;
+      });
+    };
+    var at = g.querySelector('.gav-i.atual'); (at || g.querySelector('.gav-x')).focus({ preventScroll: true });
+    if (at && at.scrollIntoView) at.scrollIntoView({ block: 'center' });
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest('#btn-menu')) abrirMenu(); });
+  // deslizar a partir da borda esquerda abre o menu
+  (function () {
+    var x0 = null, y0 = 0;
+    document.addEventListener('touchstart', function (e) { var t = e.touches[0]; x0 = t.clientX < 20 && !document.getElementById('gaveta') && !document.querySelector('.modal:not([hidden])') ? t.clientX : null; y0 = t.clientY; }, { passive: true });
+    document.addEventListener('touchend', function (e) { if (x0 == null) return; var t = e.changedTouches[0]; if (t.clientX - x0 > 70 && Math.abs(t.clientY - y0) < 60) abrirMenu(); x0 = null; }, { passive: true });
+  })();
+
+  // estrela da barra superior: favorita a tela atual quando ela não tem estrela própria
+  function chaveFavRota(parts) {
+    var k = { uti: 'view:uti', emergencia: 'view:emergencia', codigos: 'view:codigos', pops: 'view:pops', escalas: 'view:escalas', turno: 'view:turno', calculadoras: 'view:calculadoras', drogas: 'view:drogas',
+      protocolos: 'view:protocolos', maletas: parts[1] ? '' : 'view:maletas', plantao: 'view:plantao', sbar: 'view:sbar', laboratorio: 'view:lab', ecg: 'view:ecg', gasometria: 'view:gaso', queimados: 'view:queim',
+      monitor: 'view:monitor', treino: 'view:treino', ventilador: 'view:vent', 'assistente-vm': 'view:avm', pcr: 'view:pcr', sri: 'view:sri', 'emergencia-ped': 'view:emergped', antimicrobianos: 'view:antimicrobianos',
+      compatibilidade: 'view:compat', hipodermoclise: 'view:hipo', scanner: 'view:scanner', classes: 'view:classes', 'processo-enfermagem': 'view:pe', codigo: parts[1] ? 'cod:' + parts[1] : '',
+      maleta: parts[1] && !parts[2] ? 'maleta:' + parts[1] : '', infusao: 'view:infusao' }[parts[0]];
+    return k || '';
+  }
+  function atualizaEstrela(parts) {
+    var b = document.getElementById('btn-fav'); if (!b) return;
+    var k = chaveFavRota(parts), propria = k && $app.querySelector('[data-fav="' + k + '"]');
+    b.hidden = !k || !!propria;
+    if (!k) return;
+    var on = isFav(k); b.setAttribute('data-k', k); b.textContent = on ? '★' : '☆'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Remover dos favoritos' : 'Adicionar aos favoritos');
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('#btn-fav'); if (!b) return;
+    var k = b.getAttribute('data-k'); if (!k) return;
+    var on = toggleFav(k); b.textContent = on ? '★' : '☆'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Remover dos favoritos' : 'Adicionar aos favoritos');
+    toast(on ? '★ Adicionado aos favoritos' : 'Removido dos favoritos');
+  });
+
+  // ---- tela de Favoritos ----
+  function viewFavoritos() {
+    setHeader('Favoritos', false);
+    var mapa = entradasPorChave(), todas = null;
+    var SUG = ['view:pcr', 'cod:sepse', 'cod:avc', 'view:sri', 'view:infusao', 'view:avm', 'view:gaso', 'escala:glasgow', 'escala:news2', 'view:compat', 'view:sbar', 'view:antimicrobianos'];
+    $app.innerHTML = '<p class="lead">Suas telas, medicamentos, cálculos, escalas e protocolos fixados — na ordem que você quiser.</p>' +
+      '<div id="fv-lista"></div>' +
+      secT('Adicionar aos favoritos') +
+      '<div class="search"><input id="fv-q" type="search" placeholder="Buscar medicamento, cálculo, escala, protocolo…" autocomplete="off" aria-label="Buscar para favoritar"></div><div id="fv-res" class="list"></div>' +
+      '<div id="fv-sug"></div>' +
+      secT('Atalhos') + '<div class="list">' + card('#/botao-emergencia', '🎛️', 'Personalizar botão de emergência', 'Escolha e ordene as ações do botão 🚨') +
+        '<button type="button" class="card" id="fv-menu"><span class="card-ic">☰</span><span class="card-t"><b>Abrir o menu completo</b><small>Todas as seções do app</small></span><span class="chev">›</span></button></div>' +
+      '<p class="note">Os favoritos ficam salvos só neste aparelho e entram no backup (Sobre → Backup).</p>';
+    function linhaAdd(e) { var on = isFav(e.key); return '<div class="fv-add"><a class="fv-add-t" href="' + esc(e.href) + '"><span>' + e.icon + '</span><b>' + esc(e.title) + '</b><small>' + esc(e.desc || '') + '</small></a><button type="button" class="fv-tg' + (on ? ' on' : '') + '" data-tg="' + esc(e.key) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Remover ' : 'Favoritar ') + esc(e.title) + '">' + (on ? '★' : '☆') + '</button></div>'; }
+    function desenhar() {
+      var fe = favEntradas(mapa);
+      document.getElementById('fv-lista').innerHTML = fe.length ?
+        '<ol class="fv-lista">' + fe.map(function (e, i) {
+          return '<li class="fv-it"><a href="' + esc(e.href) + '" class="fv-l"><span class="fv-ic">' + e.icon + '</span><span class="card-t"><b>' + esc(e.title) + '</b><small>' + esc(e.desc || '') + '</small></span></a>' +
+            '<span class="fv-acoes"><button type="button" class="fv-b" data-mv="-1" data-i="' + i + '" aria-label="Subir ' + esc(e.title) + '"' + (i ? '' : ' disabled') + '>↑</button><button type="button" class="fv-b" data-mv="1" data-i="' + i + '" aria-label="Descer ' + esc(e.title) + '"' + (i < fe.length - 1 ? '' : ' disabled') + '>↓</button>' +
+            '<button type="button" class="fv-b fv-rm" data-rm="' + esc(e.key) + '" aria-label="Remover ' + esc(e.title) + ' dos favoritos">✕</button></span></li>';
+        }).join('') + '</ol>' :
+        '<div class="vazio-fav"><div class="vf-ic">☆</div><b>Nenhum favorito ainda</b><p>Toque na estrela ☆ de uma ficha, cálculo, escala, protocolo ou tela, ou adicione abaixo.</p></div>';
+      var sg = SUG.filter(function (k) { return mapa[k] && !isFav(k); });
+      document.getElementById('fv-sug').innerHTML = sg.length ? secT('Sugestões para urgência e emergência') + '<div class="list">' + sg.map(function (k) { return linhaAdd(mapa[k]); }).join('') + '</div>' : '';
+      buscar();
+    }
+    function buscar() {
+      var q = norm(document.getElementById('fv-q').value.trim()), out = document.getElementById('fv-res');
+      if (q.length < 2) { out.innerHTML = ''; return; }
+      if (!todas) todas = Object.keys(mapa).map(function (k) { return mapa[k]; });
+      var ach = todas.filter(function (e) { return norm(e.title).indexOf(q) >= 0; }).concat(todas.filter(function (e) { return norm(e.title).indexOf(q) < 0 && norm(e.search || '').indexOf(q) >= 0; })).slice(0, 15);
+      out.innerHTML = ach.length ? ach.map(linhaAdd).join('') : '<p class="note">Nada encontrado para “' + esc(q) + '”.</p>';
+    }
+    function mover(i, d) { var f = favEntradas(mapa).map(function (e) { return e.key; }), j = i + d; if (j < 0 || j >= f.length) return; var t = f[i]; f[i] = f[j]; f[j] = t; store.set('favs', f); }
+    document.getElementById('fv-q').oninput = buscar;
+    document.getElementById('fv-menu').onclick = abrirMenu;
+    $app.onclick = function (e) {
+      var mv = e.target.closest('[data-mv]'), rm = e.target.closest('[data-rm]'), tg = e.target.closest('[data-tg]');
+      if (mv) { var i = +mv.getAttribute('data-i'), d = +mv.getAttribute('data-mv'); mover(i, d); desenhar(); var alvo = $app.querySelector('[data-mv="' + d + '"][data-i="' + (i + d) + '"]'); if (alvo && !alvo.disabled) alvo.focus(); else { var o = $app.querySelectorAll('.fv-it')[i + d]; if (o) o.querySelector('a').focus(); } }
+      else if (rm) { var k = rm.getAttribute('data-rm'), nome = (mapa[k] || {}).title || 'item'; toggleFav(k); desenhar(); toast('Removido: ' + nome); }
+      else if (tg) { var on = toggleFav(tg.getAttribute('data-tg')); desenhar(); toast(on ? '★ Adicionado aos favoritos' : 'Removido dos favoritos'); var nb = $app.querySelector('[data-tg="' + tg.getAttribute('data-tg') + '"]'); if (nb) nb.focus(); }
+    };
+    desenhar();
+  }
+
+  // ---- personalizar o botão de emergência ----
+  function viewBotaoEmergencia() {
+    setHeader('Botão de emergência', true);
+    var lista = fabAcoes(), mapa = null;
+    function igual(a, b) { return a.length === b.length && a.every(function (x, i) { return x[0] === b[i][0] && x[2] === b[i][2]; }); }
+    function salvar() { if (!fabSalvar(igual(lista, FAB_PADRAO) ? null : lista)) toast('Não foi possível salvar neste navegador', true); }
+    function tem(h) { return lista.some(function (a) { return a[0] === h; }); }
+    function linhaCat(a) { var on = tem(a[0]); return '<button type="button" class="fe-cat' + (on ? ' on' : '') + '" data-add="' + esc(JSON.stringify(a)) + '"' + (on ? ' aria-pressed="true"' : ' aria-pressed="false"') + '><span>' + a[1] + '</span>' + esc(a[2]) + '<i>' + (on ? '✓' : '+') + '</i></button>'; }
+    $app.innerHTML = '<p class="lead">Escolha o que aparece no botão 🚨 que fica em todas as telas — até ' + FAB_MAX + ' ações, na ordem que você usa no plantão.</p>' +
+      '<label class="fe-mostrar"><input type="checkbox" id="fe-mostrar"' + (store.get('fabMostrar', true) ? ' checked' : '') + '> Mostrar o botão de emergência</label>' +
+      '<div class="fe-prev" aria-hidden="true"><div class="fe-prev-menu" id="fe-prev"></div><span class="fe-prev-fab">🚨</span></div>' +
+      secT('Ações do botão', '<span class="fe-cont" id="fe-cont"></span>') + '<ol class="fv-lista" id="fe-lista"></ol>' +
+      '<div class="ref-btns"><button type="button" class="btn sm ghost" id="fe-padrao">↺ Restaurar padrão</button><button type="button" class="btn sm" id="fe-abrir">Testar o botão</button></div>' +
+      secT('Urgência, emergência e UTI') + '<div class="fe-grade" id="fe-sug"></div>' +
+      secT('Dos seus favoritos') + '<div class="fe-grade" id="fe-fav"></div>' +
+      secT('Qualquer tela do app') + '<div class="search"><input id="fe-q" type="search" placeholder="Buscar medicamento, cálculo, escala, protocolo…" autocomplete="off" aria-label="Buscar ação"></div><div class="fe-grade" id="fe-res"></div>';
+    function desenhar() {
+      document.getElementById('fe-cont').textContent = lista.length + '/' + FAB_MAX;
+      document.getElementById('fe-lista').innerHTML = lista.map(function (a, i) {
+        return '<li class="fv-it"><span class="fv-l"><span class="fv-ic' + (a[3] ? ' verm' : '') + '">' + a[1] + '</span><span class="card-t"><b>' + esc(a[2]) + '</b><small>' + esc(a[0].replace(/^#\//, '')) + '</small></span></span>' +
+          '<span class="fv-acoes"><button type="button" class="fv-b" data-cor="' + i + '" aria-pressed="' + !!a[3] + '" aria-label="Destacar em vermelho: ' + esc(a[2]) + '" title="Destaque vermelho">' + (a[3] ? '🔴' : '⚪') + '</button>' +
+          '<button type="button" class="fv-b" data-mv="-1" data-i="' + i + '" aria-label="Subir ' + esc(a[2]) + '"' + (i ? '' : ' disabled') + '>↑</button><button type="button" class="fv-b" data-mv="1" data-i="' + i + '" aria-label="Descer ' + esc(a[2]) + '"' + (i < lista.length - 1 ? '' : ' disabled') + '>↓</button>' +
+          '<button type="button" class="fv-b fv-rm" data-rm="' + i + '" aria-label="Tirar ' + esc(a[2]) + ' do botão"' + (lista.length > 1 ? '' : ' disabled') + '>✕</button></span></li>';
+      }).join('');
+      document.getElementById('fe-prev').innerHTML = lista.slice().reverse().map(function (a) { return '<span class="' + (a[3] ? 'verm' : '') + '">' + esc(a[2]) + '<i>' + a[1] + '</i></span>'; }).join('');
+      document.getElementById('fe-sug').innerHTML = FAB_SUGERIDAS.map(linhaCat).join('');
+      if (!mapa) mapa = entradasPorChave();
+      var fe = favEntradas(mapa);
+      document.getElementById('fe-fav').innerHTML = fe.length ? fe.map(function (e) { return linhaCat([e.href, e.icon, e.title, 0]); }).join('') : '<p class="note">Sem favoritos ainda. <a href="#/favoritos">Adicionar favoritos</a></p>';
+      buscar();
+    }
+    function buscar() {
+      var q = norm(document.getElementById('fe-q').value.trim()), out = document.getElementById('fe-res');
+      if (q.length < 2) { out.innerHTML = ''; return; }
+      if (!mapa) mapa = entradasPorChave();
+      var ach = Object.keys(mapa).map(function (k) { return mapa[k]; }).filter(function (e) { return norm(e.title).indexOf(q) >= 0; }).slice(0, 12);
+      out.innerHTML = ach.length ? ach.map(function (e) { return linhaCat([e.href, e.icon, e.title, 0]); }).join('') : '<p class="note">Nada encontrado.</p>';
+    }
+    document.getElementById('fe-q').oninput = buscar;
+    document.getElementById('fe-mostrar').onchange = function () { store.set('fabMostrar', this.checked); window.dispatchEvent(new Event('enfcalc:fab')); toast(this.checked ? 'Botão de emergência visível' : 'Botão de emergência oculto (o 🚨 PCR continua no topo)'); };
+    document.getElementById('fe-padrao').onclick = function () { lista = FAB_PADRAO.slice(); fabSalvar(null); desenhar(); toast('Padrão restaurado'); };
+    document.getElementById('fe-abrir').onclick = function () { var f = document.getElementById('fab-emerg'); if (f && !f.classList.contains('fab-off')) f.click(); else toast('Ative “Mostrar o botão de emergência” primeiro'); };
+    $app.onclick = function (e) {
+      var mv = e.target.closest('[data-mv]'), rm = e.target.closest('[data-rm]'), add = e.target.closest('[data-add]'), cor = e.target.closest('[data-cor]');
+      if (mv) { var i = +mv.getAttribute('data-i'), d = +mv.getAttribute('data-mv'), j = i + d; if (j < 0 || j >= lista.length) return; var t = lista[i]; lista[i] = lista[j]; lista[j] = t; salvar(); desenhar(); var al = $app.querySelector('[data-mv="' + d + '"][data-i="' + j + '"]'); if (al && !al.disabled) al.focus(); }
+      else if (rm) { if (lista.length < 2) return; var x = lista.splice(+rm.getAttribute('data-rm'), 1)[0]; salvar(); desenhar(); toast('Tirado do botão: ' + x[2]); }
+      else if (cor) { var c = +cor.getAttribute('data-cor'); lista[c] = lista[c].slice(); lista[c][3] = lista[c][3] ? 0 : 1; salvar(); desenhar(); var nc = $app.querySelector('[data-cor="' + c + '"]'); if (nc) nc.focus(); }
+      else if (add) {
+        var a; try { a = JSON.parse(add.getAttribute('data-add')); } catch (er) { return; }
+        if (!fabValida(a)) return;
+        var k = lista.findIndex(function (y) { return y[0] === a[0]; });
+        if (k >= 0) { if (lista.length < 2) return; lista.splice(k, 1); toast('Tirado do botão: ' + a[2]); }
+        else if (lista.length >= FAB_MAX) { toast('Limite de ' + FAB_MAX + ' ações — tire uma antes de adicionar', true); return; }
+        else { lista.push([a[0], a[1], a[2], a[3] ? 1 : 0]); toast('Adicionado ao botão: ' + a[2]); }
+        salvar(); var sel = add.getAttribute('data-add'); desenhar();
+        var nb = [].slice.call($app.querySelectorAll('[data-add]')).filter(function (b) { return b.getAttribute('data-add') === sel || (function () { try { return JSON.parse(b.getAttribute('data-add'))[0] === a[0]; } catch (er) { return false; } })(); })[0]; if (nb) nb.focus();
+      }
+    };
+    desenhar();
+  }
+
   function route() {
     limparTimersView();
+    $app.onclick = null;
+    fecharMenu();
     var pal = document.getElementById('paleta'); if (pal) { pal.remove(); document.body.classList.remove('pal-aberta'); if (paletaSoltar) { paletaSoltar(); paletaSoltar = null; } }
     var h = location.hash.replace(/^#\/?/, '');
     var parts = h.split('/');
@@ -4508,6 +4733,8 @@
     switch (parts[0]) {
       case '': viewHome(); break;
       case 'calculadoras': viewCalcList(); break;
+      case 'favoritos': viewFavoritos(); break;
+      case 'botao-emergencia': viewBotaoEmergencia(); break;
       case 'calc': viewCalc(parts[1], parts[2]); break;
       case 'infusao': viewInfusao(parts[1]); break;
       case 'drogas': viewDrugs(); break;
@@ -4567,6 +4794,7 @@
       default: viewNotFound();
     }
     acessibilidade();
+    atualizaEstrela(parts);
   }
 
   // validação visual de todo campo numérico do app
@@ -4611,5 +4839,5 @@
   }
 
   // exposto para testes
-  window.EnfCalc = { CALCS: CALCS, num: num, fmt: fmt, palette: abrirPaleta, toast: toast };
+  window.EnfCalc = { CALCS: CALCS, num: num, fmt: fmt, palette: abrirPaleta, toast: toast, FAB_PADRAO: FAB_PADRAO, FAB_MAX: FAB_MAX, menu: abrirMenu };
 })();

@@ -17,12 +17,13 @@
 </head>
 <body>
   <header class="topbar">
+    <button type="button" class="icon-btn" id="btn-menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="gaveta">☰</button>
     <button id="btn-back" class="icon-btn" aria-label="Voltar" hidden>‹</button>
     <h1 id="page-title">EnfCalc</h1>
+    <button type="button" class="icon-btn" id="btn-fav" aria-label="Adicionar aos favoritos" aria-pressed="false" hidden>☆</button>
     <button type="button" class="icon-btn" id="btn-busca" aria-label="Busca rápida">🔍</button>
   <button type="button" class="icon-btn" id="btn-tema" aria-label="Tema">🌓</button>
   <a href="#/pcr" class="icon-btn pcr-btn" id="pcr-btn" aria-label="Modo PCR">🚨</a>
-    <a href="#/sobre" class="icon-btn" aria-label="Sobre">ⓘ</a>
   </header>
 
   <div id="sr-rota" class="sr-only" role="status" aria-live="polite"></div>
@@ -31,6 +32,7 @@
 
   <nav class="tabbar" aria-label="Navegação principal">
     <a href="#/" data-route="#/"><span>🏠</span>Início</a>
+    <a href="#/favoritos" data-route="#/favoritos #/botao-emergencia"><span>⭐</span>Favoritos</a>
     <a href="#/drogas" data-route="#/drog #/classe"><span>💊</span>Bulário</a>
     <a href="#/calculadoras" data-route="#/calc #/infusao #/escala"><span>🧮</span>Cálculos</a>
     <a href="#/protocolos" data-route="#/protocolo #/emergencia #/modulo #/pcr #/sri #/codigo"><span>📑</span>Protocolos</a>

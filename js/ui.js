@@ -89,19 +89,34 @@
   }
 
   // ---- botão de emergência flutuante com menu animado ----
-  var ACOES = [['#/pcr', '🚨', 'PCR', 1], ['#/codigo/sepse', '🦠', 'Código Sepse', 1], ['#/codigo/avc', '🧠', 'Código AVC', 1], ['#/codigo/iam', '❤️', 'Código IAM', 1], ['#/codigo/trauma', '🚑', 'Código Trauma', 1],
+  var PADRAO = [['#/pcr', '🚨', 'PCR', 1], ['#/codigo/sepse', '🦠', 'Código Sepse', 1], ['#/codigo/avc', '🧠', 'Código AVC', 1], ['#/codigo/iam', '❤️', 'Código IAM', 1], ['#/codigo/trauma', '🚑', 'Código Trauma', 1],
     ['#/sri', '💉', 'Intubação (SRI)', 0], ['#/emergencia-ped', '👶', 'Emergência pediátrica', 0], ['#/emergencia', '🧰', 'Central de emergência', 0]];
+  if (window.EnfCalc && window.EnfCalc.FAB_PADRAO) PADRAO = window.EnfCalc.FAB_PADRAO;
+  var MAX = (window.EnfCalc && window.EnfCalc.FAB_MAX) || 10;
+  function escH(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function acoes() {
+    var v = null; try { v = JSON.parse(ls('fabAcoes')); } catch (e) { v = null; }
+    v = Array.isArray(v) ? v.filter(function (a) { return Array.isArray(a) && /^#\/[\w\-\/%.]*$/.test(a[0]) && typeof a[2] === 'string' && a[2]; }).slice(0, MAX) : null;
+    return v && v.length ? v : PADRAO;
+  }
+  function mostrar() { var v = ls('fabMostrar'); return v !== 'false'; }
   var fab = document.createElement('button'); fab.type = 'button'; fab.className = 'fab'; fab.id = 'fab-emerg'; fab.setAttribute('aria-label', 'Ações de emergência'); fab.setAttribute('aria-expanded', 'false'); fab.textContent = '🚨';
   var fundo = document.createElement('div'); fundo.className = 'fab-fundo';
   var menu = document.createElement('nav'); menu.className = 'fab-menu'; menu.setAttribute('aria-label', 'Emergência');
-  menu.innerHTML = ACOES.slice().reverse().map(function (a, i) { return '<a href="' + a[0] + '" class="' + (a[3] ? 'vermelho' : '') + '" style="--i:' + i + '" tabindex="-1">' + a[2] + '<span>' + a[1] + '</span></a>'; }).join('');
+  function montarMenu() {
+    var lista = acoes(), aberto = menu.classList.contains('aberto');
+    menu.innerHTML = '<a href="#/botao-emergencia" class="fab-pers" style="--i:0" tabindex="' + (aberto ? 0 : -1) + '">Personalizar<span>⚙️</span></a>' +
+      lista.slice().reverse().map(function (a, i) { return '<a href="' + escH(a[0]) + '" class="' + (a[3] ? 'vermelho' : '') + '" style="--i:' + (i + 1) + '" tabindex="' + (aberto ? 0 : -1) + '">' + escH(a[2]) + '<span>' + escH(a[1] || '•') + '</span></a>'; }).join('');
+  }
+  montarMenu();
   document.body.appendChild(fundo); document.body.appendChild(menu); document.body.appendChild(fab);
   function abrirFab() { fab.classList.add('aberto'); menu.classList.add('aberto'); fundo.classList.add('aberto'); fab.setAttribute('aria-expanded', 'true'); menu.querySelectorAll('a').forEach(function (a) { a.tabIndex = 0; }); try { navigator.vibrate && navigator.vibrate(15); } catch (e) { /* ok */ } }
   function fecharFab() { fab.classList.remove('aberto'); menu.classList.remove('aberto'); fundo.classList.remove('aberto'); fab.setAttribute('aria-expanded', 'false'); menu.querySelectorAll('a').forEach(function (a) { a.tabIndex = -1; }); }
   fab.addEventListener('click', function () { if (fab.classList.contains('aberto')) fecharFab(); else abrirFab(); });
   fundo.addEventListener('click', fecharFab);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && fab.classList.contains('aberto')) { fecharFab(); fab.focus(); } });
-  function atualizaFab() { var h = location.hash || '#/', ocultar = /^#\/(pcr|codigo\/)/.test(h); [fab, menu, fundo].forEach(function (el) { el.classList.toggle('fab-oculto', ocultar); }); }
+  function atualizaFab() { var h = location.hash || '#/', ocultar = /^#\/(pcr|codigo\/)/.test(h), off = !mostrar(); [fab, menu, fundo].forEach(function (el) { el.classList.toggle('fab-oculto', ocultar); el.classList.toggle('fab-off', off); }); }
+  window.addEventListener('enfcalc:fab', function () { montarMenu(); atualizaFab(); });
   atualizaFab();
 
   // ---- resultado mudou: pulso no valor principal ----
