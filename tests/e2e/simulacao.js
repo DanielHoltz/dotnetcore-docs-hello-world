@@ -29,7 +29,7 @@ const path = require('path');
   const st = await p.$$eval('.sim-tabbar a', a => a.map(x => x.textContent.trim()));
   ok('Menu inferior próprio da simulação (Início, Simular, Casos, Quiz, Progresso, Sair)', st.length === 6 && await vis('.sim-tabbar') && !(await vis('.tabbar:not(.sim-tabbar)')), st.join(' | '));
   ok('Botão de emergência oculto na simulação', !(await vis('#fab-emerg')));
-  ok('Submenus e áreas no início', (await p.$$('.sim-sub a')).length === 4 && (await p.$$('.sim-areas a')).length >= 10);
+  ok('Submenus e áreas no início', (await p.$$('.sim-sub a')).length === 6 && (await p.$$('.sim-areas a')).length >= 10);
   ok('Rótulos do menu da simulação cabem em 360 px', await (async () => { await p.setViewportSize({ width: 360, height: 800 }); const r = await p.evaluate(() => [...document.querySelectorAll('.sim-tabbar a')].some(a => a.scrollWidth > a.clientWidth + 1)); await p.setViewportSize({ width: 390, height: 844 }); return !r; })());
   await shot('v14-sim-inicio');
 
