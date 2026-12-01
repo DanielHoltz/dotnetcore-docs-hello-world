@@ -337,6 +337,346 @@
       ], pontos: ['KCl concentrado: nunca em bolus.', 'Dupla checagem em alta vigilância.', 'Notificar sempre.'] }
   ];
 
+  // ---- conteúdo ampliado: +6 questões por área ----
+  var QUIZ_MAIS = {
+    emergencia: { fonte: 'PHTLS/ATLS — XABCDE; AHA 2020 — cuidados pós-PCR.', q: [
+      ['Bradicardia sintomática com hipotensão — 1ª droga:', ['Adenosina 6 mg', 'Atropina 1 mg EV, repetir a cada 3–5 min (máx. 3 mg)', 'Amiodarona 300 mg', 'Adrenalina 1 mg em bolus'], 1, 'Se não responder: marca-passo transcutâneo ou adrenalina/dopamina em infusão.'],
+      ['Taquicardia com pulso e instabilidade (hipotensão, alteração mental, choque):', ['Observar', 'Cardioversão elétrica sincronizada', 'Desfibrilação não sincronizada sempre', 'Só manobra vagal'], 1, 'Instabilidade com pulso: cardioversão sincronizada.'],
+      ['TSV estável sem resposta à manobra vagal:', ['Adenosina 6 mg EV rápida seguida de flush de SF (2ª dose 12 mg)', 'Adenosina diluída em 100 mL em 30 min', 'Atropina', 'Desfibrilar'], 0, 'A adenosina tem meia-vida de segundos: bolus rápido em veia calibrosa.'],
+      ['No XABCDE do trauma, o “X” significa:', ['Raio X', 'Controle de hemorragia externa exsanguinante', 'Exposição', 'Xilocaína'], 1, 'Sangramento grave mata antes da obstrução de via aérea: compressão direta ou torniquete.'],
+      ['Depressão respiratória por opioide:', ['Flumazenil', 'Naloxona, com suporte ventilatório', 'Atropina', 'Bicarbonato'], 1, 'Ventilar e administrar naloxona; observar por re-sedação (ação curta).'],
+      ['Após o retorno da circulação (RCE), alvo de SpO₂:', ['70–80%', '92–98%', '100% sempre', 'Não monitorar'], 1, 'Evitar hipóxia e hiperóxia.']
+    ] },
+    uti: { fonte: 'Amato 2015 (driving pressure); Yang & Tobin 1991; SSC 2021; Anvisa 2017 (IRAS); PROSEVA 2013.', q: [
+      ['Driving pressure é:', ['PEEP − platô', 'Platô − PEEP', 'Pico − platô', 'VT × FR'], 1, 'Alvo geralmente ≤ 15 cmH₂O.'],
+      ['No teste de respiração espontânea, o IRRS (FR ÷ VT em litros) sugere sucesso quando:', ['> 150', '< 105', '= 200', 'Não se usa'], 1, 'Índice de respiração rápida e superficial < 105.'],
+      ['A CAM-ICU avalia:', ['Dor', 'Delirium', 'Sedação', 'Força muscular'], 1, 'Início agudo/flutuação, desatenção, pensamento desorganizado e nível de consciência alterado.'],
+      ['Meta inicial de PAM no choque séptico:', ['≥ 50 mmHg', '≥ 65 mmHg', '≥ 90 mmHg', '≥ 110 mmHg'], 1, 'SSC 2021: PAM ≥ 65 mmHg.'],
+      ['Faz parte do bundle de inserção do cateter venoso central:', ['Barreira máxima estéril e clorexidina alcoólica', 'Trocar o cateter a cada 3 dias', 'Antibiótico profilático', 'Preferir a veia femoral'], 0, 'Higiene das mãos, barreira máxima, clorexidina, evitar femoral e rever a necessidade todo dia.'],
+      ['Posição prona na SDRA moderada a grave (P/F < 150):', ['Sessões curtas de 1 h', 'Sessões prolongadas (≥ 12–16 h por dia)', 'Só em pacientes acordados', 'Contraindicada'], 1, 'PROSEVA: prona precoce e prolongada reduziu mortalidade.']
+    ] },
+    clinica: { fonte: 'Anvisa — prevenção de ITU associada a cateter (2017); Diretrizes Brasileiras de Hipertensão (2020); ADA 2024.', q: [
+      ['Bolsa coletora da sonda vesical de demora:', ['Sobre o leito', 'Sempre abaixo do nível da bexiga e sem tocar o chão', 'Pendurada acima da cabeça', 'Pode ficar no chão'], 1, 'Evita refluxo de urina e contaminação.'],
+      ['Largura do manguito para medir a PA:', ['Cerca de 40% da circunferência do braço', '10%', 'Qualquer manguito adulto', '80%'], 0, 'Manguito inadequado gera erro: pequeno superestima, grande subestima.'],
+      ['Durante dieta enteral, a cabeceira deve ficar:', ['0°', '30–45°', '90° só durante a infusão e 0° depois', 'Não importa'], 1, 'Reduz refluxo e broncoaspiração.'],
+      ['Coleta de hemoculturas:', ['Após a 1ª dose de antibiótico', 'Antes do antibiótico, com antissepsia e punções em sítios diferentes', 'Do cateter já instalado sempre', 'Um único frasco basta'], 1, 'Pelo menos 2 pares, antes do antibiótico.'],
+      ['Glicemia de jejum normal no adulto:', ['< 70 mg/dL', '70–99 mg/dL', '100–125 mg/dL', '≥ 126 mg/dL'], 1, '100–125: glicemia de jejum alterada; ≥ 126 (confirmada): diabetes.'],
+      ['Na escala numérica, dor 8:', ['Leve', 'Moderada', 'Intensa', 'Ausente'], 2, 'Classificação usual: 1–3 leve, 4–6 moderada, 7–10 intensa.']
+    ] },
+    pediatria: { fonte: 'SBP — Reanimação do recém-nascido ≥ 34 semanas (2022); AAP — Bronquiolite (2014); MS — Diarreia.', q: [
+      ['RN não respira ou FC < 100 bpm após os passos iniciais:', ['Aguardar 5 minutos', 'Iniciar ventilação com pressão positiva no 1º minuto (“minuto de ouro”)', 'Compressões imediatas', 'Adrenalina IM'], 1, 'A ventilação é o procedimento mais importante na reanimação neonatal.'],
+      ['Relação compressão:ventilação na reanimação neonatal:', ['30:2', '15:2', '3:1', '5:1'], 2, '90 compressões e 30 ventilações por minuto.'],
+      ['Plano A (sem desidratação) — orientação do SRO em casa:', ['Só se tiver febre', 'Após cada evacuação líquida, mantendo a alimentação habitual', 'Suspender o aleitamento', 'Uma vez ao dia'], 1, 'Manter aleitamento e alimentação; retornar se sinais de alerta.'],
+      ['Lactente < 3 meses com temperatura ≥ 38 °C:', ['Antitérmico e casa', 'Avaliação médica imediata', 'Banho frio', 'Esperar 72 h'], 1, 'Risco maior de infecção bacteriana grave.'],
+      ['A escala FLACC avalia dor por:', ['Autorrelato numérico', 'Face, pernas, atividade, choro e consolabilidade', 'Sinais vitais apenas', 'Desenhos de rostos'], 1, 'Útil em crianças pequenas ou que não verbalizam.'],
+      ['Tosse ladrante e estridor em criança com quadro viral sugerem:', ['Bronquiolite', 'Crupe viral (laringotraqueíte)', 'Asma', 'Pneumonia lobar'], 1, 'Tratamento com corticoide (dexametasona) e, se grave, adrenalina inalatória.']
+    ] },
+    obstetricia: { fonte: 'MS — Gestação de Alto Risco (2022); OPAS — Zero morte materna por hemorragia (2018); FEBRASGO; MS — Sífilis (PCDT).', q: [
+      ['O índice de Bishop avalia:', ['Vitalidade fetal', 'Condições do colo uterino para indução', 'Risco de HPP', 'Apgar'], 1, 'Dilatação, apagamento, altura da apresentação, consistência e posição do colo.'],
+      ['Causa mais frequente de hemorragia pós-parto:', ['Atonia uterina', 'Coagulopatia', 'Rotura uterina', 'Inversão uterina'], 0, 'Os “4 Ts”: tônus, trauma, tecido e trombina — tônus é o mais comum.'],
+      ['Imunoglobulina anti-D é indicada:', ['Em toda gestante', 'À puérpera Rh negativo, Coombs indireto negativo, com RN Rh positivo, até 72 h', 'Ao RN Rh negativo', 'Só se Coombs positivo'], 1, 'Previne a aloimunização materna.'],
+      ['Gestante no 3º trimestre com hipotensão ao deitar de costas:', ['Elevar a cabeceira a 90°', 'Decúbito lateral esquerdo (descompressão aortocava)', 'Trendelenburg', 'Manter em decúbito dorsal'], 1, 'O útero comprime a veia cava e reduz o retorno venoso.'],
+      ['Tratamento de escolha da sífilis na gestação:', ['Azitromicina', 'Penicilina benzatina', 'Ceftriaxona sempre', 'Doxiciclina'], 1, 'Única que trata o feto; tratar também a parceria.'],
+      ['Batimentos cardíacos fetais normais:', ['60–100 bpm', '110–160 bpm', '160–200 bpm', '> 200 bpm'], 1, 'Fora da faixa: avaliar vitalidade fetal.']
+    ] },
+    feridas: { fonte: 'NPIAP 2019; MS — Cartilha de queimaduras (2012); IWGDF 2023 (pé diabético); diretrizes de úlcera venosa (terapia compressiva).', q: [
+      ['Lesão por pressão estágio 1:', ['Bolha', 'Pele íntegra com eritema que não embranquece', 'Cratera com gordura', 'Escara preta'], 1, 'Na pele escura, avaliar calor, edema e mudança de consistência.'],
+      ['Estágio 4:', ['Exposição de fáscia, músculo, tendão, cartilagem ou osso', 'Só eritema', 'Bolha íntegra', 'Perda parcial'], 0, 'Perda total da pele e do tecido com estruturas expostas.'],
+      ['Base do tratamento da úlcera venosa:', ['Terapia compressiva (após excluir doença arterial pelo ITB)', 'Repouso absoluto sem compressão', 'Antibiótico oral sempre', 'Calor local'], 0, 'O índice tornozelo-braquial orienta se a compressão é segura.'],
+      ['Orientação para o pé diabético:', ['Andar descalço em casa', 'Inspeção diária dos pés, secar entre os dedos e calçado adequado', 'Escaldar os pés', 'Cortar calos em casa'], 1, 'Neuropatia reduz a sensibilidade: lesões passam despercebidas.'],
+      ['Regra dos nove (adulto) — cada membro superior:', ['4,5%', '9%', '18%', '1%'], 1, 'Cabeça 9, cada MS 9, tronco anterior 18, posterior 18, cada MI 18, períneo 1.'],
+      ['Queimadura com bolhas, leito rosado e muita dor:', ['1º grau', '2º grau superficial', '3º grau', '4º grau'], 1, 'O 3º grau é esbranquiçado/acastanhado, seco e indolor.']
+    ] },
+    infeccao: { fonte: 'OMS/Anvisa — higiene das mãos; MS — PCDT de Profilaxia Pós-Exposição (2021); NR-32; CDC — sequência de EPI.', q: [
+      ['Fricção das mãos com preparação alcoólica deve durar:', ['5 s', '20–30 s', '2 min', '5 min'], 1, 'Com água e sabão: 40–60 s.'],
+      ['Sarampo:', ['Gotículas', 'Aerossóis', 'Contato apenas', 'Padrão'], 1, 'N95/PFF2 e quarto privativo.'],
+      ['Meningite meningocócica suspeita:', ['Aerossóis por 14 dias', 'Gotículas até 24 h de antibiótico eficaz', 'Nenhuma', 'Contato'], 1, 'Máscara cirúrgica a menos de 1 m do paciente.'],
+      ['Descarte de perfurocortantes:', ['Reencapar e jogar no lixo comum', 'Caixa rígida, sem reencapar, até a linha de enchimento', 'Saco branco', 'Qualquer recipiente'], 1, 'Reencapar é uma das maiores causas de acidente.'],
+      ['Após picada de agulha usada:', ['Espremer e aplicar álcool', 'Lavar com água e sabão e buscar avaliação imediata (PEP idealmente em até 2 h, máximo 72 h)', 'Esperar o fim do plantão', 'Aplicar hipoclorito'], 1, 'Avaliar o paciente-fonte com testes rápidos e notificar.'],
+      ['Ordem de colocação dos EPIs (CDC):', ['Luvas, avental, máscara, óculos', 'Avental, máscara/respirador, óculos/protetor facial, luvas', 'Óculos, luvas, avental', 'Qualquer ordem'], 1, 'As luvas por último, sobre o punho do avental.']
+    ] },
+    seguranca: { fonte: 'ISMP Brasil — abreviaturas perigosas e LASA; OMS — metas internacionais; MS/Anvisa (2013); Joint Commission.', q: [
+      ['Escrever “10 U” de insulina é perigoso porque:', ['U é ilegível para farmácia', '“U” pode ser lido como zero (100)', 'Não é perigoso', 'Deve ser “10 UI/mL”'], 1, 'Escrever “unidades” por extenso.'],
+      ['Ordem verbal ou resultado crítico por telefone:', ['Anotar depois', 'Escrever e ler de volta para confirmação', 'Só memorizar', 'Pedir a outro colega'], 1, 'Técnica de leitura de confirmação (read-back).'],
+      ['Medicamentos com nomes ou embalagens parecidos (LASA):', ['Guardar juntos', 'Letras maiúsculas diferenciadas e armazenamento separado', 'Usar só o nome comercial', 'Não há medida'], 1, 'Ex.: DOPamina × DOBUTamina.'],
+      ['Paciente alérgico a dipirona:', ['Avisar verbalmente', 'Pulseira de alerta e registro em prontuário e prescrição', 'Não registrar', 'Só no prontuário físico'], 1, 'A informação precisa estar visível em todos os pontos do cuidado.'],
+      ['Primeira meta internacional de segurança do paciente:', ['Higiene das mãos', 'Identificar o paciente corretamente', 'Cirurgia segura', 'Reduzir quedas'], 1, 'Base para todas as outras metas.'],
+      ['SBAR significa:', ['Sinais, Balanço, Alergias, Riscos', 'Situação, Breve histórico, Avaliação e Recomendação', 'Sedação, Bloqueio, Analgesia, Resgate', 'Só uma sigla'], 1, 'Estrutura a passagem de plantão e a comunicação com o médico.']
+    ] },
+    farmaco: { fonte: 'Cálculos de enfermagem (regra de três, concentração, transformação de soro). Concentrações de exemplo — confira o padrão da instituição e a prescrição.', q: [
+      ['Ceftriaxona 1 g reconstituída em 10 mL; prescrito 750 mg. Volume:', ['5 mL', '7,5 mL', '0,75 mL', '75 mL'], 1, '1.000 mg —10 mL; 750 mg — x → 7,5 mL.'],
+      ['1.000 mL em 24 h na bomba de infusão:', ['24 mL/h', '≈ 41,7 mL/h', '100 mL/h', '≈ 14 mL/h'], 1, '1.000 ÷ 24 = 41,7 mL/h.'],
+      ['Criança de 20 kg, prescrição de 15 mg/kg/dose. Dose:', ['150 mg', '300 mg', '30 mg', '3 g'], 1, '15 × 20 = 300 mg.'],
+      ['Quantos gramas de glicose há em 500 mL de SG 5%?', ['5 g', '25 g', '50 g', '250 g'], 1, '5% = 5 g em 100 mL → 25 g em 500 mL.'],
+      ['Dobutamina 1.000 mcg/mL (ex.: 250 mg em 250 mL), 70 kg, 5 mcg/kg/min:', ['21 mL/h', '35 mL/h', '2,1 mL/h', '5 mL/h'], 0, '5 × 70 = 350 mcg/min × 60 = 21.000 mcg/h ÷ 1.000 = 21 mL/h.'],
+      ['Transformar SG 5% 500 mL em SG 10% usando glicose 50%:', ['Acrescentar 50 mL sem retirar nada', 'Retirar ≈ 56 mL do frasco e repor ≈ 56 mL de glicose 50%', 'Retirar 250 mL', 'Impossível'], 1, 'Faltam 25 g; cada mL trocado ganha 0,45 g (0,5 − 0,05): 25 ÷ 0,45 ≈ 55,6 mL.']
+    ] },
+    neuro: { fonte: 'Escala de Cincinnati; NIHSS; American Epilepsy Society (2016); Brain Trauma Foundation (2016); Glasgow-P (Brennan 2018).', q: [
+      ['A escala de Cincinnati avalia:', ['Dor, febre, rigidez', 'Queda facial, fraqueza nos braços e fala alterada', 'Pupilas e reflexos', 'Glicemia'], 1, 'Um item alterado já sugere AVC — acionar o código.'],
+      ['TCE com rebaixamento e anisocoria nova:', ['Sinal tranquilizador', 'Possível herniação — comunicar imediatamente', 'Efeito de colírio sempre', 'Normal após TCE'], 1, 'Emergência neurocirúrgica.'],
+      ['A NIHSS mede:', ['Risco de queda', 'Gravidade do déficit no AVC (0 a 42)', 'Sedação', 'Dor'], 1, 'Usada para indicar e acompanhar a trombólise.'],
+      ['Durante uma crise convulsiva:', ['Colocar algo na boca para não “enrolar a língua”', 'Proteger a cabeça, lateralizar, afastar objetos e cronometrar', 'Conter os movimentos', 'Dar água'], 1, 'Nunca introduzir objetos na boca.'],
+      ['Crise que dura ≥ 5 minutos:', ['Esperar 30 minutos', 'Tratar como estado de mal: benzodiazepínico conforme protocolo', 'Só oxigênio', 'Dar fenitoína VO'], 1, 'AES 2016: 1ª linha benzodiazepínico (midazolam IM, lorazepam ou diazepam EV).'],
+      ['Glasgow-P:', ['Soma a reatividade pupilar', 'Subtrai de 0 a 2 pontos pela reatividade pupilar', 'Substitui a resposta motora', 'Só para crianças'], 1, 'Nenhuma pupila reage: −2; uma não reage: −1.']
+    ] }
+  };
+  Object.keys(QUIZ_MAIS).forEach(function (k) { QUIZ[k].q = QUIZ[k].q.concat(QUIZ_MAIS[k].q); QUIZ[k].fonte += ' ' + QUIZ_MAIS[k].fonte; });
+
+  // ---- conteúdo ampliado: mais casos, cobrindo todas as áreas ----
+  CASOS = CASOS.concat([
+    { id: 'trauma', area: 'emergencia', nome: 'Politrauma com sangramento', icon: '🚑', resumo: 'XABCDE, torniquete e choque hemorrágico',
+      fonte: 'ATLS 10ª ed.; PHTLS 9ª ed.; CRASH-2 (ácido tranexâmico).', link: '#/protocolo/trauma-xabcde',
+      sinais: { FC: 132, PA: '84/52', FR: 28, SpO2: 92 },
+      etapas: [
+        { texto: 'Motociclista, 28 anos, sangramento em jato na coxa esquerda, pálido e agitado.', pergunta: 'Primeira ação:', opcoes: [
+          ['Controlar a hemorragia exsanguinante (compressão direta; torniquete se não controlar)', true, 'O “X” vem antes do A no XABCDE.'],
+          ['Avaliar as pupilas', false, 'Ele pode morrer de sangramento antes.'],
+          ['Radiografia da coxa', false, 'Primeiro estabilizar.']] },
+        { texto: 'Sangramento controlado com torniquete (horário anotado).', pergunta: 'Na via aérea (A):', opcoes: [
+          ['Abrir/avaliar a via aérea com restrição de movimento da coluna cervical', true, 'Trauma de alta energia: proteger a coluna.'],
+          ['Hiperestender o pescoço', false, 'Risco de lesão medular.'],
+          ['Pular para o C', false, 'A sequência importa.']] },
+        { texto: 'Sinais de choque hemorrágico.', pergunta: 'Reposição:', opcoes: [
+          ['Dois acessos calibrosos, cristaloide aquecido de forma limitada, hemocomponentes precoces e ácido tranexâmico em até 3 h', true, 'Evitar hemodiluição e hipotermia; acionar protocolo de transfusão maciça se indicado.'],
+          ['Vários litros de soro frio até normalizar a PA', false, 'Piora coagulopatia e hipotermia.'],
+          ['Vasopressor como primeira medida', false, 'O problema é volume — sangue.']] }
+      ], pontos: ['X: hemorragia exsanguinante primeiro.', 'Coluna protegida no A.', 'Sangue precoce, aquecer e ácido tranexâmico em até 3 h.'] },
+
+    { id: 'delirium', area: 'uti', nome: 'Agitação no 3º dia de UTI', icon: '🌀', resumo: 'RASS, CAM-ICU e manejo do delirium',
+      fonte: 'SCCM — PADIS 2018; Ely et al. (CAM-ICU).', link: '#/protocolo/delirium',
+      sinais: { FC: 112, PA: '150/88', FR: 26, SpO2: 94 },
+      etapas: [
+        { texto: 'Paciente de 74 anos, pós-operatório, puxa o cateter, desorientado, flutuando ao longo do dia. RASS +2.', pergunta: 'Para confirmar delirium:', opcoes: [
+          ['Aplicar a CAM-ICU', true, 'Avalia início agudo/flutuação, desatenção, pensamento desorganizado e consciência.'],
+          ['Aplicar a escala de Braden', false, 'Avalia risco de lesão por pressão.'],
+          ['Não é preciso avaliar', false, 'Delirium é subdiagnosticado sem ferramenta.']] },
+        { texto: 'CAM-ICU positiva.', pergunta: 'Primeira abordagem:', opcoes: [
+          ['Buscar causas (dor, hipóxia, distúrbios metabólicos, infecção, retenção urinária, abstinência, medicamentos) e medidas não farmacológicas', true, 'Orientação, sono, óculos e aparelho auditivo, mobilização precoce, família.'],
+          ['Contenção mecânica de rotina', false, 'Último recurso, com prescrição e reavaliação.'],
+          ['Sedação profunda', false, 'Associada a pior desfecho.']] },
+        { texto: 'Médico avalia medicação.', pergunta: 'Sobre benzodiazepínicos no delirium:', opcoes: [
+          ['Evitar (exceto abstinência de álcool/benzodiazepínico)', true, 'Podem precipitar e prolongar o delirium.'],
+          ['São a 1ª escolha', false, 'Não são.'],
+          ['Dobrar a dose do midazolam', false, 'Pioraria.']] }
+      ], pontos: ['CAM-ICU para diagnosticar.', 'Tratar a causa + medidas não farmacológicas.', 'Evitar benzodiazepínicos.'] },
+
+    { id: 'transfusao', area: 'clinica', nome: 'Reação durante a transfusão', icon: '🩸', resumo: 'Interromper, conferir e notificar',
+      fonte: 'MS — Guia para uso de hemocomponentes (2015); Anvisa — Marco conceitual de hemovigilância.', link: '#/protocolo/reacao-transfusional',
+      sinais: { FC: 124, PA: '90/56', FR: 24, T: '38,6' },
+      etapas: [
+        { texto: '10 minutos após iniciar concentrado de hemácias: febre, calafrios, dor lombar e hipotensão.', pergunta: 'Primeira conduta:', opcoes: [
+          ['Interromper a transfusão, manter acesso com SF 0,9% em outro equipo, verificar sinais vitais e chamar o médico', true, 'Reações graves aparecem nos primeiros minutos.'],
+          ['Diminuir a velocidade e continuar', false, 'Pode ser reação hemolítica aguda.'],
+          ['Antitérmico e continuar', false, 'Mascara a gravidade.']] },
+        { texto: 'Transfusão interrompida.', pergunta: 'O que conferir imediatamente:', opcoes: [
+          ['Identificação do paciente × rótulo da bolsa (ABO/Rh, nome, registro)', true, 'Incompatibilidade ABO por erro de identificação é a causa mais grave.'],
+          ['Só a validade da bolsa', false, 'Insuficiente.'],
+          ['Nada — descartar a bolsa', false, 'A bolsa deve ser enviada para análise.']] },
+        { texto: 'Paciente estabilizado.', pergunta: 'Encaminhamento:', opcoes: [
+          ['Enviar bolsa, equipo e amostras à agência transfusional, registrar e notificar (hemovigilância)', true, 'Permite investigar a causa.'],
+          ['Descartar tudo no lixo infectante', false, 'Impede a investigação.'],
+          ['Não registrar', false, 'Notificação é obrigatória.']] }
+      ], pontos: ['Interromper e manter acesso.', 'Conferir identificação × bolsa.', 'Notificar e enviar o material.'] },
+
+    { id: 'cad', area: 'clinica', nome: 'Hiperglicemia com respiração rápida', icon: '🍭', resumo: 'Cetoacidose: volume, potássio e insulina',
+      fonte: 'ADA — Hyperglycemic crises in adults (2009; consenso 2024).', link: '#/protocolo/cad',
+      sinais: { FC: 120, PA: '100/60', FR: 30, Glic: 480 },
+      etapas: [
+        { texto: 'Jovem com DM1, vômitos, dor abdominal, hálito cetônico e respiração de Kussmaul. Gasometria com acidose metabólica.', pergunta: 'Primeira prioridade:', opcoes: [
+          ['Hidratação venosa com SF 0,9%', true, 'A desidratação é intensa; volume vem antes da insulina.'],
+          ['Insulina em bolus antes de qualquer exame', false, 'Sem conhecer o potássio, insulina pode causar hipocalemia grave.'],
+          ['Bicarbonato de rotina', false, 'Reservado a acidose muito grave.']] },
+        { texto: 'Exames: K⁺ 3,0 mEq/L.', sinais: { FC: 112, PA: '108/66', FR: 28, Glic: 450, 'K⁺': '3,0' }, pergunta: 'Antes de iniciar insulina:', opcoes: [
+          ['Repor potássio (K⁺ < 3,3) antes da insulina', true, 'A insulina leva o potássio para dentro da célula.'],
+          ['Iniciar insulina e ignorar o K⁺', false, 'Risco de arritmia.'],
+          ['Dar furosemida', false, 'Pioraria a hipocalemia.']] },
+        { texto: 'Insulina regular EV contínua iniciada.', pergunta: 'Monitorização:', opcoes: [
+          ['Glicemia capilar horária e eletrólitos seriados; acrescentar glicose ao soro quando a glicemia chegar perto de 200–250 mg/dL', true, 'Mantém a insulina até resolver a cetose, sem hipoglicemia.'],
+          ['Suspender a insulina quando a glicemia normalizar', false, 'A cetoacidose ainda pode estar ativa.'],
+          ['Glicemia a cada 12 h', false, 'Muito espaçado.']] }
+      ], pontos: ['Volume primeiro.', 'K⁺ < 3,3: repor antes da insulina.', 'Glicose ao soro perto de 200–250 mg/dL.'] },
+
+    { id: 'bronquiolite', area: 'pediatria', nome: 'Lactente com sibilos', icon: '🍼', resumo: 'Bronquiolite: suporte e sinais de alerta',
+      fonte: 'AAP — Clinical Practice Guideline: Bronchiolitis (2014); SBP.', link: '#/protocolo/bronquiolite',
+      sinais: { FC: 172, FR: 64, SpO2: 89, T: '37,9' },
+      etapas: [
+        { texto: 'Lactente de 4 meses, coriza há 3 dias, tosse, sibilos, tiragem subcostal, mamando pouco.', pergunta: 'Prioridade:', opcoes: [
+          ['Oxigênio para manter a SpO₂ ≥ 90–92% e aspiração nasal', true, 'Desobstruir o nariz melhora muito o esforço e a mamada.'],
+          ['Nebulização com salbutamol de rotina', false, 'Sem benefício comprovado de rotina.'],
+          ['Alta com xarope', false, 'Hipoxemia exige internação/observação.']] },
+        { texto: 'Internado.', pergunta: 'Tratamento:', opcoes: [
+          ['Suporte: oxigênio, hidratação (oral/enteral ou EV), aspiração e decúbito elevado', true, 'É uma doença viral autolimitada.'],
+          ['Corticoide sistêmico de rotina', false, 'Não recomendado.'],
+          ['Antibiótico de rotina', false, 'Só se infecção bacteriana associada.']] },
+        { texto: 'Planejando a alta.', pergunta: 'Sinais de alerta para orientar a família:', opcoes: [
+          ['Pausas na respiração (apneia), recusa alimentar, piora do esforço ou arroxeamento', true, 'Retornar imediatamente.'],
+          ['Coriza clara', false, 'Esperado.'],
+          ['Tosse leve', false, 'Pode durar semanas.']] }
+      ], pontos: ['Suporte é o tratamento.', 'Broncodilatador e corticoide não são rotina.', 'Orientar sinais de alerta.'] },
+
+    { id: 'hpp', area: 'obstetricia', nome: 'Sangramento após o parto', icon: '🩸', resumo: 'Hemorragia pós-parto: tônus, índice de choque e tranexâmico',
+      fonte: 'OMS — HPP (2012/2017); OPAS/MS — Zero morte materna por hemorragia (2018).', link: '#/protocolo/hpp',
+      sinais: { FC: 120, PA: '90/60', FR: 22, SpO2: 96 },
+      etapas: [
+        { texto: '30 minutos após parto vaginal, sangramento abundante; útero amolecido acima da cicatriz umbilical.', pergunta: 'Conduta inicial:', opcoes: [
+          ['Pedir ajuda, massagem uterina, dois acessos calibrosos e uterotônico (ocitocina)', true, 'Atonia é a causa mais comum: tratar o tônus.'],
+          ['Aguardar o útero contrair sozinho', false, 'HPP mata em poucas horas.'],
+          ['Só curativo perineal', false, 'Não trata a causa.']] },
+        { texto: 'FC 120, PAS 90.', pergunta: 'Índice de choque (FC ÷ PAS):', opcoes: [
+          ['1,33 — alerta (≥ 0,9), considerar transfusão', true, 'O índice de choque detecta perda grave antes da queda da PA.'],
+          ['0,75 — normal', false, '120 ÷ 90 = 1,33.'],
+          ['Não se aplica a gestantes', false, 'É usado em obstetrícia (≥ 0,9 = alerta).']] },
+        { texto: 'Sangramento continua.', pergunta: 'Medicamento a associar:', opcoes: [
+          ['Ácido tranexâmico 1 g EV em até 3 h do parto', true, 'Reduz morte por sangramento (estudo WOMAN).'],
+          ['Ácido tranexâmico após 24 h', false, 'Benefício só nas primeiras horas.'],
+          ['Heparina', false, 'Contraindicado.']] }
+      ], pontos: ['Tônus primeiro: massagem + ocitocina.', 'Índice de choque ≥ 0,9 = alerta.', 'Tranexâmico em até 3 h.'] },
+
+    { id: 'lpp', area: 'feridas', nome: 'Lesão na região sacral', icon: '🩹', resumo: 'Estadiar, prevenir e tratar',
+      fonte: 'NPIAP/EPUAP/PPPIA — Guia de prevenção e tratamento de lesões por pressão (2019).', link: '#/protocolo/lesao-pressao',
+      sinais: { T: '36,8', 'Braden': 11 },
+      etapas: [
+        { texto: 'Idosa acamada, lesão sacral com perda total da pele, gordura visível, sem osso ou músculo expostos.', pergunta: 'Classificação:', opcoes: [
+          ['Lesão por pressão estágio 3', true, 'Perda total da espessura da pele, gordura visível.'],
+          ['Estágio 2', false, 'No estágio 2 não há gordura visível.'],
+          ['Estágio 4', false, 'Exigiria fáscia, músculo, tendão ou osso expostos.']] },
+        { texto: 'Braden 11 (alto risco).', pergunta: 'Prevenção de novas lesões:', opcoes: [
+          ['Reposicionamento programado, superfície de redistribuição de pressão, manejo da umidade e da nutrição', true, 'Pacote de prevenção individualizado.'],
+          ['Massagear as áreas avermelhadas', false, 'A massagem não é recomendada: pode lesar tecidos frágeis.'],
+          ['Usar boia (rodinha) sob o sacro', false, 'Concentra a pressão ao redor.']] },
+        { texto: 'Curativo.', pergunta: 'Conduta local:', opcoes: [
+          ['Limpar com SF, escolher cobertura conforme leito e exsudato, proteger a pele ao redor e registrar a evolução (ex.: PUSH)', true, 'Reavaliar a cada troca.'],
+          ['Deixar a lesão exposta e seca', false, 'Meio úmido favorece a cicatrização.'],
+          ['Aplicar substâncias caseiras', false, 'Sem evidência.']] }
+      ], pontos: ['Gordura visível = estágio 3.', 'Não massagear proeminências.', 'Registrar a evolução.'] },
+
+    { id: 'tb', area: 'infeccao', nome: 'Tosse há 3 semanas na enfermaria', icon: '😷', resumo: 'Precaução por aerossóis e confirmação',
+      fonte: 'MS — Manual de recomendações para o controle da tuberculose (2019); CDC — Isolation Precautions.', link: '#/antimicrobianos',
+      sinais: { FC: 98, FR: 20, SpO2: 95, T: '37,9' },
+      etapas: [
+        { texto: 'Paciente internado por outra causa refere tosse há 3 semanas, febre vespertina e emagrecimento.', pergunta: 'Medida imediata:', opcoes: [
+          ['Precaução por aerossóis: quarto privativo com porta fechada e respirador N95/PFF2 para a equipe', true, 'Suspeita de tuberculose pulmonar.'],
+          ['Máscara cirúrgica na equipe', false, 'Não protege contra aerossóis.'],
+          ['Nenhuma até confirmar', false, 'O isolamento começa na suspeita.']] },
+        { texto: 'Precisa ir à radiologia.', pergunta: 'No transporte:', opcoes: [
+          ['Paciente com máscara cirúrgica; profissional com N95/PFF2', true, 'A máscara cirúrgica no paciente retém as partículas na fonte.'],
+          ['Paciente com N95 com válvula', false, 'A válvula libera o ar exalado.'],
+          ['Sem máscara', false, 'Expõe outras pessoas.']] },
+        { texto: 'Investigação.', pergunta: 'Próximo passo:', opcoes: [
+          ['Coletar escarro para teste rápido molecular/baciloscopia e notificar o caso confirmado', true, 'Notificação compulsória.'],
+          ['Suspender o isolamento após a 1ª dose de tuberculostático', false, 'Manter até critérios de suspensão.'],
+          ['Coletar só hemocultura', false, 'Não diagnostica TB pulmonar.']] }
+      ], pontos: ['Isolar na suspeita.', 'N95 na equipe, máscara cirúrgica no paciente.', 'Escarro e notificação.'] },
+
+    { id: 'acidente-bio', area: 'infeccao', nome: 'Picada de agulha', icon: '💉', resumo: 'Cuidados imediatos e profilaxia pós-exposição',
+      fonte: 'MS — PCDT de Profilaxia Pós-Exposição de risco ao HIV, IST e hepatites virais (2021); NR-32.', link: '#/protocolos',
+      sinais: { Hora: '02:15' },
+      etapas: [
+        { texto: 'Ao descartar uma agulha usada, você se fura no dedo.', pergunta: 'Primeiro:', opcoes: [
+          ['Lavar com água e sabão, sem espremer nem usar substâncias cáusticas', true, 'Espremer pode aumentar o dano ao tecido.'],
+          ['Espremer e passar álcool', false, 'Não recomendado.'],
+          ['Ignorar se não sangrou', false, 'Toda exposição deve ser avaliada.']] },
+        { texto: 'Local lavado.', pergunta: 'Em seguida:', opcoes: [
+          ['Comunicar e buscar atendimento imediato para avaliar PEP (idealmente em até 2 h, máximo 72 h); testar o paciente-fonte com testes rápidos', true, 'Quanto antes a profilaxia, maior a eficácia.'],
+          ['Procurar atendimento no fim da semana', false, 'Pode passar da janela de 72 h.'],
+          ['Tomar antibiótico por conta própria', false, 'PEP é antirretroviral e exige avaliação.']] },
+        { texto: 'Atendido.', pergunta: 'Registro:', opcoes: [
+          ['Notificar o acidente de trabalho (CAT e SINAN) e fazer o seguimento sorológico', true, 'Direito do trabalhador e vigilância.'],
+          ['Não registrar', false, 'Perde direitos e o seguimento.'],
+          ['Só contar ao colega', false, 'Insuficiente.']] }
+      ], pontos: ['Água e sabão, sem espremer.', 'PEP o quanto antes (até 72 h).', 'Notificar.'] },
+
+    { id: 'estado-mal', area: 'neuro', nome: 'Crise que não para', icon: '⚡', resumo: 'Estado de mal epiléptico: tempo e linhas de tratamento',
+      fonte: 'American Epilepsy Society — Guideline on convulsive status epilepticus (2016).', link: '#/protocolo/convulsao',
+      sinais: { FC: 128, PA: '160/90', SpO2: 90, Glic: 98 },
+      etapas: [
+        { texto: 'Paciente em crise tônico-clônica no corredor.', pergunta: 'Durante a crise:', opcoes: [
+          ['Proteger a cabeça, lateralizar, não colocar nada na boca, O₂ e cronometrar', true, 'O tempo define a conduta.'],
+          ['Segurar os braços com força', false, 'Pode causar lesões.'],
+          ['Colocar uma cânula de Guedel forçando a boca', false, 'Risco de trauma.']] },
+        { texto: 'A crise já dura 5 minutos. Glicemia 98.', pergunta: 'Conduta:', opcoes: [
+          ['Benzodiazepínico de 1ª linha conforme protocolo (midazolam IM, lorazepam ou diazepam EV)', true, '≥ 5 min = estado de mal; tratar já.'],
+          ['Esperar 30 minutos', false, 'Quanto mais tempo, mais difícil controlar.'],
+          ['Fenitoína VO', false, 'Via e momento inadequados.']] },
+        { texto: 'Persiste após 2 doses de benzodiazepínico.', pergunta: 'Próximo passo:', opcoes: [
+          ['Droga de 2ª linha EV (fenitoína/fosfenitoína, ácido valproico ou levetiracetam) e preparar via aérea', true, 'Acionar equipe; considerar UTI.'],
+          ['Terceira, quarta e quinta dose de benzodiazepínico', false, 'Aumenta a depressão respiratória.'],
+          ['Aguardar', false, 'Risco de lesão neuronal.']] }
+      ], pontos: ['Cronometrar desde o início.', '≥ 5 min: benzodiazepínico.', 'Refratário: 2ª linha e via aérea.'] },
+
+    { id: 'tce', area: 'neuro', nome: 'Queda de moto com TCE', icon: '🧠', resumo: 'Glasgow, pupilas e prevenção de lesão secundária',
+      fonte: 'ATLS 10ª ed.; Brain Trauma Foundation (2016).', link: '#/protocolo/tce',
+      sinais: { FC: 64, PA: '168/90', FR: 14, SpO2: 95 },
+      etapas: [
+        { texto: 'Abre os olhos à dor, fala palavras inapropriadas e localiza a dor.', pergunta: 'Glasgow:', opcoes: [
+          ['10 — TCE moderado', true, 'Ocular 2 + verbal 3 + motora 5 = 10; 9–12 = moderado.'],
+          ['13 — TCE leve', false, 'Abrir os olhos só à dor vale 2, palavras inapropriadas 3 e localizar a dor 5.'],
+          ['7 — TCE grave', false, 'Localizar a dor vale 5 na resposta motora — reveja a pontuação.']] },
+        { texto: 'Uma hora depois: Glasgow 7, pupila direita dilatada, PA 180/90 e FC 56.', sinais: { FC: 56, PA: '180/90', FR: 10, SpO2: 93 }, pergunta: 'Interpretação e conduta:', opcoes: [
+          ['Sinais de hipertensão intracraniana/herniação — comunicar já, preparar via aérea, cabeceira 30°, evitar hipóxia e hipotensão', true, 'Hipertensão, bradicardia e alteração respiratória (Cushing) com anisocoria.'],
+          ['Melhora clínica', false, 'Queda do Glasgow é piora.'],
+          ['Dar anti-hipertensivo e observar', false, 'A PA alta é resposta à hipertensão intracraniana.']] },
+        { texto: 'Intubado e estável.', pergunta: 'Para evitar lesão cerebral secundária:', opcoes: [
+          ['Evitar hipotensão e hipóxia, manter cabeça alinhada e normocapnia, controlar febre e glicemia', true, 'Um único episódio de hipotensão piora o prognóstico.'],
+          ['Hiperventilar por longos períodos', false, 'Só como medida de resgate breve.'],
+          ['Cabeceira a 0°', false, 'Prejudica a drenagem venosa.']] }
+      ], pontos: ['Glasgow e pupilas seriados.', 'Queda ≥ 2 pontos ou anisocoria = emergência.', 'Sem hipotensão, sem hipóxia.'] },
+
+    { id: 'dva-bomba', area: 'farmaco', nome: 'Programando a noradrenalina', icon: '🫀', resumo: 'Concentração, vazão e cuidados de alta vigilância',
+      fonte: 'Cálculo padrão de infusão contínua; ISMP Brasil — medicamentos potencialmente perigosos. Concentração de exemplo — confira a da instituição.', link: '#/infusao',
+      sinais: { FC: 108, PA: '80/48', PAM: 59 },
+      etapas: [
+        { texto: 'Solução preparada: 4 mg de noradrenalina em 250 mL.', pergunta: 'Concentração:', opcoes: [
+          ['16 mcg/mL', true, '4.000 mcg ÷ 250 mL = 16 mcg/mL.'],
+          ['4 mcg/mL', false, 'Faltou converter mg em mcg.'],
+          ['160 mcg/mL', false, 'Erro de vírgula.']] },
+        { texto: 'Prescrição: 0,2 mcg/kg/min; paciente de 75 kg.', pergunta: 'Vazão na bomba:', opcoes: [
+          ['≈ 56,3 mL/h', true, '0,2 × 75 = 15 mcg/min × 60 = 900 mcg/h ÷ 16 = 56,25 mL/h.'],
+          ['≈ 5,6 mL/h', false, 'Erro de uma casa decimal — subdose grave.'],
+          ['≈ 28 mL/h', false, 'Metade da dose.']] },
+        { texto: 'Bomba programada.', pergunta: 'Cuidados:', opcoes: [
+          ['Via exclusiva (preferir central), dupla checagem, não fazer bolus pela mesma via, vigiar o sítio e a PA', true, 'Extravasamento causa necrose; bolus acidental causa crise hipertensiva.'],
+          ['Correr junto com outras medicações em Y', false, 'Flushes de outras drogas dão bolus de noradrenalina.'],
+          ['Infundir por gravidade', false, 'Exige bomba de infusão.']] }
+      ], pontos: ['mg → mcg antes de dividir.', 'mcg/kg/min × kg × 60 ÷ concentração = mL/h.', 'Via exclusiva e dupla checagem.'] },
+
+    { id: 'dose-ped', area: 'farmaco', nome: 'Dose de antibiótico em pediatria', icon: '⚖️', resumo: 'mg/kg/dia, dose por horário e volume da suspensão',
+      fonte: 'Cálculo padrão de dose por peso. Prescrição e apresentação de exemplo — confira a prescrição e a bula.', link: '#/calc/dose-peso',
+      sinais: { Peso: '18 kg' },
+      etapas: [
+        { texto: 'Criança de 18 kg; prescrição: amoxicilina 50 mg/kg/dia, de 8/8 h.', pergunta: 'Dose por horário:', opcoes: [
+          ['300 mg', true, '50 × 18 = 900 mg/dia ÷ 3 = 300 mg.'],
+          ['900 mg', false, 'Essa é a dose do dia inteiro.'],
+          ['150 mg', false, 'Dividiu por 6.']] },
+        { texto: 'Suspensão disponível: 250 mg/5 mL.', pergunta: 'Volume por dose:', opcoes: [
+          ['6 mL', true, '300 ÷ 250 × 5 = 6 mL.'],
+          ['3 mL', false, 'Confira a regra de três.'],
+          ['12 mL', false, 'Dobro da dose.']] },
+        { texto: 'Antes de administrar.', pergunta: 'O que conferir:', opcoes: [
+          ['Peso atualizado, dose máxima, unidade (mg × mL) e usar seringa dosadora', true, 'Erros de dose em pediatria são comuns e graves.'],
+          ['Usar colher de sopa', false, 'Medida imprecisa.'],
+          ['Nada', false, 'Dupla conferência evita erro de 10×.']] }
+      ], pontos: ['mg/kg/dia ÷ número de doses.', 'Regra de três para o volume.', 'Seringa dosadora e peso atualizado.'] },
+
+    { id: 'queda', area: 'seguranca', nome: 'Paciente no chão', icon: '🛏️', resumo: 'Avaliar, comunicar, notificar e prevenir',
+      fonte: 'MS/Anvisa — Protocolo de prevenção de quedas (2013); Escala de Morse.', link: '#/protocolo/quedas',
+      sinais: { FC: 92, PA: '142/84', Glic: 64 },
+      etapas: [
+        { texto: 'Idoso encontrado no chão ao lado do leito, consciente, queixando dor no quadril.', pergunta: 'Primeiro:', opcoes: [
+          ['Avaliar antes de mover: consciência, sinais vitais, glicemia, dor, deformidades e possível trauma de crânio', true, 'Glicemia de 64: hipoglicemia pode ter causado a queda.'],
+          ['Levantar rapidamente para o leito', false, 'Risco de agravar fratura.'],
+          ['Pedir que levante sozinho', false, 'Inseguro.']] },
+        { texto: 'Mobilizado com segurança, médico avaliou.', pergunta: 'Registro:', opcoes: [
+          ['Registrar em prontuário e notificar o evento ao núcleo de segurança do paciente', true, 'Para analisar causas e prevenir novas quedas.'],
+          ['Não registrar porque não houve fratura', false, 'Toda queda deve ser notificada.'],
+          ['Só avisar a família', false, 'Insuficiente.']] },
+        { texto: 'Plano de cuidado.', pergunta: 'Prevenção:', opcoes: [
+          ['Reavaliar o risco (Morse), revisar medicamentos, campainha ao alcance, grades conforme protocolo, calçado e acompanhamento', true, 'Pacote individualizado.'],
+          ['Contenção mecânica de rotina', false, 'Aumenta o risco de lesão e delirium.'],
+          ['Nada muda', false, 'Rever o plano é obrigatório.']] }
+      ], pontos: ['Avaliar antes de mover.', 'Notificar sempre.', 'Reavaliar o risco e o plano.'] }
+  ]);
+
   // embaralha uma lista (Fisher-Yates) com função de sorteio opcional (testável)
   function embaralhar(lista, rnd) {
     var a = lista.slice(), r = rnd || Math.random;

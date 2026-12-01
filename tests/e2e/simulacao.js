@@ -39,9 +39,9 @@ const path = require('path');
   await p.click('.sim-card[href="#/ventilador"]'); await p.waitForTimeout(800);
   ok('Ventilador dentro do modo simulação, com a aba Simular ativa', await sim() && /active/.test(await p.$eval('.sim-tabbar a[href="#/sim/simuladores"]', a => a.className)));
   await p.click('.sim-tabbar a[href="#/sim/casos"]'); await p.waitForTimeout(400);
-  ok('Submenu Casos com 12+ casos', (await p.$$('.sim-item')).length >= 12);
+  ok('Submenu Casos com 24+ casos', (await p.$$('.sim-item')).length >= 24);
   await p.click('.chipnav-b[data-f="obstetricia"]'); await p.waitForTimeout(200);
-  ok('Filtro por área', (await p.$$('.sim-item')).length === 1);
+  ok('Filtro por área', (await p.$$('.sim-item')).length === 2);
   await p.click('.chipnav-b[data-f=""]');
 
   // caso clínico interativo: errar uma vez e depois acertar todas
@@ -64,7 +64,8 @@ const path = require('path');
   await p.click('.sim-tabbar a[href="#/sim/quiz"]'); await p.waitForTimeout(300);
   ok('Submenu Quiz com 10 áreas + treino rápido', (await p.$$('.sim-item')).length >= 10 && (await p.$$('.sim-card.mini')).length === 3);
   await p.click('.sim-item[href="#/sim/quiz/farmaco"]'); await p.waitForTimeout(300);
-  for (let i = 0; i < 6; i++) {
+  const nq = await p.evaluate(() => window.Simulacao.QUIZ.farmaco.q.length);
+  for (let i = 0; i < nq; i++) {
     const resp = await p.evaluate(() => { const per = document.querySelector('.sim-perg').textContent; const q = window.Simulacao.QUIZ.farmaco.q.find(q => q[0] === per); return q[1][q[2]]; });
     const ops = await p.$$eval('.sim-op', bs => bs.map(b => b.textContent.slice(1)));
     await p.click('.sim-op >> nth=' + ops.findIndex(t => t === resp)); await p.waitForTimeout(80);
@@ -78,7 +79,7 @@ const path = require('path');
   ok('Submenu da área reúne quiz, casos e simuladores', (await p.$$('.sim-item')).length >= 5);
   await p.click('.sim-tabbar a[href="#/sim/progresso"]'); await p.waitForTimeout(300);
   const prog = await p.textContent('#app');
-  ok('Progresso registra caso e quiz', /1\/1[2-9]/.test(prog) && /Quiz 100%/.test(prog));
+  ok('Progresso registra caso e quiz', /1\/2\d/.test(prog) && /Quiz 100%/.test(prog));
   await shot('v14-progresso');
   ok('Sem estouro de largura', !(await estoura()));
 

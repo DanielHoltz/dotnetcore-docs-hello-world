@@ -909,7 +909,7 @@
     e.push({ key: 'view:monitor', href: '#/monitor', icon: '🎓', title: 'Simulador: monitor cardíaco', desc: 'Simulação para estudo — 14 ritmos', search: 'monitor ecg ritmo arritmia fibrilacao taquicardia bav assistolia simulador' });
     e.push({ key: 'view:treino', href: '#/treino', icon: '🎓', title: 'Treino', desc: 'Simulação para estudo — ritmos, gasometria e cálculos com pontuação' });
     window.Simulacao.CASOS.forEach(function (c) { e.push({ key: 'simcaso:' + c.id, href: '#/sim/caso/' + c.id, icon: '🎓', title: 'Caso simulado: ' + c.nome, desc: 'Simulação · ' + c.resumo, search: 'caso clinico simulacao treino ' + c.id + ' ' + c.nome + ' ' + c.resumo + ' ' + c.area }); });
-    window.Simulacao.AREAS.forEach(function (a) { e.push({ key: 'simquiz:' + a[0], href: '#/sim/quiz/' + a[0], icon: '🎓', title: 'Quiz: ' + a[2], desc: 'Simulação · 6 questões com explicação', search: 'quiz questoes prova estudo treino simulacao ' + a[2] }); });
+    window.Simulacao.AREAS.forEach(function (a) { e.push({ key: 'simquiz:' + a[0], href: '#/sim/quiz/' + a[0], icon: '🎓', title: 'Quiz: ' + a[2], desc: 'Simulação · ' + window.Simulacao.QUIZ[a[0]].q.length + ' questões com explicação', search: 'quiz questoes prova estudo treino simulacao ' + a[2] }); });
     e.push({ key: 'view:sims', href: '#/simuladores', icon: '🎓', title: 'Simulação e treino', desc: 'Simuladores de ventilação e monitor, casos e quiz', search: 'simulacao simulador treino estudo ventilador monitor quiz casos', search: 'treino quiz estudo simulado exercicio pratica pontuacao' });
     e.push({ key: 'view:antimicrobianos', href: '#/antimicrobianos', icon: '🦠', title: 'Antibióticos e resistência', desc: 'Tipo de infecção, bactéria e antibiograma → indicações', search: 'antibiotico antimicrobiano resistencia bacteria antibiograma mrsa vre esbl kpc ndm carbapenem pseudomonas acinetobacter clostridium infeccao cultura isolamento precaucao contato' });
     e.push({ key: 'view:infusao', href: '#/infusao', icon: '🫀', title: 'Infusão contínua / DVA', desc: 'mcg/kg/min ↔ mL/h', search: 'droga vasoativa noradrenalina dobutamina sedacao bomba' });
@@ -1695,7 +1695,7 @@
       '<div class="sim-sub">' +
         '<a href="#/sim/simuladores" style="--c:#0ea5e9"><span>🖥️</span><b>Simuladores</b><small>Ventilador, monitor, PCR</small></a>' +
         '<a href="#/sim/casos" style="--c:#ef4444"><span>🩺</span><b>Casos clínicos</b><small>' + SIM.CASOS.length + ' casos interativos</small></a>' +
-        '<a href="#/sim/quiz" style="--c:#a855f7"><span>❓</span><b>Quiz por área</b><small>' + SIM.AREAS.length + ' áreas · ' + SIM.AREAS.length * 6 + ' questões</small></a>' +
+        '<a href="#/sim/quiz" style="--c:#a855f7"><span>❓</span><b>Quiz por área</b><small>' + SIM.AREAS.length + ' áreas · ' + SIM.AREAS.reduce(function (t, a) { return t + SIM.QUIZ[a[0]].q.length; }, 0) + ' questões</small></a>' +
         '<a href="#/sim/progresso" style="--c:#22c55e"><span>🏆</span><b>Progresso</b><small>' + pct + '% concluído</small></a></div>' +
       (prox ? secT('Continue de onde parou') + '<div class="sim-lista">' + simCasoCard(prox) + '</div>' : '') +
       secT('Por área') + '<div class="sim-areas">' + SIM.AREAS.map(function (a) { var c = SIM.conteudoDaArea(a[0]);
