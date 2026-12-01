@@ -32,7 +32,7 @@ const path = require('path');
 
   // flashcards
   await p.goto(base + '#/sim/flash'); await p.waitForTimeout(500);
-  ok('Flashcards dentro da área de Simulação, com 4 baralhos', (await p.$$('.fl-deck')).length === 4 && await p.$eval('body', b => b.classList.contains('modo-sim')) && /active/.test(await p.$eval('.sim-tabbar a[href="#/sim/quiz"]', a => a.className)));
+  ok('Flashcards dentro da área de Simulação, com 7 baralhos', (await p.$$('.fl-deck')).length === 7 && await p.$eval('body', b => b.classList.contains('modo-sim')) && /active/.test(await p.$eval('.sim-tabbar a[href="#/sim/quiz"]', a => a.className)));
   await p.click('.fl-deck[href="#/sim/flash/siglas"]'); await p.waitForTimeout(400);
   ok('Cartão mostra a pergunta e esconde a resposta', await p.isVisible('.fl-frente') && !(await p.isVisible('.fl-verso')));
   await p.click('#fl-card'); await p.waitForTimeout(400);

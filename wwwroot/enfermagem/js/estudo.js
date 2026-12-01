@@ -39,7 +39,7 @@
 
   // ---------- flashcards ----------
   var BARALHOS = [['siglas', '🔤', 'Siglas e termos'], ['formulas', '🧮', 'Fórmulas'], ['valores', '📏', 'Valores e parâmetros'], ['quiz', '❓', 'Perguntas do quiz']];
-  function cartas(deck, CI, SIM) {
+  var cartas = function (deck, CI, SIM) {
     if (deck === 'siglas') return CI.GLOSSARIO.map(function (g) { return { id: 'siglas:' + g[0], frente: g[0], verso: g[1] }; });
     if (deck === 'formulas') return CI.FORMULAS.map(function (f) { return { id: 'formulas:' + f.id, frente: f.nome, verso: f.expr, extra: 'Referência: ' + f.ref }; });
     if (deck === 'valores') {
@@ -83,7 +83,78 @@
     return n;
   }
 
-  var api = { TRILHAS: TRILHAS, passoFeito: passoFeito, progressoTrilha: progressoTrilha, BARALHOS: BARALHOS, cartas: cartas, responder: responder, devida: devida, sessao: sessao, resumoBaralho: resumoBaralho, registrarDia: registrarDia, sequencia: sequencia, addDias: addDias };
+  // ---------- baralhos extras a partir do conteúdo de consulta ----------
+  BARALHOS.push(['drogas', '💊', 'Medicamentos: classe e diluição'], ['escalas', '📋', 'Escalas: para que servem'], ['protocolos', '📑', 'Protocolos em uma frase']);
+  var cartasBase = cartas;
+  cartas = function (deck, CI, SIM, X) {
+    X = X || {};
+    if (deck === 'drogas') return (X.drogas || []).map(function (d) { var dil = d.diluicao ? String(d.diluicao) : ''; return { id: 'drogas:' + d.id, frente: d.nome, verso: d.classe, extra: dil ? 'Diluição: ' + (dil.length > 180 ? dil.slice(0, 180) + '…' : dil) : '' }; });
+    if (deck === 'escalas') return (X.escalas || []).map(function (s) { return { id: 'escalas:' + s.id, frente: s.nome, verso: s.desc }; });
+    if (deck === 'protocolos') return (X.protocolos || []).map(function (p) { return { id: 'protocolos:' + p.id, frente: p.nome, verso: p.resumo }; });
+    return cartasBase(deck, CI, SIM);
+  };
+
+  // ---------- modo prova (simulado) ----------
+  function montarProva(SIM, n, areas, rnd) {
+    var r = rnd || Math.random, pool = [];
+    SIM.AREAS.forEach(function (a) { if (!areas || !areas.length || areas.indexOf(a[0]) >= 0) SIM.QUIZ[a[0]].q.forEach(function (q) { pool.push({ area: a[0], q: q }); }); });
+    for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    return pool.slice(0, Math.min(n, pool.length));
+  }
+  // respostas[i] = índice da alternativa original escolhida (ou null)
+  function corrigirProva(itens, respostas) {
+    var porArea = {}, acertos = 0;
+    itens.forEach(function (it, i) {
+      var ok = respostas[i] === it.q[2]; if (ok) acertos++;
+      var pa = porArea[it.area] || (porArea[it.area] = { a: 0, t: 0 }); pa.t++; if (ok) pa.a++;
+    });
+    return { acertos: acertos, total: itens.length, pct: itens.length ? Math.round(acertos / itens.length * 100) : 0, porArea: porArea };
+  }
+
+  // ---------- calendário de estudo (mapa de calor) ----------
+  function calendario(dias, hoje, semanas) {
+    var set = {}; (dias || []).forEach(function (d) { set[d] = 1; });
+    var dt = new Date(hoje + 'T12:00:00Z'), dow = dt.getUTCDay(), fim = addDias(hoje, 6 - dow), ini = addDias(fim, -(7 * (semanas || 12)) + 1), out = [], sem = [];
+    for (var d = ini; d <= fim; d = addDias(d, 1)) { sem.push({ data: d, ativo: !!set[d], futuro: d > hoje }); if (sem.length === 7) { out.push(sem); sem = []; } }
+    return out;
+  }
+
+  // ---------- backup do estudo ----------
+  var CHAVES_ESTUDO = ['notas', 'flash', 'estudoDias', 'temasLidos', 'simProg', 'treino', 'ciFormVals', 'provas'];
+  function ehObj(o) { return o && typeof o === 'object' && !Array.isArray(o); }
+  function limparEstudo(e) {
+    var o = {};
+    if (!ehObj(e)) return o;
+    if (ehObj(e.notas)) { o.notas = {}; Object.keys(e.notas).slice(0, 200).forEach(function (k) { var n = e.notas[k]; if (ehObj(n) && typeof n.t === 'string' && k.length <= 60) o.notas[k] = { t: n.t.slice(0, 20000), d: typeof n.d === 'string' ? n.d.slice(0, 30) : '' }; }); }
+    if (ehObj(e.flash)) { o.flash = {}; Object.keys(e.flash).slice(0, 5000).forEach(function (k) { var f = e.flash[k]; if (ehObj(f) && f.cx >= 1 && f.cx <= 5 && /^\d{4}-\d{2}-\d{2}$/.test(f.prox || '')) o.flash[k.slice(0, 300)] = { cx: Math.round(f.cx), prox: f.prox, visto: /^\d{4}-\d{2}-\d{2}$/.test(f.visto || '') ? f.visto : f.prox }; }); }
+    ['estudoDias'].forEach(function (k) { if (Array.isArray(e[k])) o[k] = e[k].filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d); }).slice(-400); });
+    if (Array.isArray(e.temasLidos)) o.temasLidos = e.temasLidos.filter(function (x) { return typeof x === 'string' && x.length <= 60; }).slice(0, 300);
+    if (ehObj(e.simProg) && ehObj(e.simProg.quiz) && ehObj(e.simProg.casos)) o.simProg = { quiz: num2(e.simProg.quiz), casos: num2(e.simProg.casos) };
+    if (ehObj(e.treino)) o.treino = num2(e.treino);
+    if (ehObj(e.ciFormVals)) { o.ciFormVals = {}; Object.keys(e.ciFormVals).slice(0, 200).forEach(function (k) { var v = e.ciFormVals[k]; if (ehObj(v)) { o.ciFormVals[k] = {}; Object.keys(v).slice(0, 10).forEach(function (c) { if (typeof v[c] === 'number' && isFinite(v[c])) o.ciFormVals[k][c] = v[c]; }); } }); }
+    if (Array.isArray(e.provas)) o.provas = e.provas.filter(ehObj).slice(-30).map(function (p) { return { data: String(p.data || '').slice(0, 30), n: +p.n || 0, acertos: +p.acertos || 0, pct: +p.pct || 0, seg: +p.seg || 0 }; });
+    return o;
+  }
+  function num2(obj) { var o = {}; Object.keys(obj).slice(0, 300).forEach(function (k) { var r = obj[k]; if (ehObj(r)) { o[k] = {}; Object.keys(r).forEach(function (c) { if (typeof r[c] === 'number' && isFinite(r[c])) o[k][c] = r[c]; else if (typeof r[c] === 'string' && r[c].length <= 30) o[k][c] = r[c]; }); } }); return o; }
+  function maiorPor(a, b, campo) { var o = {}; Object.keys(a || {}).forEach(function (k) { o[k] = a[k]; }); Object.keys(b || {}).forEach(function (k) { if (!o[k] || (+b[k][campo] || 0) > (+o[k][campo] || 0)) o[k] = b[k]; }); return o; }
+  // mescla o estudo importado com o do aparelho sem perder nada: une listas, fica com o melhor resultado e com a revisão/anotação mais recente
+  function mesclarEstudo(local, ent) {
+    local = local || {}; ent = limparEstudo(ent); var o = {};
+    o.estudoDias = uniao(local.estudoDias, ent.estudoDias).sort().slice(-400);
+    o.temasLidos = uniao(local.temasLidos, ent.temasLidos);
+    o.notas = {}; [local.notas || {}, ent.notas || {}].forEach(function (n) { Object.keys(n).forEach(function (k) { if (!o.notas[k] || (n[k].d || '') > (o.notas[k].d || '')) o.notas[k] = n[k]; }); });
+    o.flash = {}; [local.flash || {}, ent.flash || {}].forEach(function (f) { Object.keys(f).forEach(function (k) { if (!o.flash[k] || (f[k].visto || '') > (o.flash[k].visto || '')) o.flash[k] = f[k]; }); });
+    var ls = local.simProg || { quiz: {}, casos: {} }, es = ent.simProg || { quiz: {}, casos: {} };
+    o.simProg = { quiz: maiorPor(ls.quiz, es.quiz, 'best'), casos: maiorPor(ls.casos, es.casos, 'best') };
+    o.treino = maiorPor(local.treino, ent.treino, 'best');
+    o.ciFormVals = {}; [ent.ciFormVals || {}, local.ciFormVals || {}].forEach(function (f) { Object.keys(f).forEach(function (k) { o.ciFormVals[k] = f[k]; }); });
+    o.provas = (local.provas || []).concat((ent.provas || []).filter(function (p) { return !(local.provas || []).some(function (q) { return q.data === p.data; }); })).sort(function (a, b) { return a.data < b.data ? -1 : 1; }).slice(-30);
+    return o;
+  }
+  function uniao(a, b) { var o = (a || []).slice(); (b || []).forEach(function (x) { if (o.indexOf(x) < 0) o.push(x); }); return o; }
+
+  var api = { TRILHAS: TRILHAS, passoFeito: passoFeito, progressoTrilha: progressoTrilha, BARALHOS: BARALHOS, cartas: cartas, responder: responder, devida: devida, sessao: sessao, resumoBaralho: resumoBaralho, registrarDia: registrarDia, sequencia: sequencia, addDias: addDias, montarProva: montarProva, corrigirProva: corrigirProva, calendario: calendario, CHAVES_ESTUDO: CHAVES_ESTUDO, limparEstudo: limparEstudo, mesclarEstudo: mesclarEstudo };
+  api.cartas = function () { return cartas.apply(null, arguments); };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Estudo = api;
 })(this);

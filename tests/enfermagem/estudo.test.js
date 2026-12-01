@@ -27,7 +27,7 @@ test('progresso da trilha', () => {
 });
 
 test('baralhos de flashcards gerados do conteúdo, sem ids repetidos', () => {
-  E.BARALHOS.forEach(([d]) => {
+  E.BARALHOS.slice(0, 4).forEach(([d]) => {
     const cs = E.cartas(d, C, S);
     assert.ok(cs.length >= 40, d + ' ' + cs.length);
     assert.strictEqual(new Set(cs.map(c => c.id)).size, cs.length, 'ids repetidos em ' + d);
@@ -56,4 +56,55 @@ test('sequência de dias de estudo', () => {
   assert.strictEqual(E.sequencia(['2026-11-28', '2026-11-30'], '2026-12-02'), 0);
   assert.deepStrictEqual(E.registrarDia(['2026-12-01'], '2026-12-01'), ['2026-12-01']);
   assert.strictEqual(E.addDias('2026-12-31', 1), '2027-01-01');
+});
+
+const D = require('../../wwwroot/enfermagem/js/data.js');
+const PR = require('../../wwwroot/enfermagem/js/protocolos.js');
+test('baralhos de consulta: medicamentos, escalas e protocolos', () => {
+  const X = { drogas: D.DRUGS, escalas: D.SCALES, protocolos: PR.PROTOCOLOS };
+  [['drogas', D.DRUGS.length], ['escalas', D.SCALES.length], ['protocolos', PR.PROTOCOLOS.length]].forEach(([d, n]) => {
+    const cs = E.cartas(d, C, S, X);
+    assert.strictEqual(cs.length, n, d);
+    assert.strictEqual(new Set(cs.map(c => c.id)).size, n);
+    cs.forEach(c => assert.ok(c.frente && c.verso, d + ' ' + c.id));
+  });
+  assert.strictEqual(E.BARALHOS.length, 7);
+});
+
+test('modo prova: monta sem repetir e corrige por área', () => {
+  let k = 0; const rnd = () => ((k = (k * 9301 + 49297) % 233280) / 233280);
+  const it = E.montarProva(S, 20, null, rnd);
+  assert.strictEqual(it.length, 20);
+  assert.strictEqual(new Set(it.map(x => x.q[0])).size, 20);
+  const so = E.montarProva(S, 50, ['uti'], rnd);
+  assert.strictEqual(so.length, S.QUIZ.uti.q.length); assert.ok(so.every(x => x.area === 'uti'));
+  const resp = it.map((x, i) => i < 15 ? x.q[2] : (x.q[2] + 1) % x.q[1].length);
+  const r = E.corrigirProva(it, resp);
+  assert.strictEqual(r.acertos, 15); assert.strictEqual(r.pct, 75);
+  assert.strictEqual(Object.values(r.porArea).reduce((s, a) => s + a.t, 0), 20);
+});
+
+test('calendário de estudo: semanas completas terminando no sábado da semana atual', () => {
+  const cal = E.calendario(['2026-12-01', '2026-11-30'], '2026-12-01', 12);
+  assert.strictEqual(cal.length, 12); cal.forEach(s => assert.strictEqual(s.length, 7));
+  const tudo = cal.flat();
+  assert.strictEqual(tudo[tudo.length - 1].data, '2026-12-05');
+  assert.strictEqual(tudo.filter(d => d.ativo).length, 2);
+  assert.ok(tudo.find(d => d.data === '2026-12-02').futuro);
+});
+
+test('backup do estudo: limpa dados inválidos e mescla sem perder progresso', () => {
+  const sujo = { notas: { choque: { t: 'a', d: '2026-11-01' }, x: 5 }, flash: { 'siglas:AESP': { cx: 9, prox: '2026-12-01' }, ok: { cx: 2, prox: '2026-12-02', visto: '2026-12-01' } }, estudoDias: ['2026-12-01', 'lixo'], simProg: { quiz: { uti: { best: 50, ult: 'x<script>' } }, casos: {} }, outro: 'ignorar' };
+  const l = E.limparEstudo(sujo);
+  assert.deepStrictEqual(Object.keys(l.notas), ['choque']);
+  assert.deepStrictEqual(Object.keys(l.flash), ['ok']);
+  assert.deepStrictEqual(l.estudoDias, ['2026-12-01']);
+  assert.ok(!('outro' in l));
+  const local = { notas: { choque: { t: 'nova', d: '2026-12-01' } }, temasLidos: ['vm'], estudoDias: ['2026-11-30'], simProg: { quiz: { uti: { best: 80 } }, casos: {} }, flash: { ok: { cx: 4, prox: '2026-12-08', visto: '2026-11-20' } } };
+  const m = E.mesclarEstudo(local, { notas: { choque: { t: 'velha', d: '2026-10-01' }, sepse: { t: 's', d: '2026-10-01' } }, temasLidos: ['choque'], estudoDias: ['2026-12-01'], simProg: { quiz: { uti: { best: 60 }, farmaco: { best: 100 } }, casos: {} }, flash: { ok: { cx: 2, prox: '2026-12-02', visto: '2026-12-01' } } });
+  assert.strictEqual(m.notas.choque.t, 'nova'); assert.ok(m.notas.sepse);
+  assert.deepStrictEqual(m.temasLidos.sort(), ['choque', 'vm']);
+  assert.deepStrictEqual(m.estudoDias, ['2026-11-30', '2026-12-01']);
+  assert.strictEqual(m.simProg.quiz.uti.best, 80); assert.strictEqual(m.simProg.quiz.farmaco.best, 100);
+  assert.strictEqual(m.flash.ok.cx, 2);
 });

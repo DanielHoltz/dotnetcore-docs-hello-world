@@ -1533,3 +1533,45 @@ body { background: radial-gradient(900px 420px at 110% -10%, rgba(6, 182, 212, .
 .gav-fonte button { min-width: 36px; height: 32px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-weight: 700; cursor: pointer; }
 .gav-fonte output { font: 700 .76rem var(--mono); min-width: 40px; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .fl-card.virado { animation: none; } }
+
+/* ===== modo prova, calendário de estudo e resumo imprimível ===== */
+.pv-ns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.pv-nb { padding: 10px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface-2); color: var(--text); font: 800 1rem var(--mono); cursor: pointer; }
+.pv-nb.on { border-color: var(--sim); background: var(--sim-soft); color: var(--sim); }
+.pv-areas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.pv-a { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); font-size: .82rem; }
+.pv-a input { accent-color: var(--sim); width: 18px; height: 18px; flex: none; }
+#pv-ir { width: 100%; margin-top: 6px; }
+.sim-op.marcada { border-color: var(--sim); background: var(--sim-soft); } .sim-op.marcada i { background: var(--sim); color: #fff; }
+#pv-rel { font-family: var(--mono); } #pv-rel.pouco { color: var(--bad); animation: pisca 1s infinite; }
+.pv-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.pv-mapa { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.pv-mapa button { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font: 700 .78rem var(--mono); cursor: pointer; }
+.pv-mapa button.feita { background: var(--sim-soft); color: var(--sim); border-color: color-mix(in srgb, var(--sim) 40%, transparent); }
+.pv-mapa button.atual { outline: 2px solid var(--sim); outline-offset: 1px; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--sim); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.pv-h { position: relative; display: grid; grid-template-columns: 70px 1fr auto; align-items: center; gap: 8px; padding: 10px 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+.pv-h b { font: 800 1.2rem var(--mono); color: var(--c); } .pv-h small { color: var(--muted); }
+.pv-h i { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--c); }
+.pv-rev b { display: block; margin-bottom: 4px; } .pv-rev p { margin: 0 0 4px; font-size: .9rem; } .pv-rev small { color: var(--muted); } .pv-sem { color: var(--bad); font-weight: 600; }
+.cal { margin: 12px 0; padding: 14px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.cal-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; } .cal-cab span:not(.seq) { color: var(--muted); font-size: .8rem; }
+.cal-grade { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; }
+.cal-sem { display: grid; grid-template-rows: repeat(7, 1fr); gap: 4px; }
+.cal-sem i { display: block; aspect-ratio: 1; border-radius: 4px; background: var(--surface-2); }
+.cal-sem i.on { background: linear-gradient(135deg, #22c55e, #14b8a6); box-shadow: 0 0 8px -2px #22c55e; }
+.cal-sem i.fut { opacity: .3; }
+.tr-resumo { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+.tr-resumo header { display: flex; justify-content: space-between; gap: 8px; font-size: .8rem; color: var(--muted); border-bottom: 2px solid var(--primary); padding-bottom: 8px; margin-bottom: 12px; }
+.tr-resumo header b { color: var(--primary); font-size: 1rem; }
+.tr-resumo h2 { text-transform: none; letter-spacing: -.01em; font-size: 1.2rem; margin: 6px 0; }
+.tr-resumo h3 { margin: 16px 0 6px; font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; }
+.pre { white-space: pre-wrap; }
+@media print {
+  .fab, .fab-menu, .fab-fundo, #rota-ecg, .nav-g, .gaveta, body::before { display: none !important; }
+  body { padding-left: 0 !important; background: #fff !important; }
+  .tr-resumo { border: 0; padding: 0; }
+  #app::before { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) { #pv-rel.pouco { animation: none; } }
+.lab-r b, .lab-r span { overflow-wrap: anywhere; }

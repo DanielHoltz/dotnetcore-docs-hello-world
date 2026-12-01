@@ -920,6 +920,7 @@
     window.Estudo.TRILHAS.forEach(function (t) { e.push({ key: 'trilha:' + t.id, href: '#/ciencia/trilha/' + t.id, icon: t.icon, title: 'Trilha: ' + t.nome, desc: t.desc, search: 'trilha estudo guiado ' + t.nome + ' ' + t.desc }); });
     e.push({ key: 'view:trilhas', href: '#/ciencia/trilhas', icon: '🧭', title: 'Trilhas de estudo', desc: 'Sequências guiadas de temas, casos e quiz', search: 'trilhas estudo guiado roteiro' });
     e.push({ key: 'view:caderno', href: '#/ciencia/caderno', icon: '📝', title: 'Meu caderno', desc: 'Anotações de estudo', search: 'caderno anotacoes notas resumo' });
+    e.push({ key: 'view:prova', href: '#/sim/prova', icon: '📝', title: 'Modo prova (simulado)', desc: 'Questões sorteadas com tempo e nota por área', search: 'prova simulado concurso residencia teste exame questoes' });
     e.push({ key: 'view:flash', href: '#/sim/flash', icon: '🃏', title: 'Flashcards', desc: 'Revisão espaçada de siglas, fórmulas e valores', search: 'flashcards cartoes revisao memorizacao estudo anki' });
     e.push({ key: 'view:sims', href: '#/simuladores', icon: '🎓', title: 'Simulação e treino', desc: 'Simuladores de ventilação e monitor, casos e quiz', search: 'simulacao simulador treino estudo ventilador monitor quiz casos', search: 'treino quiz estudo simulado exercicio pratica pontuacao' });
     e.push({ key: 'view:antimicrobianos', href: '#/antimicrobianos', icon: '🦠', title: 'Antibióticos e resistência', desc: 'Tipo de infecção, bactéria e antibiograma → indicações', search: 'antibiotico antimicrobiano resistencia bacteria antibiograma mrsa vre esbl kpc ndm carbapenem pseudomonas acinetobacter clostridium infeccao cultura isolamento precaucao contato' });
@@ -1847,7 +1848,7 @@
         '<a href="#/sim/casos" style="--c:#ef4444"><span>🩺</span><b>Casos clínicos</b><small>' + SIM.CASOS.length + ' casos interativos</small></a>' +
         '<a href="#/sim/quiz" style="--c:#a855f7"><span>❓</span><b>Quiz por área</b><small>' + SIM.AREAS.length + ' áreas · ' + SIM.AREAS.reduce(function (t, a) { return t + SIM.QUIZ[a[0]].q.length; }, 0) + ' questões</small></a>' +
         '<a href="#/sim/progresso" style="--c:#22c55e"><span>🏆</span><b>Progresso</b><small>' + pct + '% concluído</small></a>' +
-        '<a href="#/sim/flash" style="--c:#f59e0b"><span>🃏</span><b>Flashcards</b><small>Revisão espaçada</small></a><a href="#/ciencia/trilhas" style="--c:#0ea5e9"><span>🧭</span><b>Trilhas</b><small>Estudo guiado</small></a></div>' + seqHtml('seq-bloco') +
+        '<a href="#/sim/flash" style="--c:#f59e0b"><span>🃏</span><b>Flashcards</b><small>Revisão espaçada</small></a><a href="#/sim/prova" style="--c:#e11d48"><span>📝</span><b>Modo prova</b><small>Simulado com tempo</small></a><a href="#/ciencia/trilhas" style="--c:#0ea5e9"><span>🧭</span><b>Trilhas</b><small>Estudo guiado</small></a><a href="#/ciencia" style="--c:#0284c7"><span>🔬</span><b>Base científica</b><small>Teoria e fórmulas</small></a></div>' + seqHtml('seq-bloco') +
       (prox ? secT('Continue de onde parou') + '<div class="sim-lista">' + simCasoCard(prox) + '</div>' : '') +
       secT('Por área') + '<div class="sim-areas">' + SIM.AREAS.map(function (a) { var c = SIM.conteudoDaArea(a[0]);
         return '<a href="#/sim/area/' + a[0] + '" style="--c:' + a[3] + '"><span>' + a[1] + '</span><b>' + esc(a[2]) + '</b><small>' + (c.casos.length ? c.casos.length + ' caso' + (c.casos.length > 1 ? 's' : '') + ' · ' : '') + 'quiz</small></a>'; }).join('') + '</div>' +
@@ -1856,6 +1857,7 @@
 
   function viewSim(sub, id) {
     if (sub === 'flash') return viewFlash(id);
+    if (sub === 'prova') return viewProva();
     if (sub === 'simuladores') {
       setHeader('Simuladores', false);
       var pcr = SIM.CASOS.filter(function (c) { return c.id === 'pcr-fv'; })[0];
@@ -1882,6 +1884,7 @@
       setHeader('Quiz', false);
       $app.innerHTML = simCabeca('QUIZ', 'Quiz por área', 'Perguntas embaralhadas, com explicação e fonte. Sua melhor nota fica salva.') +
         '<div class="sim-lista">' + SIM.AREAS.map(simQuizCard).join('') + '</div>' +
+        secT('Modo prova') + '<div class="sim-lista"><a class="sim-item" href="#/sim/prova" style="--c:#e11d48"><span class="sim-item-ic">📝</span><span class="sim-item-t"><b>Simulado com tempo</b><small>10 a 50 questões sorteadas, nota por área e revisão dos erros</small></span><span class="chev">›</span></a></div>' +
         secT('Flashcards') + '<div class="sim-lista"><a class="sim-item" href="#/sim/flash" style="--c:#f59e0b"><span class="sim-item-ic">🃏</span><span class="sim-item-t"><b>Flashcards com revisão espaçada</b><small>Siglas, fórmulas, valores e perguntas do quiz</small></span><span class="chev">›</span></a></div>' +
         secT('Treino rápido (infinito)') + '<div class="sim-grade">' + simTreinoCard('ritmo', '📈', 'Identifique o ritmo') + simTreinoCard('gaso', '🧪', 'Casos de gasometria') + simTreinoCard('calculo', '🧮', 'Cálculo rápido') + '</div>';
       return;
@@ -1902,6 +1905,7 @@
       setHeader('Progresso', false);
       var r = simResumo(), p = simProg(), tr = store.get('treino', {});
       $app.innerHTML = simCabeca('PROGRESSO', 'Seu desempenho', r.feitos + ' de ' + r.total + ' atividades concluídas') +
+        calendarioHtml() +
         '<div class="sim-kpis"><div><b>' + r.fc + '/' + r.nc + '</b><small>casos</small></div><div><b>' + r.fq + '/' + r.nq + '</b><small>quizzes</small></div><div><b>' + r.ft + '/3</b><small>treinos</small></div></div>' +
         secT('Por área') + '<div class="sim-tab">' + SIM.AREAS.map(function (a) {
           var q = p.quiz[a[0]], cs = SIM.conteudoDaArea(a[0]).casos, feitos = cs.filter(function (c) { return p.casos[c.id]; }).length;
@@ -1909,9 +1913,14 @@
         }).join('') + '</div>' +
         secT('Treino rápido') + '<div class="sim-tab">' + [['ritmo', '📈', 'Identifique o ritmo'], ['gaso', '🧪', 'Gasometria'], ['calculo', '🧮', 'Cálculo rápido']].map(function (x) { var t = tr[x[0]] || {};
           return '<a href="#/treino/' + x[0] + '" style="--c:#a855f7"><span>' + x[1] + '</span><b>' + esc(x[2]) + '</b><small>recorde ' + (t.best || 0) + (t.total ? ' · ' + Math.round(t.acertos / t.total * 100) + '% de acerto' : '') + '</small><i style="width:' + (t.total ? Math.round(t.acertos / t.total * 100) : 0) + '%"></i></a>'; }).join('') + '</div>' +
+        (function () { var est = store.get('flash', {}), hoje = hojeISO(), tot = { devidas: 0, dominadas: 0, vistos: Object.keys(est).length };
+          Object.keys(est).forEach(function (k) { if (ES.devida(est[k], hoje)) tot.devidas++; if (est[k].cx >= 4) tot.dominadas++; });
+          var pv = store.get('provas', []), ult = pv[pv.length - 1];
+          return secT('Flashcards e provas') + '<div class="sim-kpis"><div><b>' + tot.vistos + '</b><small>cartões estudados</small></div><div><b>' + tot.dominadas + '</b><small>dominados</small></div><div><b>' + (ult ? ult.pct + '%' : '—') + '</b><small>última prova</small></div></div>' +
+            secT('Trilhas') + '<div class="sim-tab">' + ES.TRILHAS.map(function (t) { var pr = ES.progressoTrilha(t, ctxEstudo()); return '<a href="#/ciencia/trilha/' + t.id + '" style="--c:' + t.cor + '"><span>' + t.icon + '</span><b>' + esc(t.nome) + '</b><small>' + pr.feitos + '/' + pr.total + ' etapas</small><i style="width:' + pr.pct + '%"></i></a>'; }).join('') + '</div>'; })() +
         '<div class="ref-btns"><button type="button" class="btn sm ghost" id="sim-zerar">Zerar progresso</button></div>';
       document.getElementById('sim-zerar').onclick = function () {
-        ask({ titulo: 'Zerar progresso', msg: 'Apagar as notas dos casos, quizzes e treinos deste aparelho?', ok: 'Zerar', perigo: true }).then(function (sim) { if (!sim) return; store.del('simProg'); store.del('treino'); toast('Progresso zerado'); viewSim('progresso'); });
+        ask({ titulo: 'Zerar progresso', msg: 'Apagar as notas dos casos, quizzes, treinos, provas e flashcards deste aparelho? As anotações do caderno são mantidas.', ok: 'Zerar', perigo: true }).then(function (sim) { if (!sim) return; store.del('simProg'); store.del('treino'); store.del('provas'); store.del('flash'); toast('Progresso zerado'); viewSim('progresso'); });
       };
       return;
     }
@@ -2026,7 +2035,9 @@
         var inf = passoInfo(p), feito = ES.passoFeito(p, ctx), atual = pr.proximo && pr.proximo === p;
         return '<li class="tr-p' + (feito ? ' feito' : '') + (atual ? ' atual' : '') + '"><span class="tr-num">' + (feito ? '✓' : i + 1) + '</span><a href="' + inf[0] + '"><span class="tr-p-ic">' + inf[1] + '</span><span><b>' + esc(inf[2]) + '</b><small>' + esc(inf[3]) + '</small></span></a></li>';
       }).join('') + '</ol>' +
+      '<div class="ref-btns"><button type="button" class="btn ghost" id="tr-resumo">🖨️ Resumo para imprimir / PDF</button></div>' +
       '<p class="note">Temas contam ao abrir; fórmulas ao calcular com todos os campos; casos e quizzes ao concluir. Casos e quizzes abrem na área de Simulação — use “Sair” para voltar.</p>';
+    document.getElementById('tr-resumo').onclick = function () { viewTrilhaResumo(t); window.scrollTo(0, 0); };
   }
   function viewCaderno() {
     setHeader('Meu caderno', true);
@@ -2071,7 +2082,7 @@
       setHeader('Flashcards', false);
       $app.innerHTML = simCabeca('FLASHCARDS', 'Flashcards com revisão espaçada', 'Acertou: o cartão volta em 1, 3, 7 e depois 21 dias. Errou: volta hoje. Estudar um pouco por dia vale mais que muito de uma vez.') + seqHtml('seq-bloco') +
         '<div class="fl-decks">' + ES.BARALHOS.map(function (b) {
-          var r = ES.resumoBaralho(ES.cartas(b[0], CI, SIM), est, hoje);
+          var r = ES.resumoBaralho(ES.cartas(b[0], CI, SIM, FL_X()), est, hoje);
           return '<a class="fl-deck" href="#/sim/flash/' + b[0] + '"><span class="fl-ic">' + b[1] + '</span><b>' + esc(b[2]) + '</b><small>' + r.total + ' cartões</small>' +
             '<span class="fl-st"><i class="rev">' + r.devidas + ' para revisar</i><i class="nov">' + r.novas + ' novos</i><i class="dom">' + r.dominadas + ' dominados</i></span></a>';
         }).join('') + '</div>';
@@ -2079,7 +2090,7 @@
     }
     var B = ES.BARALHOS.filter(function (b) { return b[0] === deck; })[0]; if (!B) return viewNotFound();
     setHeader('Flashcards · ' + B[2], true);
-    var lista = ES.sessao(ES.cartas(deck, CI, SIM), est, hoje, 15), i = 0, certos = 0, virado = false;
+    var lista = ES.sessao(ES.cartas(deck, CI, SIM, FL_X()), est, hoje, 15), i = 0, certos = 0, virado = false;
     function tela() {
       if (!lista.length || i >= lista.length) {
         if (lista.length) marcarEstudo();
@@ -2105,7 +2116,91 @@
   }
 
   var FL_TECLA = null;
+  function FL_X() { return { drogas: D.DRUGS, escalas: D.SCALES, protocolos: PR.PROTOCOLOS }; }
   document.addEventListener('keydown', function (ev) { if (FL_TECLA && document.getElementById('fl-card') && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) FL_TECLA(ev); });
+
+  // ---- modo prova (simulado) ----
+  function viewProva() {
+    setHeader('Modo prova', false);
+    var cfg = store.get('provaCfg', { n: 20, areas: [], tempo: true }), hist = store.get('provas', []);
+    $app.innerHTML = simCabeca('MODO PROVA', 'Simulado com tempo', 'Questões sorteadas do banco de quiz, sem resposta na hora — como em concurso e residência. No fim: nota, tempo e desempenho por área.') +
+      '<div class="sec"><h3>Número de questões</h3><div class="pv-ns" id="pv-n" role="group" aria-label="Número de questões">' + [10, 20, 30, 50].map(function (n) { return '<button type="button" class="pv-nb' + (cfg.n === n ? ' on' : '') + '" data-n="' + n + '" aria-pressed="' + (cfg.n === n) + '">' + n + '</button>'; }).join('') + '</div>' +
+        '<h3 style="margin-top:14px">Áreas</h3><div class="pv-areas">' + SIM.AREAS.map(function (a) { var on = !cfg.areas.length || cfg.areas.indexOf(a[0]) >= 0; return '<label class="pv-a"><input type="checkbox" value="' + a[0] + '"' + (on ? ' checked' : '') + '> ' + a[1] + ' ' + esc(a[2]) + '</label>'; }).join('') + '</div>' +
+        '<label class="fe-mostrar"><input type="checkbox" id="pv-tempo"' + (cfg.tempo ? ' checked' : '') + '> Cronometrar (1 minuto por questão)</label>' +
+        '<button type="button" class="btn" id="pv-ir">▶ Começar a prova</button></div>' +
+      (hist.length ? secT('Últimas provas') + '<div class="sim-tab">' + hist.slice(-6).reverse().map(function (h) { return '<div class="pv-h" style="--c:' + (h.pct >= 70 ? '#22c55e' : h.pct >= 50 ? '#f59e0b' : '#ef4444') + '"><b>' + h.pct + '%</b><span>' + h.acertos + '/' + h.n + ' · ' + Math.round(h.seg / 60) + ' min</span><small>' + esc(new Date(h.data).toLocaleDateString('pt-BR')) + '</small><i style="width:' + h.pct + '%"></i></div>'; }).join('') + '</div>' : '');
+    $app.querySelectorAll('[data-n]').forEach(function (b) { b.onclick = function () { $app.querySelectorAll('[data-n]').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); }; });
+    document.getElementById('pv-ir').onclick = function () {
+      var n = +($app.querySelector('[data-n].on') || { getAttribute: function () { return 20; } }).getAttribute('data-n');
+      var areas = [].slice.call($app.querySelectorAll('.pv-areas input:checked')).map(function (i) { return i.value; });
+      if (!areas.length) { toast('Escolha pelo menos uma área', true); return; }
+      var tempo = document.getElementById('pv-tempo').checked;
+      store.set('provaCfg', { n: n, areas: areas.length === SIM.AREAS.length ? [] : areas, tempo: tempo });
+      rodarProva(ES.montarProva(SIM, n, areas), tempo);
+    };
+  }
+  function rodarProva(itens, tempo) {
+    var resp = itens.map(function () { return null; }), i = 0, t0 = Date.now(), limite = tempo ? itens.length * 60 : 0, fim = false;
+    function restante() { return Math.max(0, limite - Math.floor((Date.now() - t0) / 1000)); }
+    function relogio() { var r = restante(), el = document.getElementById('pv-rel'); if (el) { el.textContent = Math.floor(r / 60) + ':' + ('0' + r % 60).slice(-2); el.classList.toggle('pouco', r < 60); } if (tempo && r === 0 && !fim) entregar(); }
+    if (tempo) timersView.push(setInterval(relogio, 1000));
+    function tela() {
+      var it = itens[i], a = simArea(it.area), resp_n = resp.filter(function (x) { return x !== null; }).length;
+      $app.innerHTML = '<div class="sim-passo"><span>' + a[1] + ' Questão ' + (i + 1) + ' de ' + itens.length + '</span><span>' + (tempo ? '⏱ <b id="pv-rel">--:--</b>' : resp_n + ' respondidas') + '</span></div><div class="sim-barra"><i style="width:' + (resp_n / itens.length * 100) + '%"></i></div>' +
+        '<h3 class="sim-perg">' + esc(it.q[0]) + '</h3><div class="sim-ops" role="radiogroup" aria-label="Alternativas">' + it.q[1].map(function (o, k) { return '<button type="button" role="radio" class="sim-op' + (resp[i] === k ? ' marcada' : '') + '" aria-checked="' + (resp[i] === k) + '" data-k="' + k + '"><i>' + 'ABCDE'[k] + '</i>' + esc(o) + '</button>'; }).join('') + '</div>' +
+        '<div class="pv-nav"><button type="button" class="btn ghost" id="pv-ant"' + (i ? '' : ' disabled') + '>‹ Anterior</button>' + (i < itens.length - 1 ? '<button type="button" class="btn" id="pv-prox">Próxima ›</button>' : '<button type="button" class="btn" id="pv-ent">Entregar prova</button>') + '</div>' +
+        '<div class="pv-mapa" aria-label="Mapa da prova">' + itens.map(function (x, k) { return '<button type="button" class="' + (resp[k] !== null ? 'feita' : '') + (k === i ? ' atual' : '') + '" data-ir="' + k + '" aria-label="Questão ' + (k + 1) + '">' + (k + 1) + '</button>'; }).join('') + '</div>' +
+        (i === itens.length - 1 ? '' : '<p class="note"><button type="button" class="linkbtn" id="pv-ent2">Entregar agora</button></p>');
+      relogio();
+      $app.querySelectorAll('.sim-op').forEach(function (b) { b.onclick = function () { resp[i] = +b.getAttribute('data-k'); if (i < itens.length - 1) { i++; } tela(); }; });
+      $app.querySelectorAll('[data-ir]').forEach(function (b) { b.onclick = function () { i = +b.getAttribute('data-ir'); tela(); }; });
+      var ant = document.getElementById('pv-ant'); if (ant) ant.onclick = function () { i--; tela(); };
+      var px = document.getElementById('pv-prox'); if (px) px.onclick = function () { i++; tela(); };
+      ['pv-ent', 'pv-ent2'].forEach(function (id) { var e = document.getElementById(id); if (e) e.onclick = function () {
+        var falta = resp.filter(function (x) { return x === null; }).length;
+        if (!falta) return entregar();
+        ask({ titulo: 'Entregar a prova', msg: falta + ' questão(ões) sem resposta contam como erro. Entregar mesmo assim?', ok: 'Entregar' }).then(function (s) { if (s) entregar(); });
+      }; });
+    }
+    function entregar() {
+      if (fim) return; fim = true; limparTimersView();
+      var r = ES.corrigirProva(itens, resp), seg = Math.round((Date.now() - t0) / 1000), n = SIM.nota(r.acertos, r.total);
+      var h = store.get('provas', []); h.push({ data: new Date().toISOString(), n: r.total, acertos: r.acertos, pct: r.pct, seg: seg }); store.set('provas', h.slice(-30)); marcarEstudo();
+      var erradas = itens.map(function (it, k) { return [it, k]; }).filter(function (x) { return resp[x[1]] !== x[0].q[2]; });
+      $app.innerHTML = '<div class="sim-fim"><div class="sim-fim-n">' + r.pct + '%</div><b>' + esc(n.conceito) + '</b><small>' + r.acertos + ' de ' + r.total + ' · ' + Math.floor(seg / 60) + ' min ' + seg % 60 + ' s</small></div>' +
+        secT('Desempenho por área') + '<div class="sim-tab">' + Object.keys(r.porArea).map(function (k) { var a = simArea(k), pa = r.porArea[k], pc = Math.round(pa.a / pa.t * 100);
+          return '<a href="#/sim/quiz/' + k + '" style="--c:' + a[3] + '"><span>' + a[1] + '</span><b>' + esc(a[2]) + '</b><small>' + pa.a + '/' + pa.t + ' · ' + pc + '%</small><i style="width:' + pc + '%"></i></a>'; }).join('') + '</div>' +
+        (erradas.length ? secT('Revise o que errou (' + erradas.length + ')') + erradas.map(function (x) { var it = x[0], k = x[1];
+          return '<div class="sec pv-rev"><b>' + esc(it.q[0]) + '</b><p>' + (resp[k] === null ? '<span class="pv-sem">Sem resposta</span>' : '❌ ' + esc(it.q[1][resp[k]])) + '<br>✅ ' + esc(it.q[1][it.q[2]]) + '</p><small>' + esc(it.q[3]) + '</small></div>'; }).join('') : '<div class="alert ok">🏆 Gabaritou!</div>') +
+        '<div class="ref-btns"><a class="btn" href="#/sim/prova">↺ Nova prova</a><a class="btn ghost" href="#/sim/flash">Revisar com flashcards</a></div>';
+      window.scrollTo(0, 0);
+    }
+    tela();
+  }
+
+  // ---- calendário de estudo ----
+  function calendarioHtml() {
+    var cal = ES.calendario(store.get('estudoDias', []), hojeISO(), 12), n = cal.reduce(function (s, w) { return s + w.filter(function (d) { return d.ativo; }).length; }, 0);
+    return '<div class="cal"><div class="cal-cab"><b>Dias de estudo</b><span>' + n + ' nas últimas 12 semanas</span>' + seqHtml() + '</div><div class="cal-grade" role="img" aria-label="' + n + ' dias de estudo nas últimas 12 semanas">' +
+      cal.map(function (w) { return '<div class="cal-sem">' + w.map(function (d) { return '<i class="' + (d.ativo ? 'on' : '') + (d.futuro ? ' fut' : '') + '" title="' + d.data.split('-').reverse().join('/') + '"></i>'; }).join('') + '</div>'; }).join('') + '</div></div>';
+  }
+
+  // ---- resumo imprimível da trilha ----
+  function viewTrilhaResumo(t) {
+    var ctx = ctxEstudo(), pr = ES.progressoTrilha(t, ctx), notas = store.get('notas', {});
+    setHeader('Resumo da trilha', true);
+    $app.innerHTML = '<div class="tr-resumo"><header><b>✚ EnfCalc</b><span>Resumo de estudo · ' + esc(new Date().toLocaleDateString('pt-BR')) + '</span></header>' +
+      '<h2>' + t.icon + ' ' + esc(t.nome) + '</h2><p>' + esc(t.desc) + ' — <b>' + pr.feitos + ' de ' + pr.total + ' etapas (' + pr.pct + '%)</b></p>' +
+      '<table class="ci-tab"><tbody>' + t.passos.map(function (p) { var inf = passoInfo(p), feito = ES.passoFeito(p, ctx), nota = '';
+        if (p[0] === 'caso' && ctx.casos[p[1]]) nota = 'melhor nota ' + ctx.casos[p[1]].best + '%';
+        if (p[0] === 'quiz' && ctx.quiz[p[1]]) nota = 'melhor nota ' + ctx.quiz[p[1]].best + '%';
+        return '<tr><th scope="row">' + (feito ? '✓' : '○') + ' ' + esc(inf[2]) + '</th><td>' + esc(inf[3]) + (nota ? ' · ' + esc(nota) : '') + '</td></tr>'; }).join('') + '</tbody></table>' +
+      (function () { var ns = t.passos.filter(function (p) { return p[0] === 'tema' && notas[p[1]] && notas[p[1]].t; });
+        return ns.length ? '<h3>Minhas anotações</h3>' + ns.map(function (p) { var tm = CI.TEMAS.filter(function (x) { return x.id === p[1]; })[0]; return '<div class="sec"><b>' + esc(tm.nome) + '</b><p class="pre">' + esc(notas[p[1]].t) + '</p></div>'; }).join('') : ''; })() +
+      '<p class="note">Registro pessoal de estudo gerado pelo EnfCalc — não é certificado.</p></div>' +
+      '<div class="ref-btns no-print"><button type="button" class="btn" id="tr-print">🖨️ Imprimir / salvar PDF</button><a class="btn ghost" href="#/ciencia/trilha/' + t.id + '">Voltar à trilha</a></div>';
+    document.getElementById('tr-print').onclick = function () { window.print(); };
+  }
 
   // tamanho do texto
   function aplicarFonte(v) { v = Math.max(85, Math.min(130, +v || 100)); document.documentElement.style.fontSize = v === 100 ? '' : v + '%'; return v; }
@@ -4934,13 +5029,14 @@
       '<div class="alert warn">⚠️ <b>Aviso importante:</b> este aplicativo é uma ferramenta de apoio e não substitui o julgamento clínico, a prescrição médica, a bula do fabricante nem os protocolos institucionais. Diluições e doses variam entre fabricantes e serviços. Realize dupla checagem de medicamentos de alta vigilância.</div>' +
       '<div class="sec"><h3>Instalar no celular</h3><p>Android (Chrome): menu ⋮ → “Instalar app” ou “Adicionar à tela inicial”.<br>iPhone (Safari): botão Compartilhar → “Adicionar à Tela de Início”.</p></div>' +
       '<div class="sec"><h3>Fontes e revisão</h3><p><a href="#/conteudo">Conteúdo, conselho editorial, histórico de versões e privacidade</a> · <a href="#/instituicao">Pacote da minha instituição</a>.</p><p>As fichas são uma compilação de referências usuais e indicam se já foram revisadas por farmacêutico. Cada ficha tem link para a bula oficial no Bulário da Anvisa. <a href="#/revisao">Ver painel de revisão e referências</a>.</p></div>' +
-      '<div class="sec"><h3>Backup e troca de aparelho</h3><p>Maletas, favoritos e registros ficam salvos apenas neste aparelho. Exporte um backup para guardar ou levar para outro celular.</p>' +
+      '<div class="sec"><h3>Backup e troca de aparelho</h3><p>Maletas, favoritos, anotações do caderno, flashcards e progresso de estudo ficam salvos apenas neste aparelho. Exporte um backup para guardar ou levar para outro celular.</p>' +
         '<button class="btn" id="bk-exp" type="button">📦 Exportar backup completo</button>' +
         '<label class="btn ghost file-btn">📥 Restaurar backup (.json)<input type="file" id="bk-imp" accept=".json,application/json"></label></div>' +
       '<button class="btn ghost" id="clear-data" type="button">Apagar dados do paciente e do uso (mantém as maletas)</button>' +
       '<p class="note">Apaga: paciente em atendimento, registro de administração, agenda do plantão, passagem SBAR, avaliações de escalas, registro de PCR, favoritos, recentes, leituras de código de barras e preferências de filtros. As maletas ficam (faça backup antes, se quiser apagar tudo).</p>';
     document.getElementById('bk-exp').onclick = function () {
-      salvarArquivo(JSON.stringify(M.exportarBackup(loadMaletas(), favs()), null, 2), 'enfcalc-backup-' + new Date().toISOString().slice(0, 10) + '.json', 'Backup EnfCalc');
+      var bk = M.exportarBackup(loadMaletas(), favs()); bk.estudo = {}; ES.CHAVES_ESTUDO.forEach(function (k) { var v = store.get(k, null); if (v != null) bk.estudo[k] = v; });
+      salvarArquivo(JSON.stringify(bk, null, 2), 'enfcalc-backup-' + new Date().toISOString().slice(0, 10) + '.json', 'Backup EnfCalc');
     };
     document.getElementById('bk-imp').onchange = function (e) {
       var f = e.target.files[0];
@@ -4949,7 +5045,8 @@
       var rd = new FileReader();
       rd.onload = function () {
         try {
-          var r = M.importarBackup(JSON.parse(rd.result), D.DRUGS.map(function (x) { return x.id; }));
+          var bruto = JSON.parse(rd.result), r = M.importarBackup(bruto, D.DRUGS.map(function (x) { return x.id; }));
+          if (bruto.estudo) { var loc = {}; ES.CHAVES_ESTUDO.forEach(function (k) { loc[k] = store.get(k, undefined); }); var mes = ES.mesclarEstudo(loc, bruto.estudo); Object.keys(mes).forEach(function (k) { store.set(k, mes[k]); }); toast('Estudo restaurado: anotações, flashcards, progresso e provas.'); }
           var atuais = loadMaletas(), nomes = atuais.map(function (m) { return m.nome; });
           var novas = r.maletas.filter(function (m) { return nomes.indexOf(m.nome) < 0; });
           if (!store.trySet('maletas', atuais.concat(novas))) { toast('Não foi possível salvar neste navegador.', true); return; }
@@ -4963,7 +5060,7 @@
       var btn = this;
       ask({ titulo: 'Apagar dados', msg: 'Apagar os dados do paciente, registros, agenda, SBAR, avaliações, PCR, favoritos e preferências deste aparelho? As maletas serão mantidas.', ok: 'Apagar', perigo: true }).then(function (sim) {
         if (!sim) return;
-        var CHAVES = ['favs', 'simProg', 'simFiltro', 'notas', 'flash', 'estudoDias', 'temasLidos', 'fonte', 'ciFormVals', 'fabAcoes', 'fabMostrar', 'menuFechadas', 'recentes', 'paciente', 'registro', 'peso', 'plantao', 'plantaoDia', 'plantaoAviso', 'sbar', 'sbarAtual', 'escHist', 'pcr', 'scanHist',
+        var CHAVES = ['favs', 'simProg', 'simFiltro', 'notas', 'flash', 'estudoDias', 'temasLidos', 'fonte', 'ciFormVals', 'provas', 'provaCfg', 'fabAcoes', 'fabMostrar', 'menuFechadas', 'recentes', 'paciente', 'registro', 'peso', 'plantao', 'plantaoDia', 'plantaoAviso', 'sbar', 'sbarAtual', 'escHist', 'pcr', 'scanHist',
           'apPref', 'bulCat', 'bulTipo', 'bulLetra', 'drugTab', 'confFiltro', 'amEstado', 'conferente', 'sri', 'sriConc', 'sriSeq'];
         var falhas = CHAVES.filter(function (k) { return !store.del(k); });
         if (falhas.length) { toast('Não foi possível apagar tudo (' + falhas.join(', ') + '). Tente de novo.', true); return; }
@@ -5073,7 +5170,7 @@
   function chaveFavRota(parts) {
     var k = { uti: 'view:uti', emergencia: 'view:emergencia', codigos: 'view:codigos', pops: 'view:pops', escalas: 'view:escalas', turno: 'view:turno', calculadoras: 'view:calculadoras', drogas: 'view:drogas',
       protocolos: 'view:protocolos', maletas: parts[1] ? '' : 'view:maletas', plantao: 'view:plantao', sbar: 'view:sbar', laboratorio: 'view:lab', ecg: 'view:ecg', gasometria: 'view:gaso', queimados: 'view:queim',
-      monitor: 'view:monitor', treino: parts[1] ? '' : 'view:treino', simuladores: 'view:sims', ciencia: parts[1] === 'tema' && parts[2] ? '' : !parts[1] ? 'view:ciencia' : parts[1] === 'trilhas' ? 'view:trilhas' : parts[1] === 'caderno' ? 'view:caderno' : parts[1] === 'trilha' && parts[2] ? 'trilha:' + parts[2] : parts[1] === 'formulas' ? 'view:formulas' : parts[1] === 'glossario' ? 'view:glossario' : '', sim: parts[1] === 'flash' && !parts[2] ? 'view:flash' : parts[1] === 'caso' && parts[2] ? 'simcaso:' + parts[2] : parts[1] === 'quiz' && parts[2] ? 'simquiz:' + parts[2] : '', ventilador: 'view:vent', 'assistente-vm': 'view:avm', pcr: 'view:pcr', sri: 'view:sri', 'emergencia-ped': 'view:emergped', antimicrobianos: 'view:antimicrobianos',
+      monitor: 'view:monitor', treino: parts[1] ? '' : 'view:treino', simuladores: 'view:sims', ciencia: parts[1] === 'tema' && parts[2] ? '' : !parts[1] ? 'view:ciencia' : parts[1] === 'trilhas' ? 'view:trilhas' : parts[1] === 'caderno' ? 'view:caderno' : parts[1] === 'trilha' && parts[2] ? 'trilha:' + parts[2] : parts[1] === 'formulas' ? 'view:formulas' : parts[1] === 'glossario' ? 'view:glossario' : '', sim: parts[1] === 'flash' && !parts[2] ? 'view:flash' : parts[1] === 'prova' ? 'view:prova' : parts[1] === 'caso' && parts[2] ? 'simcaso:' + parts[2] : parts[1] === 'quiz' && parts[2] ? 'simquiz:' + parts[2] : '', ventilador: 'view:vent', 'assistente-vm': 'view:avm', pcr: 'view:pcr', sri: 'view:sri', 'emergencia-ped': 'view:emergped', antimicrobianos: 'view:antimicrobianos',
       compatibilidade: 'view:compat', hipodermoclise: 'view:hipo', scanner: 'view:scanner', classes: 'view:classes', 'processo-enfermagem': 'view:pe', codigo: parts[1] ? 'cod:' + parts[1] : '',
       maleta: parts[1] && !parts[2] ? 'maleta:' + parts[1] : '', infusao: 'view:infusao' }[parts[0]];
     return k || '';
