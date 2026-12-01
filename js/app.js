@@ -420,6 +420,14 @@
         return { results: out, notes: ['Glicose 3,4 kcal/g; aminoácidos 4 kcal/g; lipídios 9 kcal/g (emulsões a 20% ≈ 2 kcal/mL incluindo o glicerol). Metas conforme a equipe de terapia nutricional (BRASPEN).'] };
       } },
 
+    { id: 'rox', cat: 'clinico', icon: '💨', title: 'Índice ROX (cateter de alto fluxo)', desc: 'Prediz sucesso ou falha do alto fluxo',
+      fields: [{ id: 'spo2', label: 'SpO₂', unit: '%', def: 92 }, { id: 'fio2', label: 'FiO₂', unit: '%', def: 60 }, { id: 'fr', label: 'Frequência respiratória', unit: 'irpm', def: 28 },
+        { id: 'h', label: 'Tempo em alto fluxo', type: 'seg', options: [['2', '2 h'], ['6', '6 h'], ['12', '12 h']], def: '2' }],
+      compute: function (v) {
+        var r = window.UTI.rox(v.spo2, v.fio2, v.fr, +v.h); if (!r) return null;
+        return { results: [{ label: 'Índice ROX', value: fmt(r.valor, 2), main: true, sub: r.txt }], notes: ['ROX = (SpO₂ ÷ FiO₂) ÷ FR. ≥ 4,88 indica sucesso; abaixo de 2,85 (2 h), 3,47 (6 h) ou 3,85 (12 h), alto risco de falha. Fonte: Roca et al., 2019.'] };
+      } },
+
     { id: 'calcio-corrigido', cat: 'clinico', icon: '🦴', title: 'Cálcio corrigido pela albumina', desc: 'Hipoalbuminemia altera o cálcio total',
       fields: [{ id: 'ca', label: 'Cálcio total', unit: 'mg/dL', def: 7.8 }, { id: 'alb', label: 'Albumina', unit: 'g/dL', def: 2.5 }],
       compute: function (v) {
@@ -888,7 +896,7 @@
     e.push({ key: 'view:pe', href: '#/processo-enfermagem', icon: '🧾', title: 'Processo de Enfermagem', desc: 'Plano de cuidados e prescrição de enfermagem', search: 'processo de enfermagem sae sistematizacao diagnostico prescricao evolucao plano de cuidados cofen 736 ' + CO.FOCOS.map(function (f) { return f.nome; }).join(' ') });
     e.push({ key: 'view:lab', href: '#/laboratorio', icon: '🧪', title: 'Valores laboratoriais', desc: 'Faixas de referência de exames', search: 'exames laboratorio valores referencia normais ' + CO.LAB.map(function (l) { return l[1]; }).join(' ') });
     e.push({ key: 'view:ecg', href: '#/ecg', icon: '📈', title: 'ECG básico', desc: 'Valores normais e ritmos', search: 'ecg eletrocardiograma ritmo arritmia ' + CO.RITMOS_ECG.map(function (r) { return r.nome; }).join(' ') });
-    e.push({ key: 'view:avm', href: '#/assistente-vm', icon: '🫁', title: 'Assistente de ventilação inicial', desc: 'Dados do paciente → parâmetros, doses e alertas', search: 'assistente ventilacao inicial parametros iniciais ventilador intubacao sedacao analgesia midazolam fentanil propofol succinilcolina rocuronio peep peso predito sdra dpoc asma' });
+    e.push({ key: 'view:avm', href: '#/assistente-vm', icon: '🫁', title: 'Assistente de ventilação inicial', desc: 'Invasiva, VNI e alto fluxo → parâmetros, doses e alertas', search: 'vni ventilacao nao invasiva bipap cpap ipap epap cateter nasal alto fluxo cnaf rox hacor edema agudo assistente ventilacao inicial parametros iniciais ventilador intubacao sedacao analgesia midazolam fentanil propofol succinilcolina rocuronio peep peso predito sdra dpoc asma' });
     e.push({ key: 'view:vent', href: '#/ventilador', icon: '🫁', title: 'Ventilação mecânica (simulador)', desc: 'Curvas, mecânica, alarmes, PEEP/FiO₂, DOPE, desmame', search: 'ventilador ventilacao mecanica vm curvas pressao platô plato driving peep fio2 volume corrente sdra dope desmame tre irrs paco2' });
     e.push({ key: 'view:codigos', href: '#/codigos', icon: '⏱️', title: 'Códigos de emergência', desc: 'Sepse, AVC, IAM e Trauma com metas de tempo', search: 'codigo sepse avc iam infarto trauma porta agulha porta balao trombolise janela cronometro metas' });
     e.push({ key: 'view:gaso', href: '#/gasometria', icon: '🧪', title: 'Interpretar gasometria', desc: 'Distúrbio, compensação, ânion gap', search: 'gasometria acidose alcalose metabolica respiratoria winter anion gap ph paco2 hco3 bicarbonato' });
@@ -1625,7 +1633,7 @@
     var st = store.get('avmEstado', { altura: '', sexo: 'm', peso: '', cond: 'padrao', peep: '', fio2: '', meds: [] });
     var MEDS = U.MEDS_UTI;
     function render() {
-      $app.innerHTML = '<p class="lead">Informe os dados do paciente e as medicações em uso. O assistente sugere os parâmetros iniciais do ventilador, as doses e vazões e os cuidados com cada combinação.</p>' +
+      $app.innerHTML = '<p class="lead">Informe os dados do paciente e as medicações em uso. O assistente indica o suporte de primeira escolha e sugere os parâmetros iniciais da ventilação invasiva, da VNI e do cateter de alto fluxo, além das doses, vazões e cuidados de cada combinação.</p>' +
         '<div class="alert warn">⚕️ Sugestão de partida baseada em diretrizes, para apoiar a equipe. A prescrição e os ajustes são do médico/fisioterapeuta, guiados por gasometria, mecânica e protocolo da UTI.</div>' +
         '<form class="form" id="avm-f" onsubmit="return false">' +
           '<div class="field"><label for="avm-alt">Altura</label><div class="input-wrap"><input id="avm-alt" type="text" inputmode="decimal" value="' + esc(st.altura) + '" placeholder="obrigatório"><span class="unit">cm</span></div></div>' +
@@ -1634,7 +1642,7 @@
           '<div class="field"><label for="avm-peep">PEEP atual (opcional)</label><div class="input-wrap"><input id="avm-peep" type="text" inputmode="decimal" value="' + esc(st.peep) + '"><span class="unit">cmH₂O</span></div></div>' +
           '<div class="field"><label for="avm-fio2">FiO₂ atual (opcional)</label><div class="input-wrap"><input id="avm-fio2" type="text" inputmode="decimal" value="' + esc(st.fio2) + '"><span class="unit">%</span></div></div>' +
         '</form>' +
-        '<h3 class="sub-h">Condição principal</h3><div class="am-chips">' + Object.keys(U.CONDICOES).map(function (k) { return '<button type="button" class="am-chip' + (st.cond === k ? ' on' : '') + '" data-cond="' + k + '"><span>' + ({ padrao: '🫁', sdra: '🌫️', dpoc: '🚬', asma: '🌬️', obeso: '⚖️', tce: '🧠', acidose: '🧪' }[k]) + '</span><b>' + esc(U.CONDICOES[k].nome) + '</b></button>'; }).join('') + '</div>' +
+        '<h3 class="sub-h">Condição principal</h3><div class="am-chips">' + Object.keys(U.CONDICOES).map(function (k) { return '<button type="button" class="am-chip' + (st.cond === k ? ' on' : '') + '" data-cond="' + k + '"><span>' + ({ padrao: '🫁', sdra: '🌫️', dpoc: '🚬', asma: '🌬️', obeso: '⚖️', tce: '🧠', eap: '💧', acidose: '🧪' }[k]) + '</span><b>' + esc(U.CONDICOES[k].nome) + '</b></button>'; }).join('') + '</div>' +
         '<h3 class="sub-h">Medicações em uso ou programadas</h3><div class="med-chips">' + Object.keys(MEDS).map(function (k) { return '<button type="button" class="med-chip' + (st.meds.indexOf(k) >= 0 ? ' on' : '') + '" data-med="' + k + '" aria-pressed="' + (st.meds.indexOf(k) >= 0) + '">' + esc(MEDS[k].nome) + '</button>'; }).join('') + '</div>' +
         '<div id="avm-out"></div>';
       bind(); calcular();
@@ -1643,6 +1651,7 @@
       st.altura = document.getElementById('avm-alt').value; st.peso = document.getElementById('avm-peso').value; st.peep = document.getElementById('avm-peep').value; st.fio2 = document.getElementById('avm-fio2').value;
       st.sexo = $app.querySelector('input[name=avm-sexo]:checked').value; store.set('avmEstado', st);
     }
+    function campoR(id, rot, unid) { var v = (st.reav || {})[id] || ''; return '<label class="faixa reav"><span class="faixa-l">' + esc(rot) + '</span><input type="text" inputmode="decimal" id="' + id + '" value="' + esc(v) + '"><small>' + esc(unid) + '</small></label>'; }
     function linhaVM(rot, val, sub) { return '<div class="avm-p"><small>' + esc(rot) + '</small><b>' + val + '</b>' + (sub ? '<i>' + esc(sub) + '</i>' : '') + '</div>'; }
     function calcular() {
       ler();
@@ -1658,6 +1667,7 @@
         '</div>' + (r.alertas.length ? '<div class="vm-alarmes">' + r.alertas.map(function (a) { return '<div class="vm-al vm-al-' + (a[0] === 'info' ? 'ok' : a[0]) + '">' + (a[0] === 'bad' ? '🔴 ' : a[0] === 'warn' ? '🟡 ' : 'ℹ️ ') + esc(a[1]) + '</div>'; }).join('') + '</div>' : '') + '</section>' +
         '<div class="ref-btns"><button class="btn" id="avm-sim" type="button">🫁 Abrir no simulador com estes parâmetros</button><button class="btn ghost" id="avm-copy" type="button">📋 Copiar plano</button></div>' +
         '<div class="sec"><h3>📌 Particularidades: ' + esc(K.nome) + '</h3><ul class="pcr-list">' + K.notas.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>';
+      var hInv = h; h = '';
       // medicações
       var linhasTxt = [];
       if (st.meds.length) {
@@ -1684,7 +1694,50 @@
       h += '<div class="sec"><h3>🎯 Metas e monitorização</h3><ul class="pcr-list">' + U.METAS_SEDACAO.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>' +
         '<div class="ref-btns"><a class="btn sm ghost" href="#/sri">💉 Sequência rápida (checklist)</a><a class="btn sm ghost" href="#/escala/rass">📋 RASS</a><a class="btn sm ghost" href="#/escala/bps">📋 BPS</a><a class="btn sm ghost" href="#/gasometria">🧪 Gasometria</a>' + reportarHtml('Assistente de ventilação') + '</div>' +
         '<p class="note">Fontes: Diretrizes Brasileiras de Ventilação Mecânica (AMIB/SBPT, 2013); ARDSNet; GINA; GOLD; Brain Trauma Foundation; SCCM — PADIS (2018). Doses de intubação e diluições: as mesmas do app (Sequência rápida e Infusão contínua).</p>';
-      out.innerHTML = h;
+      var SUP = U.SUPORTE_COND[st.cond] || U.SUPORTE_COND.padrao, NOMESUP = { cnaf: 'Cateter nasal de alto fluxo', bipap: 'VNI — BiPAP', cpap: 'VNI — CPAP', iot: 'Intubação e ventilação invasiva' };
+      var abaPadrao = SUP.escolha === 'iot' ? 'invasiva' : SUP.escolha === 'cnaf' ? 'cnaf' : 'vni';
+      if (st.abaCond !== st.cond) { st.abaCond = st.cond; store.set('avmAba', abaPadrao); store.set('avmEstado', st); }
+      // ---- VNI ----
+      var modoVNI = SUP.escolha === 'cpap' ? 'cpap' : 'bipap', V = U.VNI[modoVNI], epap = st.cond === 'obeso' ? 8 : st.cond === 'eap' ? 8 : 5, ipap = Math.max(epap + 5, 12);
+      var hVNI = (SUP.escolha === 'iot' ? '<div class="alert bad">⛔ Para ' + esc(K.nome.toLowerCase()) + ', VNI não é a escolha: ' + esc(SUP.motivo) + '</div>' : '') +
+        '<section class="vm-tela avm-tela"><div class="vm-topo"><span class="vm-modo">' + esc(V.nome.toUpperCase()) + '</span><span>' + esc(K.nome) + '</span></div><div class="avm-grid">' +
+          (modoVNI === 'cpap' ? linhaVM('CPAP', epap + ' cmH₂O', 'faixa 5–10') : linhaVM('IPAP', ipap + ' cmH₂O', 'faixa inicial 10–12') + linhaVM('EPAP', epap + ' cmH₂O', st.cond === 'obeso' ? 'obeso 8–10' : 'faixa 5–8') + linhaVM('Pressão de suporte', (ipap - epap) + ' cmH₂O', 'IPAP − EPAP ≥ 5')) +
+          linhaVM('VT alvo', r.vtMin + '–' + r.vtMax + ' mL', '4–8 mL/kg PP (ideal 6–8)') + linhaVM('FR alvo', '< 25 irpm', 'sem musculatura acessória') + linhaVM('SpO₂ alvo', K.spo2, 'FiO₂ mínima') + linhaVM('Reavaliar', '1–2 h', 'gasometria e HACOR') +
+        '</div></section>' +
+        '<div class="ref-btns"><button class="btn ghost" id="avm-sim-vni" type="button">🫁 Simular no ventilador (como pressão de suporte)</button></div>' +
+        '<div class="sec"><h3>📈 Titulação</h3><ul class="pcr-list">' + V.titulacao.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+        '<details class="sec"><summary><b>⛔ Contraindicações da VNI</b></summary><ul class="checks">' + U.VNI_CONTRA.map(function (x) { return '<li><label><input type="checkbox"> ' + esc(x) + '</label></li>'; }).join('') + '</ul></details>' +
+        '<div class="sec"><h3>🚩 Sinais de falha → intubação sem atraso</h3><ul class="pcr-list">' + U.VNI_FALHA.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+        '<div class="sec"><h3>🧮 HACOR após 1 h de VNI</h3><div class="row2">' + campoR('h-fc', 'FC', 'bpm') + campoR('h-ph', 'pH', '') + campoR('h-gcs', 'Glasgow', '') + campoR('h-pao2', 'PaO₂', 'mmHg') + campoR('h-fr', 'FR', 'irpm') + '</div><p class="note">Usa a FiO₂ informada acima para a relação P/F.</p><div id="h-out"></div></div>' +
+        '<div class="sec"><h3>🩺 Enfermagem na VNI</h3><ul class="pcr-list"><li>Explicar ao paciente e manter cabeceira ≥ 30°; permanecer junto nos primeiros minutos.</li><li>Proteger a pele (testa, ponte nasal) com placa de hidrocoloide; checar vazamentos e lesões a cada 2 h.</li><li>Observar distensão abdominal e vômitos (risco de aspiração); sonda gástrica se indicado.</li><li>Pausas para hidratação e higiene oral conforme tolerância.</li></ul></div>';
+      // ---- Alto fluxo ----
+      var hCNAF = (SUP.escolha === 'iot' ? '<div class="alert bad">⛔ ' + esc(SUP.motivo) + '</div>' : '') +
+        '<section class="vm-tela avm-tela"><div class="vm-topo"><span class="vm-modo">CATETER NASAL DE ALTO FLUXO</span><span>' + esc(K.nome) + '</span></div><div class="avm-grid">' +
+          U.CNAF.inicial.map(function (x) { return linhaVM(x[0], x[1].split(' (')[0], (x[1].indexOf('(') > 0 ? x[1].slice(x[1].indexOf('(') + 1, -1) : '')); }).join('') + linhaVM('SpO₂ alvo', K.spo2, '') + linhaVM('ROX', '2, 6 e 12 h', 'prediz sucesso') +
+        '</div></section>' +
+        '<div class="sec"><h3>📈 Titulação</h3><ul class="pcr-list">' + U.CNAF.titulacao.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+        '<div class="sec"><h3>🧮 Índice ROX</h3><div class="row2">' + campoR('r-spo2', 'SpO₂', '%') + campoR('r-fr', 'FR', 'irpm') + '</div><div class="seg" role="radiogroup" aria-label="Tempo de alto fluxo">' + [2, 6, 12].map(function (hh) { return '<label class="seg-opt"><input type="radio" name="r-h" value="' + hh + '"' + (hh === 2 ? ' checked' : '') + '><span>' + hh + ' h</span></label>'; }).join('') + '</div><p class="note">Usa a FiO₂ informada acima.</p><div id="r-out"></div></div>' +
+        '<div class="sec"><h3>⬇️ Desmame</h3><ol class="steps">' + U.CNAF.desmame.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></div>' +
+        '<div class="sec"><h3>🩺 Enfermagem no alto fluxo</h3><ul class="pcr-list"><li>Confirmar umidificador com água estéril e temperatura; drenar condensado do circuito.</li><li>Manter boca fechada quando possível (melhora a PEEP gerada); proteger narinas e orelhas.</li><li>Monitorar SpO₂ contínua e FR; registrar fluxo e FiO₂ a cada ajuste.</li>' + U.CNAF.obs.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+      var abasVM = [['invasiva', '🫁 Invasiva', hInv], ['vni', '😷 VNI', hVNI], ['cnaf', '💨 Alto fluxo', hCNAF]];
+      out.innerHTML = '<div class="sup-escolha sup-' + SUP.escolha + '"><small>PRIMEIRA ESCOLHA PARA ' + esc(K.nome.toUpperCase()) + '</small><b>' + esc(NOMESUP[SUP.escolha]) + '</b><span>' + esc(SUP.motivo) + '</span></div>' + abasHtml(abasVM) + h;
+      ligarAbas(abasVM, 'avmAba', abaPadrao);
+      function reav() {
+        var f = num(st.fio2); f = f > 1 ? f / 100 : f;
+        var hc = U.hacor({ fc: num(val('h-fc')), ph: num(val('h-ph')), gcs: num(val('h-gcs')), pf: f > 0 ? num(val('h-pao2')) / f : NaN, fr: num(val('h-fr')) });
+        document.getElementById('h-out').innerHTML = hc ? '<div class="score-bar gauge ' + hc.nivel + '" style="--p:' + Math.min(100, hc.valor / 25 * 100) + '"><span>' + esc(hc.txt) + '</span><b>' + hc.valor + '</b></div>' : (f > 0 ? '' : '<p class="note">Informe a FiO₂ atual no formulário acima.</p>');
+        var rh = $app.querySelector('input[name=r-h]:checked'), rx = U.rox(num(val('r-spo2')), f, num(val('r-fr')), rh ? +rh.value : 2);
+        document.getElementById('r-out').innerHTML = rx ? '<div class="score-bar gauge ' + rx.nivel + '" style="--p:' + Math.min(100, rx.valor / 10 * 100) + '"><span>' + esc(rx.txt) + '</span><b>' + fmt(rx.valor, 2) + '</b></div>' : (f > 0 ? '' : '<p class="note">Informe a FiO₂ atual no formulário acima.</p>');
+        ['h-fc', 'h-ph', 'h-gcs', 'h-pao2', 'h-fr', 'r-spo2', 'r-fr'].forEach(function (id) { st.reav = st.reav || {}; st.reav[id] = val(id); }); store.set('avmEstado', st);
+      }
+      function val(id) { var e = document.getElementById(id); return e ? e.value : ''; }
+      $app.querySelectorAll('.reav input').forEach(function (i) { i.addEventListener('input', reav); i.addEventListener('change', reav); });
+      reav();
+      document.getElementById('avm-sim-vni').onclick = function () {
+        var P = U.PULMOES[K.pulmao];
+        store.set('vmEstado', { modo: 'pcv', vt: r.vt, pinsp: modoVNI === 'cpap' ? 5 : ipap - epap, fr: 20, ti: 1.0, peep: epap, fio2: 40, pausa: 0, pulmao: K.pulmao, C: P.C, R: P.R, altura: alt, sexo: st.sexo });
+        location.hash = '#/ventilador';
+      };
       document.getElementById('avm-sim').onclick = function () {
         var P = U.PULMOES[K.pulmao];
         store.set('vmEstado', { modo: 'vcv', vt: r.vt, pinsp: 14, fr: r.fr, ti: r.ti, peep: r.peep, fio2: st.cond === 'sdra' && r.tabela ? Math.round(r.tabela[0] * 100) : 100, pausa: 0.2, pulmao: K.pulmao, C: P.C, R: P.R, altura: alt, sexo: st.sexo });

@@ -1057,3 +1057,13 @@ input.inv { border-color: var(--bad) !important; box-shadow: 0 0 0 3px color-mix
 .med-papel { color: var(--muted); font-weight: 500; margin-left: 4px; }
 .avm-comb .vm-al-bad { background: var(--bad-bg); color: var(--bad); } .avm-comb .vm-al-warn { background: var(--warn-bg); color: var(--warn); } .avm-comb .vm-al-ok { background: var(--surface-2); color: var(--text); }
 @media (min-width: 760px) { .avm-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.sup-escolha { display: flex; flex-direction: column; gap: 3px; margin: 14px 0 4px; padding: 12px 14px; border-radius: 16px; border: 2px solid var(--primary); background: var(--primary-soft); }
+.sup-escolha small { font: 700 .66rem var(--mono); letter-spacing: .08em; color: var(--muted); }
+.sup-escolha b { font-size: 1.1rem; color: var(--primary); }
+.sup-escolha span { font-size: .88rem; line-height: 1.45; }
+.sup-escolha.sup-iot { border-color: var(--bad); background: var(--bad-bg); } .sup-escolha.sup-iot b { color: var(--bad); }
+.row2 .reav { border-bottom: 0; }
+.row2:has(.reav) { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 0 10px; }
+.faixa input[type=text] { grid-area: r; width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; }
+.row2:has(.reav) { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.reav { min-width: 0; }

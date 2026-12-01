@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
   var EDITORIAL = {
-    versao: '2026.12.1',
+    versao: '2026.12.2',
     data: '2026-12-01',
     contato: '',
     conselho: [
@@ -19,6 +19,7 @@
       'Correções são registradas no histórico com data e versão do conteúdo.', 'Relatos de erro enviados pelo app são triados pelo conselho; erros de dose têm prioridade máxima e são corrigidos e comunicados.',
       'Revisão completa periódica (sugestão: anual) e sempre que uma diretriz de referência for atualizada.'],
     historico: [
+      ['2026-12-01', '2026.12.2', 'Assistente de ventilação com VNI (CPAP/BiPAP) e cateter nasal de alto fluxo: primeira escolha por condição, parâmetros iniciais, titulação, contraindicações, desmame, índice ROX e escore HACOR; nova condição edema agudo de pulmão.'],
       ['2026-12-01', '2026.12.1', 'Aba UTI com os simuladores e o assistente de ventilação inicial: parâmetros por condição clínica e peso predito, doses e vazões de sedação/analgesia/bloqueio e alertas das combinações.'],
       ['2026-12-01', '2026.12.0', 'Central de cuidados críticos: simulador de ventilação mecânica, códigos de emergência cronometrados (Sepse, AVC, IAM, Trauma), monitor cardíaco com 14 ritmos, interpretação de gasometria, mapa de queimados e modo treino.'],
       ['2026-11-18', '2026.11.2', 'Processo de Enfermagem, POPs, valores laboratoriais, ECG básico, calculadoras especializadas, pacote institucional, relato de erro e página de governança.'],
