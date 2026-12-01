@@ -37,6 +37,16 @@ const path = require('path');
   await p.click('#tab-conv'); await p.waitForTimeout(200);
   ok('Conversões', /20 gotas = 60 microgotas/.test(await p.textContent('#pane-conv')));
 
+  await p.click('#tab-conserv'); await p.waitForTimeout(200);
+  const nAll = (await p.$$('.cv-item')).length;
+  await p.check('#cv-luz'); await p.waitForTimeout(100);
+  const nLuz = await p.$$eval('.cv-item', xs => xs.filter(x => !x.hidden).length);
+  ok('Lista de conservação com filtro de fotossensíveis', nAll >= 79 && nLuz === 15, nAll + '/' + nLuz);
+  await p.goto(base + '#/droga/nitroprussiato'); await p.waitForTimeout(600);
+  const cv = await p.textContent('.conserv').catch(() => '');
+  ok('Ficha destaca proteção da luz, prazos e conferência Anvisa pendente', /Proteger da luz/.test(cv) && /Prazos citados/.test(cv) && /pendente/.test(cv) && !!(await p.$('.conserv a[href*="anvisa"]')));
+  await shot('v22-conserv');
+
   // abas “Como aplicar” nas fichas
   await p.goto(base + '#/droga/ceftriaxona'); await p.waitForTimeout(500);
   if (await p.$('#tab-aplicar')) { await p.click('#tab-aplicar'); await p.waitForTimeout(200); }

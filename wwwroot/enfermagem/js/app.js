@@ -923,6 +923,7 @@
     e.push({ key: 'view:prova', href: '#/sim/prova', icon: '📝', title: 'Modo prova (simulado)', desc: 'Questões sorteadas com tempo e nota por área', search: 'prova simulado concurso residencia teste exame questoes' });
     e.push({ key: 'view:flash', href: '#/sim/flash', icon: '🃏', title: 'Flashcards', desc: 'Revisão espaçada de siglas, fórmulas e valores', search: 'flashcards cartoes revisao memorizacao estudo anki' });
     e.push({ key: 'view:aplicacao', href: '#/aplicacao', icon: '💉', title: 'Aplicação de medicamentos', desc: 'Vias, técnica, 9 certos, sonda, agulhas e conversões', search: 'aplicacao administracao medicamento via im sc id ev intramuscular subcutanea intradermica endovenosa angulo agulha volume certos cateter cores calibre conversao gotas' });
+    e.push({ key: 'view:conserv', href: '#/aplicacao/conserv', icon: '🗓️', title: 'Estabilidade e proteção da luz', desc: 'Conservação após diluição das fichas completas', search: 'estabilidade apos diluicao reconstituicao proteger da luz fotossensivel geladeira refrigerar validade preparo conservacao' });
     e.push({ key: 'view:triturar', href: '#/aplicacao/sonda', icon: '🧷', title: 'Posso triturar? (medicamento por sonda)', desc: 'Análise por apresentação registrada na Anvisa', search: 'triturar sonda sne gastrostomia macerar abrir capsula liberacao prolongada' });
     e.push({ key: 'view:sims', href: '#/simuladores', icon: '🎓', title: 'Simulação e treino', desc: 'Simuladores de ventilação e monitor, casos e quiz', search: 'simulacao simulador treino estudo ventilador monitor quiz casos', search: 'treino quiz estudo simulado exercicio pratica pontuacao' });
     e.push({ key: 'view:antimicrobianos', href: '#/antimicrobianos', icon: '🦠', title: 'Antibióticos e resistência', desc: 'Tipo de infecção, bactéria e antibiograma → indicações', search: 'antibiotico antimicrobiano resistencia bacteria antibiograma mrsa vre esbl kpc ndm carbapenem pseudomonas acinetobacter clostridium infeccao cultura isolamento precaucao contato' });
@@ -1752,7 +1753,7 @@
       '<p class="note">Cores conforme a norma ISO 10555-5. Escolha o menor calibre que atenda à terapia.</p>';
     var conv = '<table class="ci-tab"><tbody>' + PRA.CONVERSOES.map(function (c) { return '<tr><th scope="row">' + esc(c[0]) + '</th><td>' + esc(c[1]) + '</td></tr>'; }).join('') + '</tbody></table><div class="ref-btns"><a class="btn sm ghost" href="#/calculadoras">🧮 Calculadoras</a><a class="btn sm ghost" href="#/ciencia/formulas">Fórmulas</a></div>';
     var pops = '<div class="list">' + CO.POPS.filter(function (p) { return p.cat === 'Medicação' || p.cat === 'Acessos'; }).map(function (p) { return card('#/pop/' + p.id, p.icon, p.nome, p.cat, 'pop:' + p.id); }).join('') + '</div>';
-    var abas = [['vias', '💉 Vias', vias], ['certos', '✅ 9 certos', certos], ['sonda', '🧷 Sonda', sonda], ['material', '🧰 Agulhas', material], ['conv', '🔁 Conversões', conv], ['pops', '📘 POPs', pops]];
+    var abas = [['vias', '💉 Vias', vias], ['certos', '✅ 9 certos', certos], ['sonda', '🧷 Sonda', sonda], ['conserv', '🗓️ Conservação', conservListaHtml()], ['material', '🧰 Agulhas', material], ['conv', '🔁 Conversões', conv], ['pops', '📘 POPs', pops]];
     $app.innerHTML = '<div class="apl-cab"><span class="ci-tag">PRÁTICA</span><h2>Aplicação segura de medicamentos</h2><p>Vias, técnica, checagem, sonda e material — o essencial da beira do leito.</p></div>' + abasHtml(abas) +
       '<p class="disclaimer">Fontes: ' + PRA.FONTES.map(esc).join(' · ') + '</p>';
     ligarAbas(abas, aba ? null : 'aplAba', aba && abas.some(function (a) { return a[0] === aba; }) ? aba : 'vias');
@@ -1773,6 +1774,9 @@
       sug.querySelectorAll('[data-tri]').forEach(function (b) { b.onclick = function () { mostrar(b.getAttribute('data-tri')); }; });
     };
     if (aba === 'sonda' && id) mostrar(decodeURIComponent(id));
+    function filtraCv() { var q = norm(document.getElementById('cv-q').value.trim()), so = document.getElementById('cv-luz').checked;
+      $app.querySelectorAll('.cv-item').forEach(function (it) { it.hidden = (so && it.getAttribute('data-luz') !== '1') || (q && it.getAttribute('data-n').indexOf(q) < 0); }); }
+    document.getElementById('cv-q').oninput = filtraCv; document.getElementById('cv-luz').onchange = filtraCv;
   }
 
   // ---------------- Base técnico-científica ----------------
@@ -3045,12 +3049,35 @@
   function concTxt(c) { return c ? fmt(c.qtd, 4) + ' ' + c.u + ' / ' + fmt(c.vol, 2) + ' mL' : ''; }
   function isHV(d) { return (d.classe || '').indexOf('ALTA VIGILÂNCIA') >= 0; }
 
+  // conservação após o preparo (estabilidade, luz, refrigeração) — destaque prático
+  function conservacaoHtml(d) {
+    if (!d.estabilidade) return '';
+    var CV = window.Conservacao, a = CV.analisar(d.estabilidade), st = CV.status(d.id);
+    return '<div class="sec conserv' + (a.luz ? ' luz' : '') + '"><h3>🗓️ Conservação após o preparo</h3>' +
+      (a.chips.length ? '<div class="cv-chips">' + a.chips.map(function (c) { return '<span class="cv-chip cv-' + c[0] + '">' + c[1] + ' ' + esc(c[2]) + '</span>'; }).join('') + '</div>' : '') +
+      (a.prazos.length ? '<p class="cv-prazo">Prazos citados: <b>' + a.prazos.map(esc).join(' · ') + '</b></p>' : '') +
+      '<p>' + esc(d.estabilidade) + '</p>' +
+      '<p class="cv-st ' + (st.ok ? 'ok' : 'pend') + '">' + (st.ok ? '✅ ' : '⏳ ') + esc(st.txt) + (d.personalizado ? '' : ' · <a target="_blank" rel="noopener" href="' + esc(anvisaBusca(d.nome)) + '">abrir a bula oficial ↗</a>') + '</p>' +
+      '<p class="note">Prazos variam entre fabricantes e diluentes — vale o que está na bula do produto em uso.</p></div>';
+  }
+  function conservListaHtml() {
+    var ds = D.DRUGS.filter(function (d) { return d.estabilidade; }).slice().sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); });
+    var nl = ds.filter(function (d) { return window.Conservacao.analisar(d.estabilidade).luz; }).length;
+    return '<p class="lead">Estabilidade após reconstituição/diluição e proteção da luz das ' + ds.length + ' fichas completas.</p>' +
+      '<label class="fe-mostrar"><input type="checkbox" id="cv-luz"> Só fotossensíveis (' + nl + ')</label>' +
+      '<div class="search"><input id="cv-q" type="search" placeholder="Filtrar medicamento…" autocomplete="off" aria-label="Filtrar medicamento"></div>' +
+      '<div class="cv-lista" id="cv-lista">' + ds.map(function (d) { var a = window.Conservacao.analisar(d.estabilidade);
+        return '<a class="cv-item" href="#/droga/' + esc(d.id) + '" data-luz="' + (a.luz ? 1 : 0) + '" data-n="' + esc(norm(d.nome)) + '"><b>' + esc(d.nome) + '</b>' +
+          (a.chips.length ? '<span class="cv-chips">' + a.chips.map(function (c) { return '<span class="cv-chip cv-' + c[0] + '">' + c[1] + ' ' + esc(c[2]) + '</span>'; }).join('') + '</span>' : '') +
+          '<small>' + esc(d.estabilidade) + '</small></a>'; }).join('') + '</div>' +
+      '<p class="note">Texto das fichas do EnfCalc. Conferência com a bula da Anvisa: pendente — confirme sempre na bula do fabricante do produto em uso.</p>';
+  }
   function drugSheetHtml(d, noCalc) {
     function sec(t, v, ic) { return v ? '<div class="sec"><h3>' + ic + ' ' + t + '</h3><p>' + esc(v) + '</p></div>' : ''; }
     return (isHV(d) ? '<div class="alert bad">🔴 Medicamento de alta vigilância: dupla checagem obrigatória.</div>' : '') +
       (d.concBiblioteca ? '<div class="alert info">📦 Apresentação do seu local: <b>' + esc(concTxt(d.conc)) + '</b> (biblioteca: ' + esc(concTxt(d.concBiblioteca)) + '). Os cálculos usam a sua.</div>' : '') +
       sec('Apresentação', d.apresentacao, '📦') + sec('Reconstituição', d.reconstituicao, '🧴') + sec('Diluição', d.diluicao, '💧') +
-      sec('Administração', d.administracao, '⏱️') + sec('Estabilidade', d.estabilidade, '🗓️') + sec('Observações', d.obs, '⚠️') +
+      sec('Administração', d.administracao, '⏱️') + conservacaoHtml(d) + sec('Observações', d.obs, '⚠️') +
       (d.infusao ? '<a class="btn" href="#/infusao/' + esc(d.infusao) + '">🫀 Calcular infusão contínua</a>' : '') +
       (d.conc && !noCalc ? '<h2>Calcular volume a aspirar</h2><form class="form" id="dform" onsubmit="return false"></form><div id="dout" aria-live="polite"></div>' : '') +
       '<p class="disclaimer">' + (d.personalizado ? 'Ficha criada por você.' : 'Dados de referência; podem variar entre fabricantes.') + ' Confira a bula e o protocolo da instituição.</p>';
@@ -5183,7 +5210,7 @@
         ['#/codigo/trauma', '🚑', 'Código Trauma'], ['#/sri', '💉', 'Intubação — sequência rápida'], ['#/emergencia-ped', '👶', 'Emergência pediátrica'], ['#/queimados', '🔥', 'Queimados: mapa e Parkland'], ['#/emergencia', '🧰', 'Central de emergência']]],
       ['uti', '🫁', 'UTI e paciente crítico', [['#/uti', '🏥', 'Aba UTI'], ['#/assistente-vm', '🫁', 'Assistente de ventilação (VM, VNI, alto fluxo)'], ['#/infusao', '🫀', 'Drogas vasoativas / infusão contínua'],
         ['#/gasometria', '🧪', 'Interpretar gasometria'], ['#/calc/relacao-pf', '🫁', 'Relação P/F'], ['#/escala/rass', '📋', 'RASS'], ['#/ecg', '💓', 'ECG básico']]],
-      ['med', '💊', 'Medicamentos', [['#/drogas', '💊', 'Bulário'], ['#/aplicacao', '💉', 'Aplicação de medicamentos'], ['#/aplicacao/sonda', '🧷', 'Posso triturar? (sonda)'], ['#/aplicacao/certos', '✅', 'Checklist dos 9 certos'], ['#/classes', '🧭', 'Classes de medicamentos'], ['#/antimicrobianos', '🦠', 'Antibióticos e resistência'], ['#/compatibilidade', '🔗', 'Interações e compatibilidade em Y'],
+      ['med', '💊', 'Medicamentos', [['#/drogas', '💊', 'Bulário'], ['#/aplicacao', '💉', 'Aplicação de medicamentos'], ['#/aplicacao/sonda', '🧷', 'Posso triturar? (sonda)'], ['#/aplicacao/certos', '✅', 'Checklist dos 9 certos'], ['#/aplicacao/conserv', '🗓️', 'Estabilidade e proteção da luz'], ['#/classes', '🧭', 'Classes de medicamentos'], ['#/antimicrobianos', '🦠', 'Antibióticos e resistência'], ['#/compatibilidade', '🔗', 'Interações e compatibilidade em Y'],
         ['#/hipodermoclise', '💧', 'Hipodermóclise'], ['#/scanner', '📷', 'Ler código de barras da caixa'], ['#/conferencia', '✅', 'Conferência das fichas']]],
       ['calc', '🧮', 'Cálculos e avaliação', [['#/calculadoras', '🧮', 'Todas as calculadoras'], ['#/calc/gotejamento', '💧', 'Gotejamento'], ['#/escalas', '📋', 'Escalas clínicas'], ['#/escala/glasgow', '🧠', 'Glasgow'], ['#/escala/news2', '📊', 'NEWS2'],
         ['#/escala-historico', '🗂️', 'Avaliações salvas'], ['#/laboratorio', '🧪', 'Valores laboratoriais']]],
@@ -5259,7 +5286,7 @@
   function chaveFavRota(parts) {
     var k = { uti: 'view:uti', emergencia: 'view:emergencia', codigos: 'view:codigos', pops: 'view:pops', escalas: 'view:escalas', turno: 'view:turno', calculadoras: 'view:calculadoras', drogas: 'view:drogas',
       protocolos: 'view:protocolos', maletas: parts[1] ? '' : 'view:maletas', plantao: 'view:plantao', sbar: 'view:sbar', laboratorio: 'view:lab', ecg: 'view:ecg', gasometria: 'view:gaso', queimados: 'view:queim',
-      monitor: 'view:monitor', treino: parts[1] ? '' : 'view:treino', simuladores: 'view:sims', aplicacao: parts[1] === 'sonda' ? 'view:triturar' : !parts[1] ? 'view:aplicacao' : '', ciencia: parts[1] === 'tema' && parts[2] ? '' : !parts[1] ? 'view:ciencia' : parts[1] === 'trilhas' ? 'view:trilhas' : parts[1] === 'caderno' ? 'view:caderno' : parts[1] === 'trilha' && parts[2] ? 'trilha:' + parts[2] : parts[1] === 'formulas' ? 'view:formulas' : parts[1] === 'glossario' ? 'view:glossario' : '', sim: parts[1] === 'flash' && !parts[2] ? 'view:flash' : parts[1] === 'prova' ? 'view:prova' : parts[1] === 'caso' && parts[2] ? 'simcaso:' + parts[2] : parts[1] === 'quiz' && parts[2] ? 'simquiz:' + parts[2] : '', ventilador: 'view:vent', 'assistente-vm': 'view:avm', pcr: 'view:pcr', sri: 'view:sri', 'emergencia-ped': 'view:emergped', antimicrobianos: 'view:antimicrobianos',
+      monitor: 'view:monitor', treino: parts[1] ? '' : 'view:treino', simuladores: 'view:sims', aplicacao: parts[1] === 'sonda' ? 'view:triturar' : parts[1] === 'conserv' ? 'view:conserv' : !parts[1] ? 'view:aplicacao' : '', ciencia: parts[1] === 'tema' && parts[2] ? '' : !parts[1] ? 'view:ciencia' : parts[1] === 'trilhas' ? 'view:trilhas' : parts[1] === 'caderno' ? 'view:caderno' : parts[1] === 'trilha' && parts[2] ? 'trilha:' + parts[2] : parts[1] === 'formulas' ? 'view:formulas' : parts[1] === 'glossario' ? 'view:glossario' : '', sim: parts[1] === 'flash' && !parts[2] ? 'view:flash' : parts[1] === 'prova' ? 'view:prova' : parts[1] === 'caso' && parts[2] ? 'simcaso:' + parts[2] : parts[1] === 'quiz' && parts[2] ? 'simquiz:' + parts[2] : '', ventilador: 'view:vent', 'assistente-vm': 'view:avm', pcr: 'view:pcr', sri: 'view:sri', 'emergencia-ped': 'view:emergped', antimicrobianos: 'view:antimicrobianos',
       compatibilidade: 'view:compat', hipodermoclise: 'view:hipo', scanner: 'view:scanner', classes: 'view:classes', 'processo-enfermagem': 'view:pe', codigo: parts[1] ? 'cod:' + parts[1] : '',
       maleta: parts[1] && !parts[2] ? 'maleta:' + parts[1] : '', infusao: 'view:infusao' }[parts[0]];
     return k || '';
