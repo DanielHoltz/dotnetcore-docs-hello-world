@@ -937,6 +937,11 @@
       (pf.completo ? esc(pacienteResumo(pf)) + ' · toque para doses e preparos' : 'Informe peso e idade e veja dose, diluição e alertas de qualquer medicamento') + '</small></span><span class="chev">›</span></a>';
   }
 
+  // Mini-monitor de ECG para carregamentos
+  function ecgCarregando(texto) {
+    var d = 'M0 25 H45 l4 -3 l4 3 H62 l3 -20 l5 34 l4 -18 l2 4 H90 l6 -5 l6 5 H160';
+    return '<div class="ecg-load" role="status" aria-live="polite"><svg viewBox="0 0 160 40" preserveAspectRatio="none" aria-hidden="true"><path class="t" d="' + d + '"/><path class="l" d="' + d + '"/></svg><small>' + esc(texto || 'Carregando…') + '</small></div>';
+  }
   // ---- Busca rápida (paleta): abre em qualquer tela com / ou Ctrl+K ----
   function rankBusca(entries, txt) {
     var t = norm(txt.trim()); if (!t) return { hits: [], t: t, words: [] };
@@ -960,7 +965,7 @@
   var paletaSoltar = null;
   function abrirPaleta() {
     if (document.getElementById('paleta')) return;
-    var entries = allEntries();
+    var entries = null;
     var w = document.createElement('div'); w.id = 'paleta'; w.className = 'paleta';
     w.innerHTML = '<div class="pal-box" role="dialog" aria-modal="true" aria-label="Busca rápida"><div class="pal-in"><span>🔍</span><input id="pal-q" type="search" autocomplete="off" placeholder="Buscar medicamento, nome comercial, cálculo, escala ou protocolo…" aria-label="Buscar"><button type="button" class="pal-x" aria-label="Fechar">Esc</button></div><div class="pal-res" id="pal-res"></div><p class="pal-dica">↑ ↓ para navegar · Enter para abrir · Esc para fechar</p></div>';
     document.body.appendChild(w); document.body.classList.add('pal-aberta');
@@ -970,6 +975,7 @@
     function itens() { return [].slice.call(res.querySelectorAll('a.card')); }
     function marca() { itens().forEach(function (a, i) { a.classList.toggle('sel', i === sel); if (i === sel) a.scrollIntoView({ block: 'nearest' }); }); }
     function render() {
+      if (!entries) return;
       var r = rankBusca(entries, q.value); sel = 0;
       if (!r.t) {
         var rec = store.get('recentes', []).map(function (k) { return entries.filter(function (e) { return e.key === k; })[0]; }).filter(Boolean).slice(0, 5);
@@ -991,7 +997,8 @@
     q.addEventListener('input', render);
     res.addEventListener('click', function (e) { if (e.target.closest('a')) fechar(); });
     w.addEventListener('click', function (e) { if (e.target === w || e.target.closest('.pal-x')) fechar(); });
-    render(); setTimeout(function () { q.focus(); }, 30);
+    res.innerHTML = ecgCarregando('Preparando a busca');
+    setTimeout(function () { entries = allEntries(); render(); }, 30); setTimeout(function () { q.focus(); }, 30);
   }
 
   // ---- Início: organizado por tarefa ----
@@ -1026,6 +1033,9 @@
         '<div class="hh-top"><span id="hh-status" class="hh-status on" role="status" aria-live="polite">Online</span><span class="hh-clock" id="hh-clock">--:--</span></div>' +
         (loadInst() ? '<p class="hh-inst">🏥 ' + esc(loadInst().nome) + '</p>' : '') + '<p class="hh-data">' + esc(hoje) + '</p><h2 class="hh-t">' + saudacao() + '! O que você precisa agora?</h2>' +
         '<button type="button" class="hh-search" id="hh-search"><span>🔍</span><span class="hh-ph">Medicamento, nome comercial, cálculo, protocolo…</span><kbd>/</kbd></button>' +
+        (function () { var cs = store.get('codigos', {}); return '<div class="emerg-strip" aria-label="Emergência">' + [['#/pcr', '🚨', 'PCR', 'pcr'], ['#/codigo/sepse', '🦠', 'Sepse', 'sepse'], ['#/codigo/avc', '🧠', 'AVC', 'avc'], ['#/codigo/iam', '❤️', 'IAM', 'iam'], ['#/codigo/trauma', '🚑', 'Trauma', 'trauma']].map(function (x) {
+          var at = x[3] === 'pcr' ? (function () { var p = store.get('pcr', null); return p && p.inicio && !p.fim; })() : (cs[x[3]] && cs[x[3]].inicio && !cs[x[3]].fim);
+          return '<a href="' + x[0] + '"' + (at ? ' class="ativo"' : '') + '><span>' + x[1] + '</span>' + x[2] + '</a>'; }).join('') + '</div>'; })() +
         '<div class="hh-stats"><span><b data-count="' + (D.DRUGS.length + BX.EXTRAS.length + CT.total) + '">' + nDrog + '</b> medicamentos</span><span><b data-count="' + PR.PROTOCOLOS.length + '">' + PR.PROTOCOLOS.length + '</b> protocolos</span><span><b data-count="' + D.SCALES.length + '">' + D.SCALES.length + '</b> escalas</span><span><b data-count="' + (CALCS.length + 2) + '">' + (CALCS.length + 2) + '</b> cálculos</span></div></section>' +
       '<div id="search-res"></div>' +
       '<div id="home-main">' +
@@ -1861,6 +1871,10 @@
   }
   function viewDrugs() {
     setHeader('Bulário', false);
+    if (!MARCAS_CACHE) { $app.innerHTML = ecgCarregando('Carregando o bulário'); setTimeout(function () { if ((location.hash || '').indexOf('#/drogas') === 0) viewDrugsMontar(); }, 30); return; }
+    viewDrugsMontar();
+  }
+  function viewDrugsMontar() {
     var filtro = store.get('bulCat', ''), tipoF = store.get('bulTipo', ''), letraSel = store.get('bulLetra', '');
     var todos = D.DRUGS.map(function (d) { var bu = B.bula(d.id), mk = CT.mercado(d.id); return { id: d.id, nome: d.nome, classe: d.classe, cat: bu && bu.cat, txt: (bu ? bu.ind : '') + ' ' + marcasDe(d.id), marcas: mk ? mk.marcas : [], nomes: (mk ? mk.nomes : []).concat(R.BUSCA_ANVISA[d.id] ? [R.BUSCA_ANVISA[d.id]] : []), hv: isHV(d), tipo: 'completa' }; })
       .concat(BX.EXTRAS.map(function (x) { var mk = CT.mercado(x.id); return { id: x.id, nome: x.nome, classe: x.classe, cat: x.cat, txt: x.ind + ' ' + x.via + ' ' + marcasDe(x.id), marcas: mk ? mk.marcas : [], nomes: mk ? mk.nomes : [], hv: !!x.hv || /ALTA VIGILÂNCIA/.test(x.classe), tipo: 'resumo' }; }))
@@ -4021,7 +4035,7 @@
     document.getElementById('scan-form').onsubmit = function () { buscar(cod.value); return false; };
     function estadoBase() {
       var el = document.getElementById('scan-base'); if (!el) return;
-      el.textContent = '⏳ Baixando a base de códigos (≈ 1,6 MB)…';
+      el.innerHTML = ecgCarregando('Baixando a base de códigos (≈ 1,6 MB)');
       carregarEAN(function (db) {
         el = document.getElementById('scan-base'); if (!el) return;
         if (db) { el.className = 'scan-base ok'; el.textContent = '✅ Base de códigos pronta — a leitura funciona também sem internet neste aparelho.'; }
