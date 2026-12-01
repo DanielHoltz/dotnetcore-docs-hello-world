@@ -1575,3 +1575,35 @@ body { background: radial-gradient(900px 420px at 110% -10%, rgba(6, 182, 212, .
 }
 @media (prefers-reduced-motion: reduce) { #pv-rel.pouco { animation: none; } }
 .lab-r b, .lab-r span { overflow-wrap: anywhere; }
+
+/* ===== aplicação de medicamentos ===== */
+.apl-cab { padding: 16px; border-radius: var(--r-lg); color: #fff; margin-bottom: 10px; background: radial-gradient(260px 160px at 100% 0%, rgba(45, 212, 191, .35), transparent 60%), linear-gradient(150deg, #042f2e, #0f766e 70%, #155e75); box-shadow: var(--shadow-hi); }
+.apl-cab h2 { color: #fff; margin: 8px 0 2px; font-size: 1.2rem; text-transform: none; letter-spacing: -.01em; } .apl-cab p { margin: 0; color: #ccfbf1; font-size: .86rem; }
+.via-grade { display: grid; gap: 10px; } @media (min-width: 760px) { .via-grade { grid-template-columns: 1fr 1fr; } }
+.via-card { padding: 14px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.via-h { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; } .via-h span { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 1.2rem; background: var(--primary-soft); } .via-h b { font-size: 1rem; }
+.via-card dl, .via-mini dl { display: grid; grid-template-columns: 96px 1fr; gap: 4px 10px; margin: 0 0 8px; font-size: .84rem; }
+.via-card dt, .via-mini dt { color: var(--muted); font-weight: 600; } .via-card dd, .via-mini dd { margin: 0; }
+.via-card ul { margin: 0 0 8px; padding-left: 18px; font-size: .84rem; color: var(--muted); }
+.via-pop { font-weight: 700; font-size: .85rem; text-decoration: none; color: var(--primary); }
+.certos { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: c; }
+.certos li { counter-increment: c; }
+.certos label { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); cursor: pointer; transition: border-color .15s, background .15s; }
+.certos input { width: 22px; height: 22px; flex: none; accent-color: #16a34a; margin-top: 2px; }
+.certos label:has(input:checked) { border-color: #16a34a; background: color-mix(in srgb, #22c55e 8%, var(--surface)); }
+.certos span { display: flex; flex-direction: column; } .certos small { color: var(--muted); font-size: .8rem; line-height: 1.35; }
+.tri-sug { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.tri-res { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); margin: 8px 0; }
+.tri-res.tri-ok { border-color: #16a34a; } .tri-res.tri-warn { border-color: #d97706; } .tri-res.tri-bad { border-color: var(--bad); }
+.tri-b { display: inline-block; padding: 3px 8px; border-radius: 8px; font: 700 .72rem Inter, system-ui, sans-serif; white-space: nowrap; }
+.tri-b.ok { background: color-mix(in srgb, #22c55e 16%, var(--surface)); color: #15803d; } .tri-b.warn { background: color-mix(in srgb, #f59e0b 18%, var(--surface)); color: #b45309; }
+.tri-b.bad { background: var(--bad-bg); color: var(--bad); } .tri-b.info { background: var(--surface-2); color: var(--muted); }
+.tri-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tri-lista li { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.tri-lista li b { font-size: .86rem; font-weight: 600; overflow-wrap: anywhere; } .tri-lista li small { grid-column: 1 / -1; color: var(--muted); font-size: .78rem; }
+.cat-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.cat-c { padding: 10px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+.cat-cor { display: block; width: 100%; height: 10px; border-radius: 6px; margin-bottom: 6px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .1); }
+.cat-c b { font: 800 1.05rem var(--mono); } .cat-c small { color: var(--muted); margin-left: 6px; } .cat-c p { margin: 4px 0 0; font-size: .78rem; color: var(--muted); line-height: 1.35; }
+.via-mini { border-left: 4px solid var(--primary); }
+.via-card dl, .via-mini dl { grid-template-columns: minmax(84px, 32%) 1fr; } .via-card dt, .via-mini dt { overflow-wrap: anywhere; hyphens: auto; }

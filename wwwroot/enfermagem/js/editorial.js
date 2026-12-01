@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
   var EDITORIAL = {
-    versao: '2026.12.12',
+    versao: '2026.12.13',
     data: '2026-12-01',
     contato: '',
     conselho: [
@@ -19,6 +19,7 @@
       'Correções são registradas no histórico com data e versão do conteúdo.', 'Relatos de erro enviados pelo app são triados pelo conselho; erros de dose têm prioridade máxima e são corrigidos e comunicados.',
       'Revisão completa periódica (sugestão: anual) e sempre que uma diretriz de referência for atualizada.'],
     historico: [
+      ['2026-12-01', '2026.12.13', 'Prática: central de aplicação de medicamentos (10 vias, 9 certos, “Posso triturar?” pelas apresentações da Anvisa, agulhas, cateteres e conversões), aba “Como aplicar” em todas as fichas e 18 POPs novos (32 no total). Pendente de revisão do conselho editorial.'],
       ['2026-12-01', '2026.12.12', 'Modo prova com tempo e nota por área, calendário de estudo, baralhos de medicamentos, escalas e protocolos, resumo de trilha para PDF e backup completo do estudo.'],
       ['2026-12-01', '2026.12.11', 'Estudo: 7 trilhas guiadas, flashcards com revisão espaçada (4 baralhos), caderno de anotações, sequência de dias de estudo e ajuste do tamanho do texto.'],
       ['2026-12-01', '2026.12.10', 'Novo layout para celular, tablet e computador; EnfCalc como plataforma de prática, informação e estudo, com pilares na tela inicial e destaques do dia.'],
