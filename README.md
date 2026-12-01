@@ -4,6 +4,13 @@ App para profissionais de enfermagem (PWA: funciona offline e instala na tela in
 
 ## Funcionalidades
 
+- **Central de cuidados críticos:**
+  - **Ventilação mecânica (simulador):** tela de ventilador com curvas de pressão, fluxo e volume animadas (VCV e PCV), pulmão normal/SDRA/obstrutivo/obeso ou personalizado, mecânica calculada (pico, platô, driving pressure, complacência, constante de tempo, I:E, volume-minuto, VT/kg de peso predito) e alarmes de ventilação protetora e auto-PEEP; tabela PEEP × FiO₂ (ARDSNet), ajuste de FR pela PaCO₂, índice de respiração rápida e superficial, DOPE e critérios de desmame.
+  - **Códigos de emergência:** Sepse (pacote da 1ª hora), AVC (porta-tomografia, porta-agulha e janelas de trombólise/trombectomia a partir do último momento visto bem), IAM com supra (porta-ECG, porta-agulha, porta-balão) e Trauma (XABCDE, ácido tranexâmico até 3 h) — cronômetro, metas coloridas, horário de cada etapa e resumo para o prontuário.
+  - **Monitor cardíaco:** ECG sintético ao vivo com 14 ritmos, FC, bip e modo treino.
+  - **Gasometria:** interpretação passo a passo (distúrbio primário, compensação esperada, ânion gap corrigido, delta/delta, P/F).
+  - **Queimados:** mapa corporal tocável (regra dos nove adulto e pediátrica), % de superfície e reposição volêmica, abrindo a calculadora de Parkland preenchida.
+  - **Treino:** identificar ritmos, interpretar gasometrias e cálculos rápidos, com pontuação, sequência e recorde.
 - **Processo de Enfermagem (COFEN 736/2024):** 20 focos de cuidado em linguagem comum; o app gera evidências, resultado esperado e prescrição de enfermagem com aprazamento, prontos para copiar.
 - **POPs, exames e ECG:** 14 procedimentos (material, passo a passo, cuidados), 45 valores laboratoriais de referência e ECG básico (valores normais e 14 ritmos com conduta).
 - **Calculadoras especializadas:** VIG neonatal, carboplatina (Calvert), dose por m² com teto de SC e calorias da nutrição parenteral.
@@ -74,6 +81,8 @@ Testes: `npm test` (unidade) e, com `npm start` rodando, `npm run test:e2e` (nav
 - `js/doses.js` — doses de referência, grupos, alergias, antídotos e interações (revisar com farmácia clínica)
 - `js/paciente.js` — motor do modo atendimento (perfil, dose, preparo, alertas, interações), testado
 - `js/revisoes.js` — fontes, termos de busca na Anvisa e registro de revisões profissionais (`REVISOES`)
+- `js/uti.js` — ventilação mecânica, gasometria, queimados, códigos de emergência e treino (funções puras, testadas)
+- `js/graficos.js` — motor gráfico do monitor cardíaco e da tela do ventilador (canvas)
 - `js/conteudo.js` — POPs, Processo de Enfermagem, valores laboratoriais e ECG (texto próprio), testado
 - `js/editorial.js` — versão do conteúdo, conselho editorial, histórico e contato para relatos de erro
 - `js/antimicrobianos.js` — guia de antimicrobianos por sítio de infecção e perfil de resistência, testado

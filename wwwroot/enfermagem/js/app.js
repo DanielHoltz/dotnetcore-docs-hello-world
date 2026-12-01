@@ -888,6 +888,12 @@
     e.push({ key: 'view:pe', href: '#/processo-enfermagem', icon: '🧾', title: 'Processo de Enfermagem', desc: 'Plano de cuidados e prescrição de enfermagem', search: 'processo de enfermagem sae sistematizacao diagnostico prescricao evolucao plano de cuidados cofen 736 ' + CO.FOCOS.map(function (f) { return f.nome; }).join(' ') });
     e.push({ key: 'view:lab', href: '#/laboratorio', icon: '🧪', title: 'Valores laboratoriais', desc: 'Faixas de referência de exames', search: 'exames laboratorio valores referencia normais ' + CO.LAB.map(function (l) { return l[1]; }).join(' ') });
     e.push({ key: 'view:ecg', href: '#/ecg', icon: '📈', title: 'ECG básico', desc: 'Valores normais e ritmos', search: 'ecg eletrocardiograma ritmo arritmia ' + CO.RITMOS_ECG.map(function (r) { return r.nome; }).join(' ') });
+    e.push({ key: 'view:vent', href: '#/ventilador', icon: '🫁', title: 'Ventilação mecânica (simulador)', desc: 'Curvas, mecânica, alarmes, PEEP/FiO₂, DOPE, desmame', search: 'ventilador ventilacao mecanica vm curvas pressao platô plato driving peep fio2 volume corrente sdra dope desmame tre irrs paco2' });
+    e.push({ key: 'view:codigos', href: '#/codigos', icon: '⏱️', title: 'Códigos de emergência', desc: 'Sepse, AVC, IAM e Trauma com metas de tempo', search: 'codigo sepse avc iam infarto trauma porta agulha porta balao trombolise janela cronometro metas' });
+    e.push({ key: 'view:gaso', href: '#/gasometria', icon: '🧪', title: 'Interpretar gasometria', desc: 'Distúrbio, compensação, ânion gap', search: 'gasometria acidose alcalose metabolica respiratoria winter anion gap ph paco2 hco3 bicarbonato' });
+    e.push({ key: 'view:queim', href: '#/queimados', icon: '🔥', title: 'Queimados: mapa corporal', desc: 'Regra dos nove e Parkland', search: 'queimado queimadura regra dos nove scq superficie corporal queimada parkland' });
+    e.push({ key: 'view:monitor', href: '#/monitor', icon: '📈', title: 'Monitor cardíaco (ECG ao vivo)', desc: '14 ritmos simulados', search: 'monitor ecg ritmo arritmia fibrilacao taquicardia bav assistolia simulador' });
+    e.push({ key: 'view:treino', href: '#/treino', icon: '🎓', title: 'Treino', desc: 'Ritmos, gasometria e cálculos com pontuação', search: 'treino quiz estudo simulado exercicio pratica pontuacao' });
     e.push({ key: 'view:antimicrobianos', href: '#/antimicrobianos', icon: '🦠', title: 'Antibióticos e resistência', desc: 'Tipo de infecção, bactéria e antibiograma → indicações', search: 'antibiotico antimicrobiano resistencia bacteria antibiograma mrsa vre esbl kpc ndm carbapenem pseudomonas acinetobacter clostridium infeccao cultura isolamento precaucao contato' });
     e.push({ key: 'view:infusao', href: '#/infusao', icon: '🫀', title: 'Infusão contínua / DVA', desc: 'mcg/kg/min ↔ mL/h', search: 'droga vasoativa noradrenalina dobutamina sedacao bomba' });
     CALCS.forEach(function (c) { e.push({ key: 'calc:' + c.id, href: '#/calc/' + c.id, icon: c.icon, title: c.title, desc: c.desc, search: c.title + ' ' + c.desc }); });
@@ -940,7 +946,7 @@
     var al = e.id ? nomeBuscado(e.title, e.marcas, e.nomes, t, words) : null;
     return al ? card(hrefAlias(e.id, al), al.k === 'v' ? '💊' : '🏷️', al.n, descAlias(al, e.classe || e.desc.replace(/^🏷️ [^·]*· /, ''))) : card(e.href, e.icon, e.title, e.desc);
   }
-  var PALETA_SUG = [['#/pcr', '🚨', 'Modo PCR', 'Cronômetro e doses'], ['#/maleta/lib/atender', '👤', 'Atender paciente', 'Dose e preparo pelo peso'], ['#/infusao', '🫀', 'Infusão contínua / DVA', 'mcg/kg/min ↔ mL/h'],
+  var PALETA_SUG = [['#/pcr', '🚨', 'Modo PCR', 'Cronômetro e doses'], ['#/codigos', '⏱️', 'Códigos de emergência', 'Sepse, AVC, IAM, Trauma'], ['#/ventilador', '🫁', 'Ventilador mecânico', 'Curvas e alarmes'], ['#/maleta/lib/atender', '👤', 'Atender paciente', 'Dose e preparo pelo peso'], ['#/infusao', '🫀', 'Infusão contínua / DVA', 'mcg/kg/min ↔ mL/h'],
     ['#/calc/gotejamento', '💧', 'Gotejamento', 'Gotas/min e mL/h'], ['#/antimicrobianos', '🦠', 'Antibióticos e resistência', 'MRSA, ESBL, KPC…'], ['#/processo-enfermagem', '🧾', 'Processo de Enfermagem', 'Plano de cuidados'], ['#/pops', '📘', 'POPs', 'Procedimentos'], ['#/escalas', '📋', 'Escalas', 'Glasgow, NEWS2, Braden…'], ['#/scanner', '📷', 'Ler caixa', 'Código de barras']];
   var paletaSoltar = null;
   function abrirPaleta() {
@@ -1014,7 +1020,7 @@
         '<div class="hh-stats"><span><b data-count="' + (D.DRUGS.length + BX.EXTRAS.length + CT.total) + '">' + nDrog + '</b> medicamentos</span><span><b data-count="' + PR.PROTOCOLOS.length + '">' + PR.PROTOCOLOS.length + '</b> protocolos</span><span><b data-count="' + D.SCALES.length + '">' + D.SCALES.length + '</b> escalas</span><span><b data-count="' + (CALCS.length + 2) + '">' + (CALCS.length + 2) + '</b> cálculos</span></div></section>' +
       '<div id="search-res"></div>' +
       '<div id="home-main">' +
-      '<div class="qa">' + qa('#/pcr', '🚨', 'PCR', 'qa-red') + qa('#/maleta/lib/atender', '👤', 'Atender') + qa('#/scanner', '📷', 'Ler caixa') + qa('#/infusao', '🫀', 'Infusão') + '</div>' +
+      '<div class="qa">' + qa('#/pcr', '🚨', 'PCR', 'qa-red') + qa('#/maleta/lib/atender', '👤', 'Atender') + qa('#/codigos', '⏱️', 'Códigos', 'qa-red') + qa('#/ventilador', '🫁', 'Ventilador') + '</div>' +
       secT('Meu plantão', '<a class="sec-a" href="#/turno">Ver tudo ›</a>') + painelTurno() +
       secT('Consultar') +
       '<div class="tiles">' +
@@ -1024,7 +1030,7 @@
         tileG('#/escalas', '📋', 'Escalas', D.SCALES.length + ' escalas clínicas', '#c2410c') +
       '</div>' +
       '<div class="pills">' +
-        '<a class="pill" href="#/antimicrobianos">🦠 Antibióticos e resistência</a><a class="pill" href="#/processo-enfermagem">🧾 Processo de Enfermagem</a><a class="pill" href="#/pops">📘 POPs</a><a class="pill" href="#/laboratorio">🧪 Exames</a><a class="pill" href="#/ecg">📈 ECG</a><a class="pill" href="#/classes">🧭 Classes</a><a class="pill" href="#/emergencia">🚑 Emergência</a><a class="pill" href="#/compatibilidade">🔗 Interações</a>' +
+        '<a class="pill" href="#/codigos">⏱️ Códigos</a><a class="pill" href="#/ventilador">🫁 Ventilador</a><a class="pill" href="#/monitor">📈 Monitor</a><a class="pill" href="#/gasometria">🧪 Gasometria</a><a class="pill" href="#/treino">🎓 Treino</a><a class="pill" href="#/antimicrobianos">🦠 Antibióticos e resistência</a><a class="pill" href="#/processo-enfermagem">🧾 Processo de Enfermagem</a><a class="pill" href="#/pops">📘 POPs</a><a class="pill" href="#/laboratorio">🧪 Exames</a><a class="pill" href="#/ecg">📈 ECG</a><a class="pill" href="#/classes">🧭 Classes</a><a class="pill" href="#/emergencia">🚑 Emergência</a><a class="pill" href="#/compatibilidade">🔗 Interações</a>' +
         '<a class="pill" href="#/hipodermoclise">💧 Hipodermóclise</a><a class="pill" href="#/sbar">📝 Passagem SBAR</a><a class="pill" href="#/ferramentas">⚙️ Mais</a>' +
       '</div>' +
       secT('Por área de atuação') +
@@ -1219,11 +1225,11 @@
   // ---- ECG básico ----
   function viewECG() {
     setHeader('ECG básico', true);
-    $app.innerHTML = '<p class="lead">Leitura sistemática e reconhecimento dos principais ritmos. Apoio ao reconhecimento: a interpretação final é médica.</p>' +
+    $app.innerHTML = '<p class="lead">Leitura sistemática e reconhecimento dos principais ritmos. Apoio ao reconhecimento: a interpretação final é médica.</p><a class="btn" href="#/monitor">🖥️ Abrir monitor com ritmos ao vivo</a>' +
       '<div class="sec"><h3>📏 Valores normais e papel</h3>' + CO.ECG_NORMAIS.map(function (n) { return '<div class="lab-r"><span>' + esc(n[0]) + '</span><b>' + esc(n[1]) + '</b></div>'; }).join('') + '</div>' +
       '<div class="sec"><h3>🧭 Leitura em 5 passos</h3><ol class="steps"><li>Frequência (regular? 300 ÷ quadrados grandes).</li><li>Ritmo: regular ou irregular?</li><li>Onda P antes de cada QRS?</li><li>PR e QRS (estreito &lt; 0,12 s ou largo?).</li><li>Segmento ST e onda T (supra ou infra?).</li></ol></div>' +
       '<h3 class="sub-h">Ritmos</h3><div class="am-ops">' + CO.RITMOS_ECG.map(function (r) {
-        return '<div class="am-op ativo"><div class="am-op-n"><b>' + esc(r.nome) + '</b></div><small>' + esc(r.como) + '</small><p class="am-ap">➡️ ' + esc(r.fazer) + (r.prot ? ' <a href="#/protocolo/' + r.prot + '">Ver protocolo ›</a>' : '') + '</p></div>';
+        return '<div class="am-op ativo"><div class="am-op-n"><b>' + esc(r.nome) + '</b> ' + (function () { var t = window.Graficos.ECG_TIPOS.filter(function (x) { return x[1] === r.nome; })[0]; return t ? '<a class="mon-link" href="#/monitor/' + t[0] + '">🖥️ ver no monitor</a>' : ''; })() + '</div><small>' + esc(r.como) + '</small><p class="am-ap">➡️ ' + esc(r.fazer) + (r.prot ? ' <a href="#/protocolo/' + r.prot + '">Ver protocolo ›</a>' : '') + '</p></div>';
       }).join('') + '</div><div class="ref-btns"><a class="btn sm ghost" href="#/pop/ecg">📈 Como fazer o ECG de 12 derivações</a>' + reportarHtml('ECG básico') + '</div>' +
       '<p class="note">Fonte: SBC — Diretriz sobre análise e emissão de laudos eletrocardiográficos (2016); AHA ACLS. Texto resumido próprio.</p>';
   }
@@ -1299,6 +1305,297 @@
     if (ec) ec.onclick = function () { copiarTexto('Erros técnicos EnfCalc v' + ED.versao + '\n' + erros.map(function (e) { return e.t + ' ' + e.r + ' ' + e.m; }).join('\n')); };
   }
 
+  // =================== Urgência, emergência e UTI: ventilador, códigos, gasometria, queimados, monitor e treino ===================
+  var U = window.UTI, GR = window.Graficos, timersView = [];
+  function limparTimersView() { timersView.forEach(clearInterval); timersView = []; if (GR) GR.pararTudo(); }
+  function faixa(id, rot, min, max, passo, val, unid) {
+    return '<label class="faixa"><span class="faixa-l">' + esc(rot) + '</span><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + passo + '" value="' + val + '"><output id="' + id + '-o">' + String(val).replace('.', ',') + '</output><small>' + esc(unid || '') + '</small></label>';
+  }
+  function disp(rot, id, unid) { return '<div class="vm-d"><small>' + esc(rot) + '</small><b id="' + id + '">—</b><i>' + esc(unid) + '</i></div>'; }
+
+  // ---------------- Ventilador mecânico ----------------
+  function viewVentilador() {
+    setHeader('Ventilação mecânica', true);
+    var st = store.get('vmEstado', { modo: 'vcv', vt: 420, pinsp: 14, fr: 16, ti: 1.0, peep: 8, fio2: 40, pausa: 0.2, pulmao: 'normal', C: 50, R: 10, altura: 170, sexo: 'm' });
+    $app.innerHTML = '<p class="lead">Simulador de ventilação mecânica: ajuste os parâmetros e o pulmão e veja as curvas de pressão, fluxo e volume ciclo a ciclo, a mecânica respiratória e os alarmes de ventilação protetora.</p>' +
+      '<section class="vm-tela"><div class="vm-topo"><span class="vm-modo" id="vm-modo-t">VCV</span><span id="vm-pulmao-t"></span><span class="vm-led" id="vm-led"></span></div>' +
+        '<div class="vm-grid"><canvas id="vm-cv" aria-label="Curvas do ventilador: pressão, fluxo e volume"></canvas><div class="vm-num">' +
+          disp('Ppico', 'd-ppico', 'cmH₂O') + disp('Pplat', 'd-pplat', 'cmH₂O') + disp('PEEP', 'd-peep', 'cmH₂O') + disp('ΔP', 'd-dp', 'cmH₂O') +
+          disp('VT', 'd-vt', 'mL') + disp('VT/kg', 'd-vtkg', 'mL/kg PP') + disp('FR', 'd-fr', 'irpm') + disp('V̇E', 'd-ve', 'L/min') + disp('I:E', 'd-ie', '') + disp('Cst', 'd-cst', 'mL/cmH₂O') + disp('FiO₂', 'd-fio2', '%') + disp('Const. tempo', 'd-tau', 's') +
+        '</div></div><div id="vm-alarmes" class="vm-alarmes" role="status" aria-live="polite"></div></section>' +
+      '<div class="vm-ctrl"><div class="sec"><h3>⚙️ Ajustes do ventilador</h3>' +
+        '<div class="seg" role="radiogroup" aria-label="Modo"><label class="seg-opt"><input type="radio" name="vm-modo" value="vcv"' + (st.modo === 'vcv' ? ' checked' : '') + '><span>Volume (VCV)</span></label><label class="seg-opt"><input type="radio" name="vm-modo" value="pcv"' + (st.modo === 'pcv' ? ' checked' : '') + '><span>Pressão (PCV)</span></label></div>' +
+        '<div id="vm-vcv">' + faixa('vm-vt', 'Volume corrente', 200, 800, 10, st.vt, 'mL') + faixa('vm-pausa', 'Pausa inspiratória', 0, 0.5, 0.05, st.pausa, 's') + '</div>' +
+        '<div id="vm-pcv">' + faixa('vm-pinsp', 'Pressão inspiratória (acima da PEEP)', 5, 35, 1, st.pinsp, 'cmH₂O') + '</div>' +
+        faixa('vm-fr', 'Frequência respiratória', 6, 40, 1, st.fr, 'irpm') + faixa('vm-ti', 'Tempo inspiratório', 0.5, 2, 0.1, st.ti, 's') + faixa('vm-peep', 'PEEP', 0, 24, 1, st.peep, 'cmH₂O') + faixa('vm-fio2', 'FiO₂', 21, 100, 1, st.fio2, '%') + '</div>' +
+      '<div class="sec"><h3>🫁 Paciente</h3><div class="am-chips">' + Object.keys(U.PULMOES).map(function (k) { return '<button type="button" class="am-chip' + (st.pulmao === k ? ' on' : '') + '" data-pulmao="' + k + '"><span>🫁</span><b>' + esc(U.PULMOES[k].nome) + '</b><small>C ' + U.PULMOES[k].C + ' · R ' + U.PULMOES[k].R + '</small></button>'; }).join('') + '</div>' +
+        faixa('vm-c', 'Complacência', 10, 100, 1, st.C, 'mL/cmH₂O') + faixa('vm-r', 'Resistência', 4, 40, 1, st.R, 'cmH₂O/L/s') +
+        '<div class="row2"><label class="faixa"><span class="faixa-l">Altura</span><input type="number" id="vm-alt" min="100" max="220" value="' + st.altura + '" inputmode="numeric"><small>cm</small></label>' +
+        '<div class="seg" role="radiogroup" aria-label="Sexo"><label class="seg-opt"><input type="radio" name="vm-sexo" value="m"' + (st.sexo === 'm' ? ' checked' : '') + '><span>Masc.</span></label><label class="seg-opt"><input type="radio" name="vm-sexo" value="f"' + (st.sexo === 'f' ? ' checked' : '') + '><span>Fem.</span></label></div></div>' +
+        '<p class="note" id="vm-pp"></p></div></div>' +
+      '<div class="sec"><h3>🧮 Ajustes rápidos</h3><div class="row2"><label class="faixa"><span class="faixa-l">PaCO₂ atual</span><input type="number" id="vm-paco2" value="55" inputmode="decimal"></label><label class="faixa"><span class="faixa-l">PaCO₂ desejada</span><input type="number" id="vm-alvo" value="40" inputmode="decimal"></label></div><p id="vm-frnova" class="res-s"></p>' +
+        '<div class="row2"><label class="faixa"><span class="faixa-l">FR espontânea (TRE)</span><input type="number" id="vm-frs" value="28" inputmode="decimal"></label><label class="faixa"><span class="faixa-l">VT espontâneo (mL)</span><input type="number" id="vm-vts" value="350" inputmode="decimal"></label></div><p id="vm-irrs" class="res-s"></p></div>' +
+      '<div class="sec"><h3>📋 Tabela PEEP × FiO₂ (ARDSNet, PEEP baixa)</h3><div class="peep-t">' + U.PEEP_FIO2.map(function (x) { return '<div><small>FiO₂</small><b>' + String(x[0]).replace('.', ',') + '</b><small>PEEP ' + x[1] + '</small></div>'; }).join('') + '</div></div>' +
+      '<div class="sec"><h3>🚨 Dessaturou no ventilador? DOPE</h3>' + U.DOPE.map(function (d) { return '<div class="dope"><b>' + d[0] + '</b><span><b>' + esc(d[1]) + '</b><small>' + esc(d[2]) + '</small></span></div>'; }).join('') + '</div>' +
+      '<details class="sec"><summary><b>✅ Critérios para teste de respiração espontânea (desmame)</b></summary><ul class="checks">' + U.DESMAME.map(function (d) { return '<li><label><input type="checkbox"> ' + esc(d) + '</label></li>'; }).join('') + '</ul></details>' +
+      '<div class="ref-btns"><a class="btn sm ghost" href="#/sri">🫁 Intubação (SRI)</a><a class="btn sm ghost" href="#/calc/relacao-pf">📊 Relação P/F</a><a class="btn sm ghost" href="#/gasometria">🧪 Gasometria</a><a class="btn sm ghost" href="#/protocolo/pav">🛡️ Prevenção de PAV</a>' + reportarHtml('Ventilação mecânica') + '</div>' +
+      '<p class="note">Simulador educacional com modelo pulmonar simplificado (um compartimento). Fontes: Diretrizes Brasileiras de Ventilação Mecânica (AMIB/SBPT, 2013), ARDSNet. Ajustes reais conforme a equipe e o protocolo da UTI.</p>';
+    var $ = function (id) { return document.getElementById(id); }, atual = null;
+    function ler() {
+      st.modo = $app.querySelector('input[name=vm-modo]:checked').value;
+      ['vt', 'pausa', 'pinsp', 'fr', 'ti', 'peep', 'fio2'].forEach(function (k) { st[k] = +$('vm-' + k).value; $('vm-' + k + '-o').textContent = String(st[k]).replace('.', ','); });
+      st.C = +$('vm-c').value; st.R = +$('vm-r').value; $('vm-c-o').textContent = st.C; $('vm-r-o').textContent = st.R;
+      st.altura = +$('vm-alt').value; st.sexo = $app.querySelector('input[name=vm-sexo]:checked').value;
+    }
+    function atualizar() {
+      ler(); store.set('vmEstado', st);
+      $('vm-vcv').hidden = st.modo !== 'vcv'; $('vm-pcv').hidden = st.modo !== 'pcv';
+      var p = { modo: st.modo, vt: st.vt, pinsp: st.pinsp, fr: st.fr, ti: st.ti, peep: st.peep, pausa: st.pausa, C: st.C, R: st.R }, r = U.ventilar(p), pp = U.pesoPredito(st.altura, st.sexo);
+      atual = { p: p, r: r };
+      if (!r) return;
+      $('vm-modo-t').textContent = st.modo === 'vcv' ? 'VCV · volume controlado' : 'PCV · pressão controlada';
+      $('vm-pulmao-t').textContent = U.PULMOES[st.pulmao] ? U.PULMOES[st.pulmao].nome : 'Pulmão personalizado';
+      var setv = function (id, v, d) { $(id).textContent = v == null ? '—' : fmt(v, d); };
+      setv('d-ppico', r.ppico, 0); setv('d-pplat', r.pplat, 0); setv('d-peep', st.peep, 0); setv('d-dp', r.dp, 0); setv('d-vt', r.vt, 0); setv('d-vtkg', pp ? r.vt / pp : null, 1);
+      setv('d-fr', st.fr, 0); setv('d-ve', r.ve, 1); $('d-ie').textContent = '1:' + fmt(r.ie, 1); setv('d-cst', r.cst, 0); setv('d-fio2', st.fio2, 0); setv('d-tau', r.tau, 2);
+      $('vm-pp').textContent = pp ? 'Peso predito ' + fmt(pp, 1) + ' kg → VT protetor 6 mL/kg = ' + fmt(pp * 6, 0) + ' mL (faixa 4–8: ' + fmt(pp * 4, 0) + '–' + fmt(pp * 8, 0) + ' mL).' : '';
+      var al = U.alarmesVent(r, pp);
+      $('vm-alarmes').innerHTML = al.length ? al.map(function (a) { return '<div class="vm-al vm-al-' + a[0] + '">' + (a[0] === 'bad' ? '🔴 ' : '🟡 ') + esc(a[1]) + '</div>'; }).join('') : '<div class="vm-al vm-al-ok">🟢 Parâmetros dentro das metas de ventilação protetora.</div>';
+      ['d-pplat', 'd-dp', 'd-vtkg'].forEach(function (id) { $(id).parentNode.classList.remove('alto'); });
+      if (r.pplat > 30) $('d-pplat').parentNode.classList.add('alto');
+      if (r.dp > 15) $('d-dp').parentNode.classList.add('alto');
+      if (pp && r.vt / pp > 8) $('d-vtkg').parentNode.classList.add('alto');
+      var fr = U.frParaPaCO2(st.fr, num($('vm-paco2').value), num($('vm-alvo').value));
+      $('vm-frnova').textContent = fr ? 'FR necessária ≈ ' + fmt(fr, 0) + ' irpm (FR atual × PaCO₂ atual ÷ PaCO₂ desejada), mantendo o VT.' : '';
+      var ir = U.irrs(num($('vm-frs').value), num($('vm-vts').value));
+      $('vm-irrs').textContent = ir ? 'Índice de respiração rápida e superficial (FR/VT) = ' + fmt(ir, 0) + (ir < 105 ? ' — favorável ao desmame (< 105)' : ' — desfavorável (≥ 105)') : '';
+    }
+    $app.querySelectorAll('.vm-ctrl input, #vm-paco2, #vm-alvo, #vm-frs, #vm-vts').forEach(function (i) { i.addEventListener('input', function () { if (i.id === 'vm-c' || i.id === 'vm-r') { st.pulmao = ''; $app.querySelectorAll('[data-pulmao]').forEach(function (b) { b.classList.remove('on'); }); } atualizar(); }); });
+    $app.querySelectorAll('[data-pulmao]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-pulmao'); st.pulmao = k; $('vm-c').value = U.PULMOES[k].C; $('vm-r').value = U.PULMOES[k].R; $app.querySelectorAll('[data-pulmao]').forEach(function (x) { x.classList.toggle('on', x === b); }); atualizar(); }; });
+    atualizar();
+    GR.ventilador($('vm-cv'), function () { return atual; }, function () { var l = $('vm-led'); if (l) { l.classList.remove('pisca'); void l.offsetWidth; l.classList.add('pisca'); } });
+  }
+
+  // ---------------- Códigos de emergência ----------------
+  function loadCodigos() { return store.get('codigos', {}); }
+  function viewCodigos() {
+    setHeader('Códigos de emergência', true);
+    var cs = loadCodigos();
+    $app.innerHTML = '<p class="lead">Acione o código e o app cronometra as metas de tempo, registra o horário de cada etapa e gera o resumo para o prontuário.</p>' +
+      '<div class="cod-grid">' + Object.keys(U.CODIGOS).map(function (k) {
+        var c = U.CODIGOS[k], s = cs[k], ativo = s && s.inicio && !s.fim;
+        return '<a class="cod-tile' + (ativo ? ' ativo' : '') + '" href="#/codigo/' + k + '"><span class="cod-ic">' + c.icon + '</span><b>' + esc(c.nome) + '</b><small>' + (ativo ? '⏱️ EM ANDAMENTO · ' + Math.floor((Date.now() - s.inicio) / 60000) + ' min' : c.passos.length + ' metas de tempo') + '</small></a>';
+      }).join('') + '</div><div class="ref-btns"><a class="btn sm ghost" href="#/pcr">🚨 Modo PCR</a></div>';
+  }
+  function viewCodigo(id) {
+    var C0 = U.CODIGOS[id]; if (!C0) return viewNotFound();
+    setHeader(C0.nome, true);
+    var cs = loadCodigos(), s = cs[id];
+    function salvar() { cs[id] = s; store.set('codigos', cs); }
+    if (!s || !s.inicio) {
+      $app.innerHTML = '<section class="cod-hero"><span class="cod-ic">' + C0.icon + '</span><h2>' + esc(C0.nome) + '</h2><p>' + esc(C0.inicio) + '</p></section>' +
+        (C0.ultimoBem ? '<div class="field"><label for="cod-uvb">Último momento em que o paciente foi visto bem (sem sintomas)</label><input type="time" id="cod-uvb" value="' + new Date().toTimeString().slice(0, 5) + '"></div>' : '') +
+        '<div class="field"><label for="cod-ini">Hora zero</label><input type="time" id="cod-ini" value="' + new Date().toTimeString().slice(0, 5) + '"></div>' +
+        '<button class="btn pcr-start" id="cod-go" type="button">▶ ACIONAR ' + esc(C0.nome.toUpperCase()) + '</button>' +
+        '<div class="sec"><h3>⏱️ Metas</h3><ul class="pcr-list">' + C0.passos.map(function (p) { return '<li>' + esc(p[1]) + (p[2] != null ? ' — <b>até ' + p[2] + ' min</b>' : '') + '</li>'; }).join('') + '</ul></div>' +
+        '<p class="note">Fonte: ' + esc(C0.fonte) + '. <a href="#/protocolo/' + C0.prot + '">Ver protocolo completo</a>.</p>';
+      document.getElementById('cod-go').onclick = function () {
+        var padrao = new Date().toTimeString().slice(0, 5);
+        function hora(v) { if (!v || v === padrao) return Date.now(); var m = /^(\d{2}):(\d{2})$/.exec(v || ''); if (!m) return Date.now(); var d = new Date(); d.setHours(+m[1], +m[2], 0, 0); if (d.getTime() > Date.now() + 60000) d.setDate(d.getDate() - 1); return d.getTime(); }
+        s = { inicio: hora(document.getElementById('cod-ini').value), feitos: {}, fim: null };
+        if (C0.ultimoBem) s.uvb = hora(document.getElementById('cod-uvb').value);
+        salvar(); try { navigator.vibrate && navigator.vibrate(120); } catch (e) { /* ok */ } viewCodigo(id);
+      };
+      return;
+    }
+    function min(ts) { return (ts - s.inicio) / 60000; }
+    function hhmmT(ts) { return new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+    $app.innerHTML = '<section class="cod-run"><div><small>' + esc(C0.nome) + (s.fim ? ' · ENCERRADO' : ' · EM ANDAMENTO') + '</small><b id="cod-tempo">00:00</b><small>desde a hora zero (' + hhmmT(s.inicio) + ')</small></div>' +
+        (s.uvb ? '<div class="cod-janelas" id="cod-jan"></div>' : '') + '</section>' +
+      '<div class="cod-passos" id="cod-passos"></div>' +
+      '<div class="sec"><h3>📝 Lembretes</h3><ul class="pcr-list">' + C0.extras.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+      '<div class="ref-btns"><button class="btn" id="cod-copy" type="button">📋 Copiar resumo</button>' + (s.fim ? '' : '<button class="btn ghost" id="cod-fim" type="button">⏹ Encerrar</button>') +
+        '<button class="btn ghost" id="cod-novo" type="button">🔄 Novo acionamento</button><a class="btn sm ghost" href="#/protocolo/' + C0.prot + '">📑 Protocolo</a></div>' +
+      '<p class="note">Fonte das metas: ' + esc(C0.fonte) + '.</p>';
+    function render() {
+      var agora = s.fim || Date.now(), dm = min(agora), sec = Math.floor((agora - s.inicio) / 1000);
+      document.getElementById('cod-tempo').textContent = (sec >= 3600 ? Math.floor(sec / 3600) + ':' : '') + String(Math.floor(sec / 60) % 60).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+      if (s.uvb) {
+        var h = (agora - s.uvb) / 3600000;
+        document.getElementById('cod-jan').innerHTML = [['Trombólise', 4.5], ['Trombectomia', 6], ['Trombectomia (selecionados)', 24]].map(function (j) {
+          var rest = j[1] - h; return '<span class="' + (rest <= 0 ? 'fora' : rest < 1 ? 'quase' : 'ok') + '"><small>' + j[0] + '</small><b>' + (rest > 0 ? Math.floor(rest) + 'h' + String(Math.round((rest % 1) * 60)).padStart(2, '0') : 'fora da janela') + '</b></span>';
+        }).join('');
+      }
+      document.getElementById('cod-passos').innerHTML = C0.passos.map(function (p) {
+        var f = s.feitos[p[0]], stt = U.statusMeta(dm, p[2], f != null ? min(f) : null);
+        return '<div class="cod-p st-' + stt + '"><div class="cod-p-t"><b>' + esc(p[1]) + '</b>' + (p[3] ? '<small>' + esc(p[3]) + '</small>' : '') +
+          '<small class="cod-meta">' + (p[2] != null ? 'Meta: até ' + p[2] + ' min' : '') + (f != null ? ' · feito às ' + hhmmT(f) + ' (' + Math.round(min(f)) + ' min)' : stt === 'atraso' ? ' · ATRASADO' : p[2] != null ? ' · faltam ' + Math.max(0, Math.ceil(p[2] - dm)) + ' min' : '') + '</small></div>' +
+          (s.fim ? '' : '<button type="button" class="btn sm' + (f != null ? ' ghost' : '') + '" data-passo="' + p[0] + '">' + (f != null ? 'Desfazer' : '✓ Feito') + '</button>') + '</div>';
+      }).join('');
+      $app.querySelectorAll('[data-passo]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-passo'); if (s.feitos[k] != null) delete s.feitos[k]; else s.feitos[k] = Date.now(); salvar(); render(); }; });
+    }
+    render();
+    if (!s.fim) timersView.push(setInterval(function () { if (document.getElementById('cod-tempo')) render(); }, 1000));
+    document.getElementById('cod-copy').onclick = function () {
+      var txt = C0.nome.toUpperCase() + ' — ' + new Date(s.inicio).toLocaleDateString('pt-BR') + '\nHora zero: ' + hhmmT(s.inicio) + (s.uvb ? ' · Último momento visto bem: ' + hhmmT(s.uvb) : '') + (s.fim ? ' · Encerrado: ' + hhmmT(s.fim) : '') + '\n' +
+        C0.passos.map(function (p) { var f = s.feitos[p[0]]; return '- ' + p[1] + ': ' + (f != null ? hhmmT(f) + ' (' + Math.round(min(f)) + ' min' + (p[2] != null ? (min(f) <= p[2] ? ', dentro da meta' : ', FORA da meta de ' + p[2] + ' min') : '') + ')' : 'não registrado'); }).join('\n') +
+        '\n\nRegistro de apoio gerado pelo EnfCalc; transcrever para o prontuário.';
+      copiarTexto(txt);
+    };
+    var fim = document.getElementById('cod-fim'); if (fim) fim.onclick = function () { s.fim = Date.now(); salvar(); limparTimersView(); viewCodigo(id); };
+    document.getElementById('cod-novo').onclick = function () { ask({ titulo: 'Novo acionamento', msg: 'Apagar este registro e iniciar outro? Copie o resumo antes.', ok: 'Novo', perigo: true }).then(function (sim) { if (sim) { delete cs[id]; store.set('codigos', cs); limparTimersView(); viewCodigo(id); } }); };
+  }
+
+  // ---------------- Gasometria ----------------
+  function viewGasometria() {
+    setHeader('Interpretar gasometria', true);
+    var st = store.get('gasoEstado', { ph: '7,21', paco2: '24', hco3: '9,5', na: '138', cl: '102', alb: '', pao2: '', fio2: '' });
+    var campos = [['ph', 'pH', ''], ['paco2', 'PaCO₂', 'mmHg'], ['hco3', 'HCO₃⁻', 'mEq/L'], ['na', 'Sódio (opcional)', 'mEq/L'], ['cl', 'Cloro (opcional)', 'mEq/L'], ['alb', 'Albumina (opcional)', 'g/dL'], ['pao2', 'PaO₂ (opcional)', 'mmHg'], ['fio2', 'FiO₂ (opcional)', '% ou 0–1']];
+    $app.innerHTML = '<p class="lead">Digite a gasometria arterial e veja a interpretação passo a passo: distúrbio primário, compensação esperada, ânion gap e oxigenação.</p>' +
+      '<form class="form gaso-f" onsubmit="return false">' + campos.map(function (c) { return '<div class="field"><label for="g-' + c[0] + '">' + esc(c[1]) + '</label><div class="input-wrap"><input id="g-' + c[0] + '" type="text" inputmode="decimal" value="' + esc(st[c[0]] || '') + '"><span class="unit">' + esc(c[2]) + '</span></div></div>'; }).join('') + '</form>' +
+      '<div id="g-out" aria-live="polite"></div><div class="ref-btns"><a class="btn sm ghost" href="#/treino/gaso">🎓 Treinar com casos</a><a class="btn sm ghost" href="#/laboratorio">🧪 Valores de referência</a>' + reportarHtml('Interpretação de gasometria') + '</div>' +
+      '<p class="note">Regras: Winter (PaCO₂ = 1,5 × HCO₃⁻ + 8 ± 2); alcalose metabólica PaCO₂ ≈ 40 + 0,7 × ΔHCO₃⁻; respiratória aguda/crônica (0,1/0,35 e 0,2/0,4 por mmHg); AG = Na − (Cl + HCO₃⁻), corrigido +2,5 × (4 − albumina). Apoio à interpretação; correlacionar com a clínica.</p>';
+    function run() {
+      var g = {}; campos.forEach(function (c) { st[c[0]] = document.getElementById('g-' + c[0]).value; g[c[0]] = num(st[c[0]]); }); store.set('gasoEstado', st);
+      var r = U.gasometria(g), out = document.getElementById('g-out');
+      if (!r) { out.innerHTML = resultsHtml(null); return; }
+      out.innerHTML = '<section class="am-card gaso-r"><small class="am-tag">INTERPRETAÇÃO</small><h2 class="am-t">' + esc(r.nome) + '</h2>' +
+        '<ol class="gaso-passos">' + r.passos.map(function (p) { return '<li><small>' + esc(p[0]) + '</small><b>' + esc(p[1]) + '</b></li>'; }).join('') + '</ol>' +
+        (r.achados.length ? '<h3 class="sub-h">Conclusões</h3><ul class="pcr-list">' + r.achados.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>' : '') + '</section>';
+    }
+    $app.querySelector('.gaso-f').addEventListener('input', run); run();
+  }
+
+  // ---------------- Queimados: mapa corporal ----------------
+  function viewQueimados() {
+    setHeader('Queimados: % de superfície', true);
+    var st = store.get('queimEstado', { crianca: false, m: {}, peso: '' });
+    var R = U.REGIOES_QUEIM;
+    function forma(id, el) { return el.replace('<', '<' + '').replace(/^<(\w+)/, '<$1 data-reg="' + id + '" class="qreg"'); }
+    var svg = '<svg viewBox="0 0 320 260" class="queim-svg" role="group" aria-label="Mapa corporal: toque nas regiões queimadas">' +
+      '<text x="80" y="14" class="qtit">FRENTE</text><text x="240" y="14" class="qtit">COSTAS</text>' +
+      // frente
+      forma('cabeca', '<circle cx="80" cy="38" r="17"/>') + forma('tronco-a', '<rect x="56" y="58" width="48" height="74" rx="10"/>') + forma('perineo', '<rect x="72" y="132" width="16" height="10" rx="3"/>') +
+      forma('msd', '<rect x="34" y="60" width="18" height="78" rx="8"/>') + forma('mse', '<rect x="108" y="60" width="18" height="78" rx="8"/>') +
+      forma('mid', '<rect x="57" y="144" width="20" height="100" rx="9"/>') + forma('mie', '<rect x="83" y="144" width="20" height="100" rx="9"/>') +
+      // costas
+      forma('cabeca', '<circle cx="240" cy="38" r="17"/>') + forma('tronco-p', '<rect x="216" y="58" width="48" height="84" rx="10"/>') +
+      forma('mse', '<rect x="194" y="60" width="18" height="78" rx="8"/>') + forma('msd', '<rect x="268" y="60" width="18" height="78" rx="8"/>') +
+      forma('mie', '<rect x="217" y="144" width="20" height="100" rx="9"/>') + forma('mid', '<rect x="243" y="144" width="20" height="100" rx="9"/>') + '</svg>';
+    $app.innerHTML = '<p class="lead">Toque nas regiões com queimadura de 2º ou 3º grau: 1 toque = região inteira, 2 toques = metade, 3 toques = limpar. Para áreas pequenas, a palma da mão do paciente ≈ 1%.</p>' +
+      '<div class="seg" role="radiogroup" aria-label="Paciente"><label class="seg-opt"><input type="radio" name="q-tipo" value="a"' + (!st.crianca ? ' checked' : '') + '><span>Adulto (regra dos nove)</span></label><label class="seg-opt"><input type="radio" name="q-tipo" value="c"' + (st.crianca ? ' checked' : '') + '><span>Criança</span></label></div>' +
+      '<section class="queim-card">' + svg + '<div class="queim-tot"><small>SUPERFÍCIE QUEIMADA</small><b id="q-pct">0%</b><span id="q-grav"></span></div></section>' +
+      '<div id="q-lista"></div><div class="field"><label for="q-peso">Peso (para a reposição volêmica)</label><div class="input-wrap"><input id="q-peso" type="text" inputmode="decimal" value="' + esc(st.peso) + '"><span class="unit">kg</span></div></div><div id="q-park"></div>' +
+      '<div class="ref-btns"><button class="btn ghost" id="q-limpar" type="button">Limpar</button><a class="btn sm ghost" id="q-calc" href="#/calc/parkland">🔥 Abrir na calculadora de Parkland</a><a class="btn sm ghost" href="#/protocolo/queimados">📑 Protocolo de queimados</a></div>' +
+      '<p class="note">Regra dos nove (adulto) e regra dos nove pediátrica (cabeça 18%, cada membro inferior 14%). Para crianças, a tabela de Lund-Browder é mais precisa. Queimaduras de 1º grau não entram no cálculo.</p>';
+    function render() {
+      st.crianca = $app.querySelector('input[name=q-tipo]:checked').value === 'c'; st.peso = document.getElementById('q-peso').value;
+      $app.querySelectorAll('.qreg').forEach(function (el) { var f = st.m[el.getAttribute('data-reg')] || 0; el.setAttribute('class', 'qreg' + (f === 1 ? ' q-inteira' : f > 0 ? ' q-metade' : '')); });
+      var pct = U.scq(st.m, st.crianca);
+      document.getElementById('q-pct').textContent = fmt(pct, 1) + '%';
+      document.getElementById('q-grav').textContent = U.gravidadeQueim(pct, st.crianca);
+      document.getElementById('q-lista').innerHTML = R.filter(function (r) { return st.m[r[0]]; }).map(function (r) { return '<div class="lab-r"><span>' + esc(r[1]) + (st.m[r[0]] < 1 ? ' (metade)' : '') + '</span><b>' + fmt(st.m[r[0]] * (st.crianca ? r[3] : r[2]), 1) + '%</b></div>'; }).join('');
+      var peso = num(st.peso), out = '';
+      if (peso > 0 && pct > 0) {
+        var formulas = st.crianca ? [['Criança (3 mL/kg/%)', 3]] : [['ATLS adulto (2 mL/kg/%)', 2], ['Parkland clássica (4 mL/kg/%)', 4]];
+        out = '<div class="am-ops">' + formulas.map(function (f) { var r = C.parkland(peso, pct, f[1]); return '<div class="am-op ativo"><div class="am-op-n"><b>' + f[0] + '</b></div><small>Total em 24 h: <b>' + fmt(r.total, 0) + ' mL</b> · metade nas primeiras 8 h: <b>' + fmt(r.mlH8, 0) + ' mL/h</b> · restante em 16 h: <b>' + fmt(r.mlH16, 0) + ' mL/h</b></small></div>'; }).join('') + '</div><p class="note">Contar o tempo a partir da hora da queimadura. Ajustar pela diurese (adulto 0,5 mL/kg/h; criança 1 mL/kg/h).</p>';
+      }
+      document.getElementById('q-park').innerHTML = out;
+      store.set('queimEstado', st);
+      try { sessionStorage.setItem('enfcalc.rasc.parkland', JSON.stringify({ peso: st.peso, scq: String(pct).replace('.', ','), f: st.crianca ? '3' : '2' })); } catch (e) { /* ok */ }
+    }
+    $app.querySelectorAll('.qreg').forEach(function (el) {
+      el.setAttribute('tabindex', '0'); el.setAttribute('role', 'button');
+      var nome = (R.filter(function (r) { return r[0] === el.getAttribute('data-reg'); })[0] || [])[1]; el.setAttribute('aria-label', nome || '');
+      function toggle() { var k = el.getAttribute('data-reg'), f = st.m[k] || 0; st.m[k] = f === 0 ? 1 : f === 1 ? 0.5 : 0; if (!st.m[k]) delete st.m[k]; render(); try { navigator.vibrate && navigator.vibrate(8); } catch (e) { /* ok */ } }
+      el.addEventListener('click', toggle); el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    });
+    $app.querySelectorAll('input[name=q-tipo]').forEach(function (i) { i.onchange = render; });
+    document.getElementById('q-peso').oninput = render;
+    document.getElementById('q-limpar').onclick = function () { st.m = {}; render(); };
+    render();
+  }
+
+  // ---------------- Monitor cardíaco ----------------
+  function viewMonitor(tipo) {
+    var T = GR.ECG_TIPOS, atual = T.filter(function (x) { return x[0] === tipo; })[0] || T[0];
+    setHeader('Monitor cardíaco', true);
+    var info = CO.RITMOS_ECG.filter(function (r) { return r.nome === atual[1]; })[0];
+    $app.innerHTML = '<section class="mon"><div class="mon-topo"><span>II</span><span>25 mm/s</span><span class="mon-fc"><small>FC</small><b id="mon-fc">' + (atual[2] ? atual[2] : '---') + '</b><i class="mon-cor" id="mon-cor">♥</i></span></div><canvas id="mon-cv" aria-label="Traçado de ECG simulado: ' + esc(atual[1]) + '"></canvas>' +
+      '<div class="mon-base"><b id="mon-nome">' + esc(atual[1]) + '</b><button type="button" class="linklike" id="mon-esconder">ocultar nome (treino)</button><label class="mon-som"><input type="checkbox" id="mon-som"> 🔊 bip</label></div></section>' +
+      (info ? '<div class="sec"><h3>🔎 Como reconhecer</h3><p>' + esc(info.como) + '</p><h3>➡️ O que fazer</h3><p>' + esc(info.fazer) + (info.prot ? ' <a href="#/protocolo/' + info.prot + '">Ver protocolo ›</a>' : '') + '</p></div>' : '') +
+      '<h3 class="sub-h">Ritmos</h3><div class="am-chips mon-chips">' + T.map(function (x) { return '<a class="am-chip' + (x[0] === atual[0] ? ' on' : '') + '" href="#/monitor/' + x[0] + '"><span>📈</span><b>' + esc(x[1]) + '</b></a>'; }).join('') + '</div>' +
+      '<div class="ref-btns"><a class="btn sm" href="#/treino/ritmo">🎓 Treinar: identifique o ritmo</a><a class="btn sm ghost" href="#/ecg">📈 ECG básico</a></div><p class="note">Traçados sintéticos para ensino; não substituem o ECG real.</p>';
+    var cor = document.getElementById('mon-cor');
+    var ctl = GR.monitorECG(document.getElementById('mon-cv'), atual[0], { som: false, onQRS: function () { cor.classList.remove('bate'); void cor.offsetWidth; cor.classList.add('bate'); } });
+    document.getElementById('mon-som').onchange = function () { ctl.som(this.checked); };
+    document.getElementById('mon-esconder').onclick = function () { var n = document.getElementById('mon-nome'); n.classList.toggle('oculto'); this.textContent = n.classList.contains('oculto') ? 'mostrar nome' : 'ocultar nome (treino)'; };
+  }
+
+  // ---------------- Treino (gamificado) ----------------
+  function placar(modo) { var t = store.get('treino', {}); return t[modo] || { best: 0, total: 0, acertos: 0 }; }
+  function salvaPlacar(modo, p) { var t = store.get('treino', {}); t[modo] = p; store.set('treino', t); }
+  function viewTreino(modo) {
+    if (!modo) {
+      setHeader('Treino', true);
+      var mods = [['ritmo', '📈', 'Identifique o ritmo', 'Monitor ao vivo com 14 ritmos'], ['gaso', '🧪', 'Interprete a gasometria', 'Casos clínicos de distúrbio ácido-base'], ['calculo', '🧮', 'Cálculo rápido', 'Gotejamento, regra de três, bomba e DVA']];
+      $app.innerHTML = '<p class="lead">Treine no plantão tranquilo ou na faculdade. Cada acerto soma pontos; a sequência de acertos vale recorde.</p><div class="cod-grid">' + mods.map(function (m) {
+        var p = placar(m[0]); return '<a class="cod-tile" href="#/treino/' + m[0] + '"><span class="cod-ic">' + m[1] + '</span><b>' + esc(m[2]) + '</b><small>' + esc(m[3]) + '</small><small class="tr-rec">🏆 recorde ' + p.best + ' · ' + (p.total ? Math.round(p.acertos / p.total * 100) + '% de acerto' : 'novo') + '</small></a>';
+      }).join('') + '</div>';
+      return;
+    }
+    var nomes = { ritmo: 'Identifique o ritmo', gaso: 'Interprete a gasometria', calculo: 'Cálculo rápido' };
+    if (!nomes[modo]) return viewNotFound();
+    setHeader(nomes[modo], true);
+    var P = placar(modo), seq = 0, q = null;
+    $app.innerHTML = '<div class="tr-bar"><span>✅ <b id="tr-ac">' + P.acertos + '</b>/<b id="tr-tot">' + P.total + '</b></span><span>🔥 sequência <b id="tr-seq">0</b></span><span>🏆 <b id="tr-best">' + P.best + '</b></span></div><div id="tr-q"></div>';
+    function contar(ok) {
+      P.total++; if (ok) { P.acertos++; seq++; if (seq > P.best) P.best = seq; } else seq = 0;
+      salvaPlacar(modo, P);
+      ['ac', 'tot', 'seq', 'best'].forEach(function (k) { document.getElementById('tr-' + k).textContent = { ac: P.acertos, tot: P.total, seq: seq, best: P.best }[k]; });
+      try { navigator.vibrate && navigator.vibrate(ok ? 30 : [60, 40, 60]); } catch (e) { /* ok */ }
+    }
+    function embaralha(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+    function opcoes(certa, todas) { return embaralha([certa].concat(embaralha(todas.filter(function (x) { return x !== certa; })).slice(0, 3))); }
+    function feedback(ok, txt) { return '<div class="tr-fb ' + (ok ? 'ok' : 'erro') + '">' + (ok ? '✅ Correto! ' : '❌ Não foi dessa vez. ') + txt + '</div><button class="btn" id="tr-prox" type="button">Próxima ›</button>'; }
+    function nova() {
+      GR.pararTudo();
+      var box = document.getElementById('tr-q'); if (!box) return;
+      if (modo === 'ritmo') {
+        var T = GR.ECG_TIPOS, x = T[Math.floor(Math.random() * T.length)], ops = opcoes(x[1], T.map(function (t) { return t[1]; }));
+        box.innerHTML = '<section class="mon"><div class="mon-topo"><span>II</span><span>25 mm/s</span><span class="mon-fc"><small>FC</small><b>' + (x[2] || '---') + '</b></span></div><canvas id="tr-cv" aria-label="Traçado para identificar"></canvas></section>' +
+          '<p class="tr-perg">Qual é o ritmo?</p><div class="tr-ops">' + ops.map(function (o) { return '<button type="button" class="btn ghost tr-op" data-op="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div><div id="tr-fb"></div>';
+        GR.monitorECG(document.getElementById('tr-cv'), x[0], {});
+        responder(function (o) { var ok = o === x[1], inf = CO.RITMOS_ECG.filter(function (r) { return r.nome === x[1]; })[0]; contar(ok); return feedback(ok, '<b>' + esc(x[1]) + '.</b> ' + (inf ? esc(inf.como) : '')); }, x[1]);
+      } else if (modo === 'gaso') {
+        var c = U.CASOS_GASO[Math.floor(Math.random() * U.CASOS_GASO.length)], NM = { 'acidose-metabolica': 'Acidose metabólica', 'acidose-respiratoria': 'Acidose respiratória', 'alcalose-metabolica': 'Alcalose metabólica', 'alcalose-respiratoria': 'Alcalose respiratória', 'mista-acidose': 'Acidose mista', 'mista-alcalose': 'Alcalose mista' };
+        var certa = NM[c.resp], ops2 = opcoes(certa, Object.keys(NM).map(function (k) { return NM[k]; }));
+        box.innerHTML = '<section class="am-card"><small class="am-tag">GASOMETRIA ARTERIAL</small><div class="gaso-val"><span>pH <b>' + c.ph.toFixed(2).replace('.', ',') + '</b></span><span>PaCO₂ <b>' + c.paco2 + '</b></span><span>HCO₃⁻ <b>' + String(c.hco3).replace('.', ',') + '</b></span>' + (c.na ? '<span>Na <b>' + c.na + '</b></span><span>Cl <b>' + c.cl + '</b></span>' : '') + '</div></section>' +
+          '<p class="tr-perg">Qual o distúrbio principal?</p><div class="tr-ops">' + ops2.map(function (o) { return '<button type="button" class="btn ghost tr-op" data-op="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div><div id="tr-fb"></div>';
+        responder(function (o) { var ok = o === certa, r = U.gasometria(c); contar(ok); return feedback(ok, '<b>' + esc(r.nome) + '.</b> ' + esc(c.dica) + ' ' + esc(r.achados.join(' '))); }, certa);
+      } else {
+        q = U.questaoCalculo();
+        box.innerHTML = '<section class="am-card"><small class="am-tag">' + esc(q.tipo.toUpperCase()) + '</small><p class="tr-enun">' + esc(q.enun) + '</p></section>' +
+          '<div class="field"><label for="tr-resp">Sua resposta (' + esc(q.unid) + ')</label><div class="row"><input id="tr-resp" type="text" inputmode="decimal" autocomplete="off"><button class="btn sm" id="tr-ok" type="button">Conferir</button></div></div><div id="tr-fb"></div>';
+        var inp = document.getElementById('tr-resp'); inp.focus();
+        function conferir() { var v = num(inp.value); if (!(v >= 0)) { toast('Digite um número.', true); return; } var ok = U.confereResposta(q.resp, v); contar(ok);
+          document.getElementById('tr-fb').innerHTML = feedback(ok, 'Resposta: <b>' + fmt(q.resp, 1) + ' ' + esc(q.unid) + '</b>. ' + esc(q.dica) + '.'); document.getElementById('tr-ok').disabled = true; inp.disabled = true; document.getElementById('tr-prox').onclick = nova; document.getElementById('tr-prox').focus(); }
+        document.getElementById('tr-ok').onclick = conferir; inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') conferir(); });
+      }
+    }
+    function responder(fn, certa) {
+      $app.querySelectorAll('.tr-op').forEach(function (b) {
+        b.onclick = function () {
+          var o = b.getAttribute('data-op');
+          $app.querySelectorAll('.tr-op').forEach(function (x) { x.disabled = true; if (x.getAttribute('data-op') === certa) x.classList.add('certa'); else if (x === b) x.classList.add('errada'); });
+          document.getElementById('tr-fb').innerHTML = fn(o);
+          document.getElementById('tr-prox').onclick = nova; document.getElementById('tr-prox').focus();
+        };
+      });
+    }
+    nova();
+  }
+
   // ---- Plantão: hub das ferramentas do turno ----
   function viewTurno() {
     setHeader('Plantão', false);
@@ -1306,6 +1603,7 @@
       secT('Ao lado do leito') + '<div class="list">' +
         card('#/scanner', '📷', 'Ler caixa do medicamento', 'Código de barras → ficha, nome comercial e tipo', 'view:scanner') +
         card('#/infusao', '🫀', 'Bomba de infusão / DVA', 'mcg/kg/min ↔ mL/h', 'view:infusao') +
+        card('#/codigos', '⏱️', 'Códigos de emergência', 'Sepse, AVC, IAM e Trauma com metas de tempo', 'view:codigos') +
         card('#/processo-enfermagem', '🧾', 'Processo de Enfermagem', 'Focos de cuidado → plano e prescrição de enfermagem', 'view:pe') +
         card('#/pops', '📘', 'POPs de enfermagem', 'Material, passo a passo e cuidados') +
         card('#/antimicrobianos', '🦠', 'Antibióticos e resistência', 'Tipo de infecção + antibiograma → indicações e precauções', 'view:antimicrobianos') +
@@ -1321,8 +1619,14 @@
   // ---- Hub de emergência ----
   function viewEmergencia() {
     setHeader('Emergência', true);
+    var cs = store.get('codigos', {});
     $app.innerHTML =
       '<a class="btn pcr-start" href="#/pcr">🚨 MODO PCR</a>' +
+      '<h2>⏱️ Códigos de emergência</h2><div class="cod-grid">' + Object.keys(window.UTI.CODIGOS).map(function (k) { var c = window.UTI.CODIGOS[k], at = cs[k] && cs[k].inicio && !cs[k].fim;
+        return '<a class="cod-tile' + (at ? ' ativo' : '') + '" href="#/codigo/' + k + '"><span class="cod-ic">' + c.icon + '</span><b>' + esc(c.nome.replace('Código ', '')) + '</b><small>' + (at ? '⏱️ em andamento' : 'metas cronometradas') + '</small></a>'; }).join('') + '</div>' +
+      '<h2>🖥️ Central de cuidados críticos</h2><div class="tiles">' +
+        tileG('#/ventilador', '🫁', 'Ventilador', 'Curvas, mecânica e alarmes', '#0ea5e9') + tileG('#/monitor', '📈', 'Monitor ECG', '14 ritmos ao vivo', '#22c55e') +
+        tileG('#/gasometria', '🧪', 'Gasometria', 'Interpretação passo a passo', '#a855f7') + tileG('#/queimados', '🔥', 'Queimados', 'Mapa corporal e Parkland', '#f97316') + '</div>' +
       '<h2>Suporte imediato</h2><div class="list">' +
         card('#/sri', '🫁', 'Intubação — sequência rápida', 'Indutores e bloqueadores em mg e mL + checklist', 'view:sri') +
         card('#/emergencia-ped', '👶', 'Emergência pediátrica', 'Doses, cânula e energia por idade/peso', 'view:emergped') +
@@ -4012,12 +4316,13 @@
   // ---------- roteador ----------
   function decodificar(x) { try { return decodeURIComponent(x); } catch (e) { return null; } }
   function route() {
+    limparTimersView();
     var pal = document.getElementById('paleta'); if (pal) { pal.remove(); document.body.classList.remove('pal-aberta'); if (paletaSoltar) { paletaSoltar(); paletaSoltar = null; } }
     var h = location.hash.replace(/^#\/?/, '');
     var parts = h.split('/');
     window.scrollTo(0, 0);
     pararPCRTimers();
-    var rk = { protocolo: 'prot:' + parts[1], sri: 'view:sri', hipodermoclise: 'view:hipo', calc: 'calc:' + parts[1], droga: 'droga:' + parts[1], escala: 'escala:' + parts[1], pcr: 'view:pcr', 'emergencia-ped': 'view:emergped', compatibilidade: 'view:compat', infusao: 'view:infusao', modulo: 'mod:' + parts[1], scanner: 'view:scanner', classes: 'view:classes', plantao: 'view:plantao', sbar: 'view:sbar', antimicrobianos: 'view:antimicrobianos', pop: 'pop:' + parts[1], 'processo-enfermagem': 'view:pe', laboratorio: 'view:lab', ecg: 'view:ecg' }[parts[0]];
+    var rk = { protocolo: 'prot:' + parts[1], sri: 'view:sri', hipodermoclise: 'view:hipo', calc: 'calc:' + parts[1], droga: 'droga:' + parts[1], escala: 'escala:' + parts[1], pcr: 'view:pcr', 'emergencia-ped': 'view:emergped', compatibilidade: 'view:compat', infusao: 'view:infusao', modulo: 'mod:' + parts[1], scanner: 'view:scanner', classes: 'view:classes', plantao: 'view:plantao', sbar: 'view:sbar', antimicrobianos: 'view:antimicrobianos', pop: 'pop:' + parts[1], 'processo-enfermagem': 'view:pe', laboratorio: 'view:lab', ecg: 'view:ecg', ventilador: 'view:vent', codigo: 'cod:' + parts[1], gasometria: 'view:gaso', queimados: 'view:queim', monitor: 'view:monitor', treino: 'view:treino' }[parts[0]];
     if (rk && (parts[1] || rk.indexOf('view:') === 0)) addRecente(rk);
     switch (parts[0]) {
       case '': viewHome(); break;
@@ -4054,6 +4359,13 @@
       case 'instituicao': viewInstituicao(); break;
       case 'protocolo-local': viewProtocoloLocal(parts[1]); break;
       case 'conteudo': viewConteudo(); break;
+      case 'ventilador': viewVentilador(); break;
+      case 'codigos': viewCodigos(); break;
+      case 'codigo': viewCodigo(parts[1]); break;
+      case 'gasometria': viewGasometria(); break;
+      case 'queimados': viewQueimados(); break;
+      case 'monitor': viewMonitor(parts[1]); break;
+      case 'treino': viewTreino(parts[1]); break;
       case 'sbar': viewSBAR(); break;
       case 'atender': viewAtender('lib'); break;
       case 'emergencia-ped': viewEmergPed(); break;
