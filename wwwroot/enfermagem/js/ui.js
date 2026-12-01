@@ -44,9 +44,18 @@
   });
 
   // ---- transição de tela e entrada escalonada ----
+  // direção da transição: voltar para uma tela anterior desliza da esquerda; avançar, da direita
+  var pilha = [location.hash || '#/'];
+  function direcao(h) {
+    var i = pilha.lastIndexOf(h);
+    if (i >= 0 && i === pilha.length - 2) { pilha.pop(); return 'voltar'; }
+    if (h === '#/' || h === '' || h === '#') { pilha = ['#/']; return 'voltar'; }
+    pilha.push(h); if (pilha.length > 30) pilha.shift(); return 'ir';
+  }
+  var dirAtual = 'ir';
   function animaTela() {
     if (reduz) return;
-    app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
+    app.classList.remove('enter', 'ir', 'voltar'); void app.offsetWidth; app.classList.add('enter', dirAtual);
     var i = 0;
     app.querySelectorAll('.qa-b, .tile, .mod-c, .list > .card, .turno-l, .hero, .sec, .duo-b, .pill').forEach(function (el) {
       if (i < 24 && el.getBoundingClientRect().top < innerHeight) el.style.setProperty('--i', i++); else el.style.setProperty('--i', 0);
@@ -65,7 +74,35 @@
       })(t0);
     });
   }
-  window.addEventListener('hashchange', function () { requestAnimationFrame(function () { animaTela(); contadores(); relogio(); }); });
+  // QRS percorrendo a barra do topo a cada troca de tela
+  var rota = document.createElement('div'); rota.id = 'rota-ecg'; rota.setAttribute('aria-hidden', 'true');
+  rota.innerHTML = '<svg viewBox="0 0 400 20" preserveAspectRatio="none"><path d="M0 12 H150 l6 -2 l5 2 H178 l5 -11 l7 18 l5 -12 l3 5 H230 l8 -3 l8 3 H400"/></svg>';
+  document.body.appendChild(rota);
+  function qrsRota() { if (reduz) return; rota.classList.remove('rodando'); void rota.offsetWidth; rota.classList.add('rodando'); }
+  window.addEventListener('hashchange', function () { dirAtual = direcao(location.hash || '#/'); qrsRota(); fecharFab(); atualizaFab(); requestAnimationFrame(function () { animaTela(); contadores(); relogio(); }); });
+
+  // ---- abertura (splash) com ECG: some quando o app termina de montar a primeira tela ----
+  var splash = document.getElementById('splash');
+  if (splash) {
+    var minimo = 650 - (performance.now ? performance.now() : 0);
+    setTimeout(function () { splash.classList.add('fora'); app.removeAttribute('aria-busy'); setTimeout(function () { splash.remove(); }, 500); }, Math.max(0, minimo));
+  }
+
+  // ---- botão de emergência flutuante com menu animado ----
+  var ACOES = [['#/pcr', '🚨', 'PCR', 1], ['#/codigo/sepse', '🦠', 'Código Sepse', 1], ['#/codigo/avc', '🧠', 'Código AVC', 1], ['#/codigo/iam', '❤️', 'Código IAM', 1], ['#/codigo/trauma', '🚑', 'Código Trauma', 1],
+    ['#/sri', '💉', 'Intubação (SRI)', 0], ['#/emergencia-ped', '👶', 'Emergência pediátrica', 0], ['#/emergencia', '🧰', 'Central de emergência', 0]];
+  var fab = document.createElement('button'); fab.type = 'button'; fab.className = 'fab'; fab.id = 'fab-emerg'; fab.setAttribute('aria-label', 'Ações de emergência'); fab.setAttribute('aria-expanded', 'false'); fab.textContent = '🚨';
+  var fundo = document.createElement('div'); fundo.className = 'fab-fundo';
+  var menu = document.createElement('nav'); menu.className = 'fab-menu'; menu.setAttribute('aria-label', 'Emergência');
+  menu.innerHTML = ACOES.slice().reverse().map(function (a, i) { return '<a href="' + a[0] + '" class="' + (a[3] ? 'vermelho' : '') + '" style="--i:' + i + '" tabindex="-1">' + a[2] + '<span>' + a[1] + '</span></a>'; }).join('');
+  document.body.appendChild(fundo); document.body.appendChild(menu); document.body.appendChild(fab);
+  function abrirFab() { fab.classList.add('aberto'); menu.classList.add('aberto'); fundo.classList.add('aberto'); fab.setAttribute('aria-expanded', 'true'); menu.querySelectorAll('a').forEach(function (a) { a.tabIndex = 0; }); try { navigator.vibrate && navigator.vibrate(15); } catch (e) { /* ok */ } }
+  function fecharFab() { fab.classList.remove('aberto'); menu.classList.remove('aberto'); fundo.classList.remove('aberto'); fab.setAttribute('aria-expanded', 'false'); menu.querySelectorAll('a').forEach(function (a) { a.tabIndex = -1; }); }
+  fab.addEventListener('click', function () { if (fab.classList.contains('aberto')) fecharFab(); else abrirFab(); });
+  fundo.addEventListener('click', fecharFab);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && fab.classList.contains('aberto')) { fecharFab(); fab.focus(); } });
+  function atualizaFab() { var h = location.hash || '#/', ocultar = /^#\/(pcr|codigo\/)/.test(h); [fab, menu, fundo].forEach(function (el) { el.classList.toggle('fab-oculto', ocultar); }); }
+  atualizaFab();
 
   // ---- resultado mudou: pulso no valor principal ----
   new MutationObserver(function (ms) {
