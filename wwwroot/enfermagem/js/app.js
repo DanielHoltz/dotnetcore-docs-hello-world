@@ -910,6 +910,11 @@
     e.push({ key: 'view:treino', href: '#/treino', icon: '🎓', title: 'Treino', desc: 'Simulação para estudo — ritmos, gasometria e cálculos com pontuação' });
     window.Simulacao.CASOS.forEach(function (c) { e.push({ key: 'simcaso:' + c.id, href: '#/sim/caso/' + c.id, icon: '🎓', title: 'Caso simulado: ' + c.nome, desc: 'Simulação · ' + c.resumo, search: 'caso clinico simulacao treino ' + c.id + ' ' + c.nome + ' ' + c.resumo + ' ' + c.area }); });
     window.Simulacao.AREAS.forEach(function (a) { e.push({ key: 'simquiz:' + a[0], href: '#/sim/quiz/' + a[0], icon: '🎓', title: 'Quiz: ' + a[2], desc: 'Simulação · ' + window.Simulacao.QUIZ[a[0]].q.length + ' questões com explicação', search: 'quiz questoes prova estudo treino simulacao ' + a[2] }); });
+    window.Ciencia.TEMAS.forEach(function (t) { e.push({ key: 'ciencia:' + t.id, href: '#/ciencia/tema/' + t.id, icon: t.icon, title: t.nome, desc: 'Base científica · ' + t.resumo, search: 'fisiologia fisiopatologia ciencia fundamento ' + t.nome + ' ' + t.resumo + ' ' + t.fundamentos.join(' ') }); });
+    window.Ciencia.FORMULAS.forEach(function (f) { e.push({ key: 'formula:' + f.id, href: '#/ciencia/formula/' + f.id, icon: '🧮', title: 'Fórmula: ' + f.nome, desc: f.expr, search: 'formula calculo ' + f.nome + ' ' + f.expr }); });
+    e.push({ key: 'view:ciencia', href: '#/ciencia', icon: '📚', title: 'Base técnico-científica', desc: 'Fisiologia, fisiopatologia, farmacologia e referências', search: 'ciencia cientifico tecnico fisiologia estudo base teorica bibliografia referencias' });
+    e.push({ key: 'view:formulas', href: '#/ciencia/formulas', icon: '🧮', title: 'Fórmulas clínicas interativas', desc: window.Ciencia.FORMULAS.length + ' fórmulas com explicação', search: 'formulas equacoes calculo pam pf anion gap clearance' });
+    e.push({ key: 'view:glossario', href: '#/ciencia/glossario', icon: '🔤', title: 'Glossário de siglas', desc: 'Siglas e termos técnicos', search: 'glossario siglas abreviaturas termos significado' });
     e.push({ key: 'view:sims', href: '#/simuladores', icon: '🎓', title: 'Simulação e treino', desc: 'Simuladores de ventilação e monitor, casos e quiz', search: 'simulacao simulador treino estudo ventilador monitor quiz casos', search: 'treino quiz estudo simulado exercicio pratica pontuacao' });
     e.push({ key: 'view:antimicrobianos', href: '#/antimicrobianos', icon: '🦠', title: 'Antibióticos e resistência', desc: 'Tipo de infecção, bactéria e antibiograma → indicações', search: 'antibiotico antimicrobiano resistencia bacteria antibiograma mrsa vre esbl kpc ndm carbapenem pseudomonas acinetobacter clostridium infeccao cultura isolamento precaucao contato' });
     e.push({ key: 'view:infusao', href: '#/infusao', icon: '🫀', title: 'Infusão contínua / DVA', desc: 'mcg/kg/min ↔ mL/h', search: 'droga vasoativa noradrenalina dobutamina sedacao bomba' });
@@ -1058,7 +1063,7 @@
         tileG('#/escalas', '📋', 'Escalas', D.SCALES.length + ' escalas clínicas', '#c2410c') +
       '</div>' +
       '<div class="pills">' +
-        '<a class="pill" href="#/codigos">⏱️ Códigos</a><a class="pill" href="#/assistente-vm">🫁 Ventilação inicial</a><a class="pill" href="#/gasometria">🧪 Gasometria</a><a class="pill" href="#/queimados">🔥 Queimados</a><a class="pill" href="#/antimicrobianos">🦠 Antibióticos e resistência</a><a class="pill" href="#/processo-enfermagem">🧾 Processo de Enfermagem</a><a class="pill" href="#/pops">📘 POPs</a><a class="pill" href="#/laboratorio">🧪 Exames</a><a class="pill" href="#/ecg">📈 ECG</a><a class="pill" href="#/classes">🧭 Classes</a><a class="pill" href="#/emergencia">🚑 Emergência</a><a class="pill" href="#/compatibilidade">🔗 Interações</a>' +
+        '<a class="pill" href="#/codigos">⏱️ Códigos</a><a class="pill" href="#/assistente-vm">🫁 Ventilação inicial</a><a class="pill" href="#/gasometria">🧪 Gasometria</a><a class="pill" href="#/queimados">🔥 Queimados</a><a class="pill" href="#/ciencia">📚 Base científica</a><a class="pill" href="#/ciencia/formulas">🧮 Fórmulas</a><a class="pill" href="#/antimicrobianos">🦠 Antibióticos e resistência</a><a class="pill" href="#/processo-enfermagem">🧾 Processo de Enfermagem</a><a class="pill" href="#/pops">📘 POPs</a><a class="pill" href="#/laboratorio">🧪 Exames</a><a class="pill" href="#/ecg">📈 ECG</a><a class="pill" href="#/classes">🧭 Classes</a><a class="pill" href="#/emergencia">🚑 Emergência</a><a class="pill" href="#/compatibilidade">🔗 Interações</a>' +
         '<a class="pill" href="#/hipodermoclise">💧 Hipodermóclise</a><a class="pill" href="#/sbar">📝 Passagem SBAR</a><a class="pill" href="#/ferramentas">⚙️ Mais</a>' +
       '</div>' +
       simBanner() +
@@ -1648,6 +1653,113 @@
         card('#/escala/bps', '📋', 'BPS', 'Dor no paciente ventilado', 'escala:bps') + card('#/escala/sofa', '📋', 'SOFA', 'Disfunção orgânica', 'escala:sofa') +
         card('#/protocolo/pav', '🛡️', 'Prevenção de PAV', 'Bundle do ventilador', 'prot:pav') + card('#/antimicrobianos', '🦠', 'Antibióticos e resistência', 'Infecção + antibiograma') +
         card('#/ecg', '💓', 'ECG básico', 'Valores normais e ritmos', 'view:ecg') + card('#/laboratorio', '🧪', 'Valores laboratoriais', 'Faixas de referência', 'view:lab') + '</div>';
+  }
+
+  // ---------------- Base técnico-científica ----------------
+  var CI = window.Ciencia;
+  // protocolo → tema de fundamentos
+  var PROT_TEMA = { sepse: 'choque', 'choque-hipo': 'choque', anafilaxia: 'choque', hiperk: 'potassio', hipok: 'potassio', hipona: 'sodio', ehh: 'sodio', cad: 'acidobase', tce: 'pic', avc: 'pic', dor: 'dor',
+    'lesao-pressao': 'cicatrizacao', 'ulcera-venosa': 'cicatrizacao', 'pe-diabetico': 'cicatrizacao', 'nutricao-enteral': 'nutricao', 'neutropenia-febril': 'febre', 'febre-ped': 'febre', hipotermia: 'febre',
+    'pcr-adulto': 'rcp', 'pcr-ped': 'rcp', 'hiperglicemia-hosp': 'insulina', hipoglicemia: 'insulina', 'tev-profilaxia': 'coagulacao', tep: 'coagulacao', irpa: 'oxigenacao', dpoc: 'oxigenacao', asma: 'oxigenacao',
+    pav: 'vm', eap: 'hemodinamica', delirium: 'dor', 'ics-cvc': 'resistencia', 'itu-cateter': 'resistencia', pneumonia: 'resistencia' };
+  function temaCard(t) {
+    var g = CI.GRUPOS.filter(function (x) { return x[0] === t.area; })[0];
+    return '<a class="ci-card" href="#/ciencia/tema/' + t.id + '"><span class="ci-ic">' + t.icon + '</span><span class="ci-t"><b>' + esc(t.nome) + '</b><small>' + esc(t.resumo) + '</small><i>' + (g ? g[1] + ' ' + esc(g[2]) : '') + ' · ' + t.refs.length + ' ref.</i></span></a>';
+  }
+  function ciCab(sub, titulo, desc) {
+    return '<div class="ci-cab"><span class="ci-tag">' + esc(sub) + '</span><h2>' + esc(titulo) + '</h2>' + (desc ? '<p>' + esc(desc) + '</p>' : '') + '</div>';
+  }
+  function viewCiencia(sub, id) {
+    if (sub === 'tema') return viewCienciaTema(id);
+    if (sub === 'formulas' || sub === 'formula') return viewFormulas(sub === 'formula' ? id : null);
+    if (sub === 'glossario') return viewGlossario();
+    if (sub) return viewNotFound();
+    setHeader('Base científica', false);
+    var f = store.get('ciFiltro', '');
+    $app.innerHTML =
+      '<section class="ci-hero"><span class="ci-tag">BASE TÉCNICO-CIENTÍFICA</span><h2>O porquê de cada cuidado</h2><p>Fisiologia, fisiopatologia e farmacologia aplicadas à enfermagem, com fórmulas, valores de referência e bibliografia.</p>' +
+        '<div class="ci-kpis"><div><b>' + CI.TEMAS.length + '</b><small>temas</small></div><div><b>' + CI.FORMULAS.length + '</b><small>fórmulas</small></div><div><b>' + CI.GLOSSARIO.length + '</b><small>siglas</small></div><div><b>' + CI.TEMAS.reduce(function (s, t) { return s + t.refs.length; }, 0) + '</b><small>referências</small></div></div></section>' +
+      '<div class="ci-atalhos"><a href="#/ciencia/formulas"><span>🧮</span><b>Fórmulas interativas</b><small>Calcule e entenda cada fórmula</small></a><a href="#/ciencia/glossario"><span>🔤</span><b>Glossário</b><small>Siglas e termos técnicos</small></a></div>' +
+      '<div class="search"><input id="ci-q" type="search" placeholder="Buscar tema (ex.: potássio, PIC, oxigênio, insulina)…" autocomplete="off" aria-label="Buscar tema"></div>' +
+      '<div class="chipnav" role="group" aria-label="Filtrar por área"><button type="button" class="chipnav-b' + (f ? '' : ' on') + '" data-f="" aria-pressed="' + !f + '">Todos</button>' +
+        CI.GRUPOS.filter(function (g) { return CI.TEMAS.some(function (t) { return t.area === g[0]; }); }).map(function (g) { return '<button type="button" class="chipnav-b' + (f === g[0] ? ' on' : '') + '" data-f="' + g[0] + '" aria-pressed="' + (f === g[0]) + '">' + g[1] + ' ' + esc(g[2].split(' ')[0].replace(',', '')) + '</button>'; }).join('') + '</div>' +
+      '<div id="ci-lista" class="ci-lista"></div>' +
+      '<p class="disclaimer">Texto próprio, elaborado a partir das referências citadas em cada tema. Material de apoio ao estudo e à prática; siga os protocolos da instituição e a prescrição.</p>';
+    function desenhar() {
+      var q = norm(document.getElementById('ci-q').value.trim()), fil = store.get('ciFiltro', '');
+      var lista = CI.TEMAS.filter(function (t) { return (!fil || t.area === fil) && (!q || norm(t.nome + ' ' + t.resumo + ' ' + t.conceito + ' ' + t.fundamentos.join(' ')).indexOf(q) >= 0); });
+      document.getElementById('ci-lista').innerHTML = lista.length ? lista.map(temaCard).join('') : '<p class="note">Nenhum tema encontrado.</p>';
+    }
+    document.getElementById('ci-q').oninput = desenhar;
+    $app.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { store.set('ciFiltro', b.getAttribute('data-f')); $app.querySelectorAll('[data-f]').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); desenhar(); }; });
+    desenhar();
+  }
+  function viewCienciaTema(id) {
+    var t = CI.TEMAS.filter(function (x) { return x.id === id; })[0]; if (!t) return viewNotFound();
+    setHeader(t.nome, true);
+    var idx = CI.TEMAS.indexOf(t), prox = CI.TEMAS[(idx + 1) % CI.TEMAS.length], g = CI.GRUPOS.filter(function (x) { return x[0] === t.area; })[0];
+    var protos = Object.keys(PROT_TEMA).filter(function (k) { return PROT_TEMA[k] === t.id; }).map(function (k) { return PR.PROTOCOLOS.filter(function (p) { return p.id === k; })[0]; }).filter(Boolean);
+    function lista(xs) { return '<ul class="howto">' + xs.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; }
+    $app.innerHTML =
+      '<div class="ci-tema-top"><span class="ci-ic big">' + t.icon + '</span><div><span class="ci-tag">' + (g ? g[1] + ' ' + esc(g[2].toUpperCase()) : '') + '</span><p class="lead">' + esc(t.resumo) + '</p></div>' + favButton('ciencia:' + t.id) + '</div>' +
+      '<nav class="ci-indice" aria-label="Seções do tema"><a href="#ci-conceito">Conceito</a><a href="#ci-fund">Fundamentos</a><a href="#ci-aval">Avaliação</a><a href="#ci-int">Intervenções</a><a href="#ci-val">Valores</a><a href="#ci-ref">Referências</a></nav>' +
+      '<div class="sec ci-conceito" id="ci-conceito"><h3>💡 Conceito</h3><p>' + esc(t.conceito) + '</p></div>' +
+      '<div class="sec" id="ci-fund"><h3>🔬 Fundamentos e fisiopatologia</h3>' + lista(t.fundamentos) + '</div>' +
+      '<div class="sec" id="ci-aval"><h3>🩺 Avaliação de enfermagem</h3>' + lista(t.avaliacao) + '</div>' +
+      '<div class="sec" id="ci-int"><h3>✅ Intervenções e fundamento científico</h3><div class="ci-porque">' + t.intervencoes.map(function (i) { return '<div><b>' + esc(i[0]) + '</b><p><span>Por quê?</span> ' + esc(i[1]) + '</p></div>'; }).join('') + '</div></div>' +
+      '<div class="sec" id="ci-val"><h3>📏 Valores e parâmetros</h3><table class="ci-tab"><tbody>' + t.valores.map(function (v) { return '<tr><th scope="row">' + esc(v[0]) + '</th><td>' + esc(v[1]) + '</td></tr>'; }).join('') + '</tbody></table>' +
+        '<p class="note">Faixas de referência variam entre laboratórios, métodos e diretrizes — use as da sua instituição.</p></div>' +
+      (t.alertas.length ? '<div class="alert warn ci-alerta"><b>⚠️ Atenção</b>' + lista(t.alertas) + '</div>' : '') +
+      ((t.links.length || protos.length) ? '<h3 class="sub-h">Na prática, no app</h3><div class="list">' + t.links.map(function (l) { return '<a class="card" href="' + esc(l[0]) + '"><span class="card-ic">➡️</span><span class="card-t"><b>' + esc(l[1]) + '</b></span><span class="chev">›</span></a>'; }).join('') +
+        protos.filter(function (p) { return !t.links.some(function (l) { return l[0] === '#/protocolo/' + p.id; }); }).map(function (p) { return card('#/protocolo/' + p.id, p.icon || '📑', p.nome, 'Protocolo'); }).join('') + '</div>' : '') +
+      '<div class="sec refs" id="ci-ref"><h3>📚 Referências</h3><ol class="fontes">' + t.refs.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ol><p class="note">Texto próprio de síntese; consulte a versão vigente de cada referência.</p></div>' +
+      '<div class="ref-btns"><a class="btn ghost" href="#/ciencia/tema/' + prox.id + '">Próximo tema: ' + esc(prox.nome) + ' ›</a>' + reportarHtml('Tema científico: ' + t.nome) + '</div>';
+    $app.querySelectorAll('.ci-indice a').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); var el = document.querySelector(a.getAttribute('href')); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
+  }
+  function viewFormulas(abrir) {
+    setHeader('Fórmulas clínicas', true);
+    var ultimo = store.get('ciFormVals', {});
+    $app.innerHTML = ciCab('FÓRMULAS', 'Fórmulas interativas', 'Preencha os campos: o resultado aparece com o valor de referência e a explicação.') +
+      '<div class="search"><input id="fo-q" type="search" placeholder="Buscar fórmula (ex.: ânion, P/F, clearance)…" autocomplete="off" aria-label="Buscar fórmula"></div>' +
+      CI.GRUPOS.map(function (g) {
+        var fs = CI.FORMULAS.filter(function (f) { return f.grupo === g[0]; }); if (!fs.length) return '';
+        return '<div class="fo-grupo"><h3 class="sub-h">' + g[1] + ' ' + esc(g[2]) + '</h3>' + fs.map(function (f) {
+          var v = ultimo[f.id] || {};
+          return '<details class="fo" id="fo-' + f.id + '" data-busca="' + esc(norm(f.nome + ' ' + f.expr + ' ' + f.explica)) + '"' + (abrir === f.id ? ' open' : '') + '><summary><b>' + esc(f.nome) + '</b><code>' + esc(f.expr) + '</code></summary>' +
+            '<div class="fo-campos">' + f.vars.map(function (x) { return '<label><span>' + esc(x[1]) + (x[2] ? ' <i>(' + esc(x[2]) + ')</i>' : '') + '</span><input type="text" inputmode="decimal" data-fo="' + f.id + '" data-v="' + x[0] + '" value="' + esc(v[x[0]] != null ? String(v[x[0]]).replace('.', ',') : '') + '" aria-label="' + esc(x[1]) + '"></label>'; }).join('') + '</div>' +
+            '<div class="fo-res" id="fr-' + f.id + '" aria-live="polite">—</div><p class="fo-ref"><b>Referência:</b> ' + esc(f.ref) + '</p><p class="fo-exp">💡 ' + esc(f.explica) + '</p></details>';
+        }).join('') + '</div>';
+      }).join('') +
+      '<p class="disclaimer">Fórmulas para apoio ao raciocínio clínico. Confira os resultados e use os valores da sua instituição.</p>';
+    function conta(fid) {
+      var f = CI.FORMULAS.filter(function (x) { return x.id === fid; })[0], v = {}, cru = {};
+      $app.querySelectorAll('[data-fo="' + fid + '"]').forEach(function (inp) { var k = inp.getAttribute('data-v'), t = inp.value.trim(); if (t !== '') { cru[k] = num(t); v[k] = cru[k]; } });
+      var r = CI.calcular(fid, v), out = document.getElementById('fr-' + fid);
+      out.innerHTML = isFinite(r) ? '<b>' + fmt(r, f.casas) + '</b> ' + esc(f.unid) : '<span class="muted">Preencha todos os campos</span>';
+      out.classList.toggle('ok', isFinite(r));
+      var tudo = store.get('ciFormVals', {}); tudo[fid] = cru; store.set('ciFormVals', tudo);
+    }
+    $app.oninput = function (e) { var fid = e.target.getAttribute && e.target.getAttribute('data-fo'); if (fid) conta(fid); };
+    CI.FORMULAS.forEach(function (f) { if (ultimo[f.id]) conta(f.id); });
+    document.getElementById('fo-q').oninput = function () {
+      var q = norm(this.value.trim());
+      $app.querySelectorAll('details.fo').forEach(function (d) { d.hidden = !!q && d.getAttribute('data-busca').indexOf(q) < 0; });
+      $app.querySelectorAll('.fo-grupo').forEach(function (g) { g.hidden = !g.querySelector('details.fo:not([hidden])'); });
+    };
+    if (abrir) { var el = document.getElementById('fo-' + abrir); if (el) setTimeout(function () { el.scrollIntoView({ block: 'start' }); var i = el.querySelector('input'); if (i) i.focus({ preventScroll: true }); }, 50); }
+  }
+  function viewGlossario() {
+    setHeader('Glossário', true);
+    $app.innerHTML = ciCab('GLOSSÁRIO', 'Siglas e termos técnicos', CI.GLOSSARIO.length + ' termos usados na prática de enfermagem e neste app.') +
+      '<div class="search"><input id="gl-q" type="search" placeholder="Buscar sigla ou termo…" autocomplete="off" aria-label="Buscar no glossário"></div><dl class="glo" id="gl-l"></dl>';
+    function desenhar() {
+      var q = norm(document.getElementById('gl-q').value.trim()), letra = '';
+      document.getElementById('gl-l').innerHTML = CI.GLOSSARIO.filter(function (g) { return !q || norm(g[0] + ' ' + g[1]).indexOf(q) >= 0; }).map(function (g) {
+        var l = g[0].charAt(0).toUpperCase(), cab = l !== letra ? '<div class="glo-l" aria-hidden="true">' + l + '</div>' : ''; letra = l;
+        return cab + '<div class="glo-i"><dt>' + esc(g[0]) + '</dt><dd>' + esc(g[1]) + '</dd></div>';
+      }).join('') || '<p class="note">Nenhum termo encontrado.</p>';
+    }
+    document.getElementById('gl-q').oninput = desenhar; desenhar();
   }
 
   // ---------------- Simulação e treino: área separada, com menu inferior próprio ----------------
@@ -4175,6 +4287,8 @@
           '<p class="ref-sub">📘 Leitura complementar — Manual MSD</p><ul class="fontes">' + p.msd.map(function (m) { return '<li><a target="_blank" rel="noopener" href="' + esc(PR.urlMsd(m[1])) + '">' + esc(m[0]) + '</a></li>'; }).join('') + '</ul>' +
           '<p class="note">Resumo próprio para consulta rápida, baseado nas referências acima (consulte sempre a versão vigente de cada uma). Doses e condutas variam com o protocolo institucional e a prescrição.</p></div>';
       })();
+    var tf = PROT_TEMA[p.id] && CI.TEMAS.filter(function (t) { return t.id === PROT_TEMA[p.id]; })[0];
+    if (tf) $app.insertAdjacentHTML('beforeend', '<a class="ci-ponte" href="#/ciencia/tema/' + tf.id + '"><span class="ci-tag">BASE CIENTÍFICA</span><b>' + tf.icon + ' ' + esc(tf.nome) + '</b><small>Entenda a fisiopatologia e o porquê de cada cuidado ›</small></a>');
     $app.insertAdjacentHTML('beforeend', '<div class="ref-btns">' + reportarHtml('Protocolo: ' + p.nome) + '</div>');
   }
 
@@ -4719,6 +4833,7 @@
       ['calc', '🧮', 'Cálculos e avaliação', [['#/calculadoras', '🧮', 'Todas as calculadoras'], ['#/calc/gotejamento', '💧', 'Gotejamento'], ['#/escalas', '📋', 'Escalas clínicas'], ['#/escala/glasgow', '🧠', 'Glasgow'], ['#/escala/news2', '📊', 'NEWS2'],
         ['#/escala-historico', '🗂️', 'Avaliações salvas'], ['#/laboratorio', '🧪', 'Valores laboratoriais']]],
       ['cuid', '📑', 'Protocolos e cuidado', [['#/protocolos', '📑', 'Protocolos'], ['#/pops', '📘', 'POPs de enfermagem'], ['#/processo-enfermagem', '🧾', 'Processo de Enfermagem']].concat(MOD.MODULOS.map(function (m) { return ['#/modulo/' + m.id, m.icon, m.nome]; }))],
+      ['ciencia', '📚', 'Conhecimento técnico-científico', [['#/ciencia', '📚', 'Base científica (' + window.Ciencia.TEMAS.length + ' temas)'], ['#/ciencia/formulas', '🧮', 'Fórmulas interativas'], ['#/ciencia/glossario', '🔤', 'Glossário de siglas']].concat(window.Ciencia.TEMAS.map(function (t) { return ['#/ciencia/tema/' + t.id, t.icon, t.nome]; }))],
       ['plant', '🩺', 'Plantão', [['#/turno', '🩺', 'Painel do plantão'], ['#/plantao', '🗓️', 'Agenda de medicações'], ['#/sbar', '📝', 'Passagem de plantão (SBAR)'], ['#/atender', '🏠', 'Atendimento / administração'], ['#/maletas', '🧰', 'Minhas maletas']]],
       ['app', '⚙️', 'Personalizar e app', [['#/favoritos', '★', 'Meus favoritos'], ['#/botao-emergencia', '🎛️', 'Personalizar botão de emergência'], ['#/instituicao', '🏥', 'Protocolos da instituição'], ['#/conteudo', '🛡️', 'Conteúdo, revisão e fontes'],
         ['#/ferramentas', '🛠️', 'Ferramentas'], ['#/sobre', 'ⓘ', 'Sobre, backup e dados']]]
@@ -4788,7 +4903,7 @@
   function chaveFavRota(parts) {
     var k = { uti: 'view:uti', emergencia: 'view:emergencia', codigos: 'view:codigos', pops: 'view:pops', escalas: 'view:escalas', turno: 'view:turno', calculadoras: 'view:calculadoras', drogas: 'view:drogas',
       protocolos: 'view:protocolos', maletas: parts[1] ? '' : 'view:maletas', plantao: 'view:plantao', sbar: 'view:sbar', laboratorio: 'view:lab', ecg: 'view:ecg', gasometria: 'view:gaso', queimados: 'view:queim',
-      monitor: 'view:monitor', treino: parts[1] ? '' : 'view:treino', simuladores: 'view:sims', sim: parts[1] === 'caso' && parts[2] ? 'simcaso:' + parts[2] : parts[1] === 'quiz' && parts[2] ? 'simquiz:' + parts[2] : '', ventilador: 'view:vent', 'assistente-vm': 'view:avm', pcr: 'view:pcr', sri: 'view:sri', 'emergencia-ped': 'view:emergped', antimicrobianos: 'view:antimicrobianos',
+      monitor: 'view:monitor', treino: parts[1] ? '' : 'view:treino', simuladores: 'view:sims', ciencia: parts[1] === 'tema' && parts[2] ? '' : !parts[1] ? 'view:ciencia' : parts[1] === 'formulas' ? 'view:formulas' : parts[1] === 'glossario' ? 'view:glossario' : '', sim: parts[1] === 'caso' && parts[2] ? 'simcaso:' + parts[2] : parts[1] === 'quiz' && parts[2] ? 'simquiz:' + parts[2] : '', ventilador: 'view:vent', 'assistente-vm': 'view:avm', pcr: 'view:pcr', sri: 'view:sri', 'emergencia-ped': 'view:emergped', antimicrobianos: 'view:antimicrobianos',
       compatibilidade: 'view:compat', hipodermoclise: 'view:hipo', scanner: 'view:scanner', classes: 'view:classes', 'processo-enfermagem': 'view:pe', codigo: parts[1] ? 'cod:' + parts[1] : '',
       maleta: parts[1] && !parts[2] ? 'maleta:' + parts[1] : '', infusao: 'view:infusao' }[parts[0]];
     return k || '';
@@ -4916,7 +5031,7 @@
 
   function route() {
     limparTimersView();
-    $app.onclick = null;
+    $app.onclick = null; $app.oninput = null;
     fecharMenu();
     var pal = document.getElementById('paleta'); if (pal) { pal.remove(); document.body.classList.remove('pal-aberta'); if (paletaSoltar) { paletaSoltar(); paletaSoltar = null; } }
     var h = location.hash.replace(/^#\/?/, '');
@@ -4964,6 +5079,7 @@
       case 'conteudo': viewConteudo(); break;
       case 'uti': viewUTI(); break;
       case 'simuladores': viewSimuladores(); break;
+      case 'ciencia': viewCiencia(parts[1], parts[2]); break;
       case 'sim': viewSim(parts[1], parts[2]); break;
       case 'sair-simulacao': { var vf = '#/'; try { vf = sessionStorage.getItem('enfcalc.foraSim') || '#/'; } catch (e) { /* ok */ } location.replace(vf); return; }
       case 'assistente-vm': viewAssistenteVM(); break;
