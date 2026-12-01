@@ -908,6 +908,8 @@
     e.push({ key: 'view:queim', href: '#/queimados', icon: '🔥', title: 'Queimados: mapa corporal', desc: 'Regra dos nove e Parkland', search: 'queimado queimadura regra dos nove scq superficie corporal queimada parkland' });
     e.push({ key: 'view:monitor', href: '#/monitor', icon: '🎓', title: 'Simulador: monitor cardíaco', desc: 'Simulação para estudo — 14 ritmos', search: 'monitor ecg ritmo arritmia fibrilacao taquicardia bav assistolia simulador' });
     e.push({ key: 'view:treino', href: '#/treino', icon: '🎓', title: 'Treino', desc: 'Simulação para estudo — ritmos, gasometria e cálculos com pontuação' });
+    window.Simulacao.CASOS.forEach(function (c) { e.push({ key: 'simcaso:' + c.id, href: '#/sim/caso/' + c.id, icon: '🎓', title: 'Caso simulado: ' + c.nome, desc: 'Simulação · ' + c.resumo, search: 'caso clinico simulacao treino ' + c.id + ' ' + c.nome + ' ' + c.resumo + ' ' + c.area }); });
+    window.Simulacao.AREAS.forEach(function (a) { e.push({ key: 'simquiz:' + a[0], href: '#/sim/quiz/' + a[0], icon: '🎓', title: 'Quiz: ' + a[2], desc: 'Simulação · 6 questões com explicação', search: 'quiz questoes prova estudo treino simulacao ' + a[2] }); });
     e.push({ key: 'view:sims', href: '#/simuladores', icon: '🎓', title: 'Simulação e treino', desc: 'Simuladores de ventilação e monitor, casos e quiz', search: 'simulacao simulador treino estudo ventilador monitor quiz casos', search: 'treino quiz estudo simulado exercicio pratica pontuacao' });
     e.push({ key: 'view:antimicrobianos', href: '#/antimicrobianos', icon: '🦠', title: 'Antibióticos e resistência', desc: 'Tipo de infecção, bactéria e antibiograma → indicações', search: 'antibiotico antimicrobiano resistencia bacteria antibiograma mrsa vre esbl kpc ndm carbapenem pseudomonas acinetobacter clostridium infeccao cultura isolamento precaucao contato' });
     e.push({ key: 'view:infusao', href: '#/infusao', icon: '🫀', title: 'Infusão contínua / DVA', desc: 'mcg/kg/min ↔ mL/h', search: 'droga vasoativa noradrenalina dobutamina sedacao bomba' });
@@ -1626,7 +1628,7 @@
   // ---------------- Aba UTI: hub ----------------
   function simBanner(curto) {
     return '<a class="sim-banner" href="#/simuladores"><span class="sim-tag">SIMULAÇÃO</span><span class="sim-ic">🎓</span><span class="sim-t"><b>Simulação e treino</b><small>' +
-      (curto ? 'Ventilador, monitor e quiz — para estudo' : 'Simulador de ventilação, monitor com 14 ritmos, casos de gasometria e cálculo — ambiente de estudo, separado das ferramentas do plantão') + '</small></span><span class="chev">›</span></a>';
+      (curto ? 'Simuladores, casos e quiz — para estudo' : 'Área separada de estudo: simuladores, ' + window.Simulacao.CASOS.length + ' casos clínicos e quiz de ' + window.Simulacao.AREAS.length + ' áreas') + '</small></span><span class="chev">›</span></a>';
   }
   function viewUTI() {
     setHeader('UTI', false);
@@ -1645,23 +1647,193 @@
         card('#/escala/rass', '📋', 'RASS', 'Sedação e agitação', 'escala:rass') + card('#/escala/cam-icu', '📋', 'CAM-ICU', 'Delirium', 'escala:cam-icu') +
         card('#/escala/bps', '📋', 'BPS', 'Dor no paciente ventilado', 'escala:bps') + card('#/escala/sofa', '📋', 'SOFA', 'Disfunção orgânica', 'escala:sofa') +
         card('#/protocolo/pav', '🛡️', 'Prevenção de PAV', 'Bundle do ventilador', 'prot:pav') + card('#/antimicrobianos', '🦠', 'Antibióticos e resistência', 'Infecção + antibiograma') +
-        card('#/ecg', '💓', 'ECG básico', 'Valores normais e ritmos', 'view:ecg') + card('#/laboratorio', '🧪', 'Valores laboratoriais', 'Faixas de referência', 'view:lab') + '</div>' +
-      '<div class="sim-divisor"><span>Área de estudo</span></div>' + simBanner();
+        card('#/ecg', '💓', 'ECG básico', 'Valores normais e ritmos', 'view:ecg') + card('#/laboratorio', '🧪', 'Valores laboratoriais', 'Faixas de referência', 'view:lab') + '</div>';
   }
 
-  // ---------------- Simulação e treino: área separada ----------------
+  // ---------------- Simulação e treino: área separada, com menu inferior próprio ----------------
+  var SIM = window.Simulacao;
+  function simProg() { var p = store.get('simProg', null); return p && p.quiz && p.casos ? p : { quiz: {}, casos: {} }; }
+  function simSalvar(tipo, id, acertos, total) {
+    var p = simProg(), r = p[tipo][id] || { best: 0, vezes: 0 }, pct = SIM.nota(acertos, total).pct;
+    r.vezes++; r.ult = pct; if (pct > r.best) r.best = pct; r.data = hojeISO(); p[tipo][id] = r; store.set('simProg', p); return r;
+  }
+  function simArea(id) { return SIM.AREAS.filter(function (a) { return a[0] === id; })[0]; }
+  function simResumo() {
+    var p = simProg(), nq = SIM.AREAS.length, nc = SIM.CASOS.length;
+    var fq = Object.keys(p.quiz).filter(function (k) { return SIM.QUIZ[k]; }).length, fc = Object.keys(p.casos).filter(function (k) { return SIM.CASOS.some(function (c) { return c.id === k; }); }).length;
+    var tr = store.get('treino', {}), ft = ['ritmo', 'gaso', 'calculo'].filter(function (k) { return tr[k] && tr[k].total; }).length;
+    return { feitos: fq + fc + ft, total: nq + nc + 3, fq: fq, nq: nq, fc: fc, nc: nc, ft: ft };
+  }
+  var SIM_ECG = '<svg class="sim-ecg" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24 H70 l5 -4 l5 4 H95 l4 -18 l6 30 l4 -16 l3 4 H140 l8 -6 l8 6 H200 l4 -3 l4 3 H220 l4 -18 l6 30 l4 -16 l3 4 H265 l8 -6 l8 6 H300"/></svg>';
+  function simCabeca(sub, titulo, desc) {
+    return '<div class="sim-cab"><span class="sim-tag">SIMULAÇÃO · ' + esc(sub) + '</span><h2>' + esc(titulo) + '</h2>' + (desc ? '<p>' + esc(desc) + '</p>' : '') + SIM_ECG + '</div>';
+  }
+  function simTreinoCard(k, ic, t) { var p = placar(k); return '<a class="sim-card mini" href="#/treino/' + k + '"><span class="sim-big">' + ic + '</span><b>' + esc(t) + '</b><small>🏆 recorde ' + p.best + (p.total ? ' · ' + Math.round(p.acertos / p.total * 100) + '%' : '') + '</small></a>'; }
+  function simCasoCard(c) {
+    var r = simProg().casos[c.id], a = simArea(c.area);
+    return '<a class="sim-item" href="#/sim/caso/' + c.id + '" style="--c:' + a[3] + '"><span class="sim-item-ic">' + c.icon + '</span><span class="sim-item-t"><b>' + esc(c.nome) + '</b><small>' + a[1] + ' ' + esc(a[2]) + ' · ' + c.etapas.length + ' etapas</small><small>' + esc(c.resumo) + '</small></span>' +
+      (r ? '<span class="sim-nota' + (r.best >= 70 ? ' ok' : '') + '">' + r.best + '%</span>' : '<span class="sim-novo">novo</span>') + '</a>';
+  }
+  function simQuizCard(a) {
+    var r = simProg().quiz[a[0]];
+    return '<a class="sim-item" href="#/sim/quiz/' + a[0] + '" style="--c:' + a[3] + '"><span class="sim-item-ic">' + a[1] + '</span><span class="sim-item-t"><b>Quiz: ' + esc(a[2]) + '</b><small>' + SIM.QUIZ[a[0]].q.length + ' questões com explicação</small></span>' +
+      (r ? '<span class="sim-nota' + (r.best >= 70 ? ' ok' : '') + '">' + r.best + '%</span>' : '<span class="sim-novo">novo</span>') + '</a>';
+  }
+  function simSinais(s) {
+    var NOME = { FC: ['FC', 'bpm', 'fc'], PA: ['PA', 'mmHg', 'pa'], PAM: ['PAM', 'mmHg', 'pa'], FR: ['FR', 'irpm', 'fr'], SpO2: ['SpO₂', '%', 'sp'], T: ['T', '°C', 't'], Glic: ['Glicemia', 'mg/dL', 't'], FiO2: ['FiO₂', '', 'sp'], TEC: ['Ench. capilar', '', 't'], Ritmo: ['Ritmo', '', 'fc'] };
+    return '<div class="sim-mon" aria-label="Sinais do paciente">' + Object.keys(s).map(function (k) { var n = NOME[k] || [k, '', 't'];
+      return '<div class="sim-v ' + n[2] + '"><small>' + esc(n[0]) + '</small><b>' + esc(String(s[k])) + '</b><i>' + esc(n[1]) + '</i></div>'; }).join('') + '</div>';
+  }
+
   function viewSimuladores() {
     setHeader('Simulação e treino', false);
+    var r = simResumo(), pct = Math.round(r.feitos / r.total * 100), prox = SIM.CASOS.filter(function (c) { return !simProg().casos[c.id]; })[0];
     $app.innerHTML =
-      '<div class="sim-aviso"><b>🎓 Ambiente de simulação</b><span>Tudo aqui é para estudo e treino: pulmões, ritmos e casos são simulados. Para o paciente real, use as ferramentas do plantão.</span></div>' +
-      secT('Simuladores') + '<div class="sim-grade">' +
-        '<a class="sim-card" href="#/ventilador"><span class="sim-tag">SIMULADOR</span><span class="sim-big">🫁</span><b>Ventilação mecânica</b><small>Modos VCV/PCV, curvas de pressão, fluxo e volume, mecânica, alarmes, DOPE e desmame</small></a>' +
-        '<a class="sim-card" href="#/monitor"><span class="sim-tag">SIMULADOR</span><span class="sim-big">📈</span><b>Monitor cardíaco</b><small>14 ritmos ao vivo com som de QRS — reconheça arritmias</small></a>' + '</div>' +
-      secT('Treino com pontuação', '<a class="sec-a" href="#/treino">Placar ›</a>') + '<div class="sim-grade">' +
-        [['ritmo', '📈', 'Identifique o ritmo'], ['gaso', '🧪', 'Casos de gasometria'], ['calculo', '🧮', 'Cálculo rápido']].map(function (m) { var p = placar(m[0]);
-          return '<a class="sim-card mini" href="#/treino/' + m[0] + '"><span class="sim-big">' + m[1] + '</span><b>' + esc(m[2]) + '</b><small>🏆 recorde ' + (p.best || 0) + '</small></a>'; }).join('') + '</div>' +
-      '<div class="sim-divisor"><span>Ferramentas do plantão</span></div>' +
-      '<div class="list">' + card('#/uti', '🏥', 'Voltar para as ferramentas da UTI', 'Assistente de ventilação, DVA, gasometria, escalas') + card('#/emergencia', '🧰', 'Central de emergência', 'PCR, códigos e suporte imediato') + '</div>';
+      '<section class="sim-hero"><div class="sim-hero-top"><span class="sim-tag">MODO SIMULAÇÃO</span><span class="sim-hero-x">área de estudo · separada do plantão</span></div>' +
+        '<h2>Treine como no plantão,<br>sem risco para o paciente.</h2>' + SIM_ECG +
+        '<div class="sim-prog"><div class="sim-prog-b"><i style="width:' + pct + '%"></i></div><span><b>' + r.feitos + '</b> de ' + r.total + ' atividades concluídas</span></div></section>' +
+      '<div class="sim-sub">' +
+        '<a href="#/sim/simuladores" style="--c:#0ea5e9"><span>🖥️</span><b>Simuladores</b><small>Ventilador, monitor, PCR</small></a>' +
+        '<a href="#/sim/casos" style="--c:#ef4444"><span>🩺</span><b>Casos clínicos</b><small>' + SIM.CASOS.length + ' casos interativos</small></a>' +
+        '<a href="#/sim/quiz" style="--c:#a855f7"><span>❓</span><b>Quiz por área</b><small>' + SIM.AREAS.length + ' áreas · ' + SIM.AREAS.length * 6 + ' questões</small></a>' +
+        '<a href="#/sim/progresso" style="--c:#22c55e"><span>🏆</span><b>Progresso</b><small>' + pct + '% concluído</small></a></div>' +
+      (prox ? secT('Continue de onde parou') + '<div class="sim-lista">' + simCasoCard(prox) + '</div>' : '') +
+      secT('Por área') + '<div class="sim-areas">' + SIM.AREAS.map(function (a) { var c = SIM.conteudoDaArea(a[0]);
+        return '<a href="#/sim/area/' + a[0] + '" style="--c:' + a[3] + '"><span>' + a[1] + '</span><b>' + esc(a[2]) + '</b><small>' + (c.casos.length ? c.casos.length + ' caso' + (c.casos.length > 1 ? 's' : '') + ' · ' : '') + 'quiz</small></a>'; }).join('') + '</div>' +
+      '<p class="disclaimer">Material de estudo elaborado a partir das diretrizes citadas em cada atividade. Não substitui protocolos da instituição, a prescrição nem o julgamento clínico.</p>';
+  }
+
+  function viewSim(sub, id) {
+    if (sub === 'simuladores') {
+      setHeader('Simuladores', false);
+      var pcr = SIM.CASOS.filter(function (c) { return c.id === 'pcr-fv'; })[0];
+      $app.innerHTML = simCabeca('SIMULADORES', 'Simuladores', 'Ambientes interativos: mude os parâmetros e veja a resposta.') +
+        '<div class="sim-grade">' +
+          '<a class="sim-card" href="#/ventilador"><span class="sim-tag">AO VIVO</span><span class="sim-big">🫁</span><b>Ventilação mecânica</b><small>VCV/PCV, curvas, mecânica, alarmes, DOPE e desmame</small></a>' +
+          '<a class="sim-card" href="#/monitor"><span class="sim-tag">AO VIVO</span><span class="sim-big">📈</span><b>Monitor cardíaco</b><small>14 ritmos com som de QRS</small></a>' +
+          '<a class="sim-card" href="#/sim/caso/pcr-fv"><span class="sim-tag">MEGACODE</span><span class="sim-big">⚡</span><b>PCR em FV</b><small>' + pcr.etapas.length + ' decisões: choque, RCP, drogas e 5H5T</small></a>' +
+          '<a class="sim-card" href="#/sim/caso/vm-sdra"><span class="sim-tag">CASO</span><span class="sim-big">🫁</span><b>Ventilando a SDRA</b><small>Volume protetor, platô e DOPE</small></a>' + '</div>' +
+        secT('Treino rápido com pontuação') + '<div class="sim-grade">' + simTreinoCard('ritmo', '📈', 'Identifique o ritmo') + simTreinoCard('gaso', '🧪', 'Casos de gasometria') + simTreinoCard('calculo', '🧮', 'Cálculo rápido') + '</div>';
+      return;
+    }
+    if (sub === 'casos') {
+      setHeader('Casos clínicos', false);
+      var filtro = store.get('simFiltro', ''), lista = SIM.CASOS.filter(function (c) { return !filtro || c.area === filtro; });
+      $app.innerHTML = simCabeca('CASOS CLÍNICOS', 'Casos clínicos interativos', 'Decida a cada etapa e receba o comentário na hora.') +
+        '<div class="chipnav" role="group" aria-label="Filtrar por área"><button type="button" class="chipnav-b' + (filtro ? '' : ' on') + '" data-f="" aria-pressed="' + !filtro + '">Todas</button>' +
+        SIM.AREAS.filter(function (a) { return SIM.conteudoDaArea(a[0]).casos.length; }).map(function (a) { return '<button type="button" class="chipnav-b' + (filtro === a[0] ? ' on' : '') + '" data-f="' + a[0] + '" aria-pressed="' + (filtro === a[0]) + '">' + a[1] + ' ' + esc(a[2].split(' ')[0]) + '</button>'; }).join('') + '</div>' +
+        '<div class="sim-lista">' + lista.map(simCasoCard).join('') + '</div>';
+      $app.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { store.set('simFiltro', b.getAttribute('data-f')); viewSim('casos'); }; });
+      return;
+    }
+    if (sub === 'quiz' && !id) {
+      setHeader('Quiz', false);
+      $app.innerHTML = simCabeca('QUIZ', 'Quiz por área', 'Perguntas embaralhadas, com explicação e fonte. Sua melhor nota fica salva.') +
+        '<div class="sim-lista">' + SIM.AREAS.map(simQuizCard).join('') + '</div>' +
+        secT('Treino rápido (infinito)') + '<div class="sim-grade">' + simTreinoCard('ritmo', '📈', 'Identifique o ritmo') + simTreinoCard('gaso', '🧪', 'Casos de gasometria') + simTreinoCard('calculo', '🧮', 'Cálculo rápido') + '</div>';
+      return;
+    }
+    if (sub === 'quiz') return viewSimQuiz(id);
+    if (sub === 'caso') return viewSimCaso(id);
+    if (sub === 'area') {
+      var a = simArea(id); if (!a) return viewNotFound();
+      setHeader(a[2], true);
+      var c = SIM.conteudoDaArea(id), extra = { emergencia: [['#/monitor', '📈', 'Monitor cardíaco'], ['#/treino/ritmo', '📈', 'Identifique o ritmo']], uti: [['#/ventilador', '🫁', 'Simulador de ventilação'], ['#/treino/gaso', '🧪', 'Casos de gasometria']], farmaco: [['#/treino/calculo', '🧮', 'Cálculo rápido']], neuro: [['#/treino/ritmo', '📈', 'Identifique o ritmo']] }[id] || [];
+      $app.innerHTML = '<div class="sim-cab" style="--c:' + a[3] + '"><span class="sim-tag">SIMULAÇÃO · ÁREA</span><h2>' + a[1] + ' ' + esc(a[2]) + '</h2>' + SIM_ECG + '</div>' +
+        secT('Quiz') + '<div class="sim-lista">' + simQuizCard(a) + '</div>' +
+        (c.casos.length ? secT('Casos clínicos') + '<div class="sim-lista">' + c.casos.map(simCasoCard).join('') + '</div>' : '') +
+        (extra.length ? secT('Simuladores e treino') + '<div class="sim-lista">' + extra.map(function (x) { return '<a class="sim-item" href="' + x[0] + '" style="--c:' + a[3] + '"><span class="sim-item-ic">' + x[1] + '</span><span class="sim-item-t"><b>' + esc(x[2]) + '</b></span><span class="chev">›</span></a>'; }).join('') + '</div>' : '');
+      return;
+    }
+    if (sub === 'progresso') {
+      setHeader('Progresso', false);
+      var r = simResumo(), p = simProg(), tr = store.get('treino', {});
+      $app.innerHTML = simCabeca('PROGRESSO', 'Seu desempenho', r.feitos + ' de ' + r.total + ' atividades concluídas') +
+        '<div class="sim-kpis"><div><b>' + r.fc + '/' + r.nc + '</b><small>casos</small></div><div><b>' + r.fq + '/' + r.nq + '</b><small>quizzes</small></div><div><b>' + r.ft + '/3</b><small>treinos</small></div></div>' +
+        secT('Por área') + '<div class="sim-tab">' + SIM.AREAS.map(function (a) {
+          var q = p.quiz[a[0]], cs = SIM.conteudoDaArea(a[0]).casos, feitos = cs.filter(function (c) { return p.casos[c.id]; }).length;
+          return '<a href="#/sim/area/' + a[0] + '" style="--c:' + a[3] + '"><span>' + a[1] + '</span><b>' + esc(a[2]) + '</b><small>Quiz ' + (q ? q.best + '%' : '—') + (cs.length ? ' · casos ' + feitos + '/' + cs.length : '') + '</small><i style="width:' + (q ? q.best : 0) + '%"></i></a>';
+        }).join('') + '</div>' +
+        secT('Treino rápido') + '<div class="sim-tab">' + [['ritmo', '📈', 'Identifique o ritmo'], ['gaso', '🧪', 'Gasometria'], ['calculo', '🧮', 'Cálculo rápido']].map(function (x) { var t = tr[x[0]] || {};
+          return '<a href="#/treino/' + x[0] + '" style="--c:#a855f7"><span>' + x[1] + '</span><b>' + esc(x[2]) + '</b><small>recorde ' + (t.best || 0) + (t.total ? ' · ' + Math.round(t.acertos / t.total * 100) + '% de acerto' : '') + '</small><i style="width:' + (t.total ? Math.round(t.acertos / t.total * 100) : 0) + '%"></i></a>'; }).join('') + '</div>' +
+        '<div class="ref-btns"><button type="button" class="btn sm ghost" id="sim-zerar">Zerar progresso</button></div>';
+      document.getElementById('sim-zerar').onclick = function () {
+        ask({ titulo: 'Zerar progresso', msg: 'Apagar as notas dos casos, quizzes e treinos deste aparelho?', ok: 'Zerar', perigo: true }).then(function (sim) { if (!sim) return; store.del('simProg'); store.del('treino'); toast('Progresso zerado'); viewSim('progresso'); });
+      };
+      return;
+    }
+    viewNotFound();
+  }
+
+  function viewSimQuiz(area) {
+    var a = simArea(area), Q = SIM.QUIZ[area]; if (!a || !Q) return viewNotFound();
+    setHeader('Quiz · ' + a[2], true);
+    var ordem = SIM.embaralhar(Q.q), i = 0, acertos = 0;
+    function tela() {
+      if (i >= ordem.length) {
+        var n = SIM.nota(acertos, ordem.length), r = simSalvar('quiz', area, acertos, ordem.length);
+        $app.innerHTML = '<div class="sim-fim"><div class="sim-fim-n">' + n.pct + '%</div><b>' + esc(n.conceito) + '</b><small>' + acertos + ' de ' + ordem.length + ' acertos · melhor nota ' + r.best + '%</small></div>' +
+          '<p class="note">Fonte: ' + esc(Q.fonte) + '</p><div class="ref-btns"><button type="button" class="btn" id="sq-de-novo">↺ Refazer</button><a class="btn ghost" href="#/sim/area/' + area + '">Mais da área</a><a class="btn ghost" href="#/sim/quiz">Outros quizzes</a></div>';
+        document.getElementById('sq-de-novo').onclick = function () { ordem = SIM.embaralhar(Q.q); i = 0; acertos = 0; tela(); };
+        return;
+      }
+      var q = ordem[i], ops = SIM.embaralhar(q[1].map(function (t, k) { return [t, k === q[2]]; }));
+      $app.innerHTML = '<div class="sim-passo"><span>' + a[1] + ' Questão ' + (i + 1) + ' de ' + ordem.length + '</span><span>✅ ' + acertos + '</span></div><div class="sim-barra"><i style="width:' + (i / ordem.length * 100) + '%"></i></div>' +
+        '<h3 class="sim-perg">' + esc(q[0]) + '</h3><div class="sim-ops" role="group" aria-label="Alternativas">' + ops.map(function (o, k) { return '<button type="button" class="sim-op" data-k="' + k + '"><i>' + 'ABCDE'[k] + '</i>' + esc(o[0]) + '</button>'; }).join('') + '</div><div id="sq-fb" aria-live="polite"></div>';
+      $app.querySelectorAll('.sim-op').forEach(function (b) {
+        b.onclick = function () {
+          var k = +b.getAttribute('data-k'), certo = ops[k][1];
+          if (certo) acertos++;
+          $app.querySelectorAll('.sim-op').forEach(function (x, j) { x.disabled = true; if (ops[j][1]) x.classList.add('certo'); });
+          if (!certo) b.classList.add('errado');
+          try { navigator.vibrate && navigator.vibrate(certo ? 12 : [20, 40, 20]); } catch (e) { /* ok */ }
+          var fb = document.getElementById('sq-fb');
+          fb.innerHTML = '<div class="sim-fb ' + (certo ? 'ok' : 'bad') + '"><b>' + (certo ? '✅ Correto' : '❌ Não é essa') + '</b><p>' + esc(q[3]) + '</p></div><button type="button" class="btn" id="sq-prox">' + (i + 1 < ordem.length ? 'Próxima ›' : 'Ver resultado') + '</button>';
+          var px = document.getElementById('sq-prox'); px.focus(); px.onclick = function () { i++; tela(); window.scrollTo(0, 0); };
+        };
+      });
+    }
+    tela();
+  }
+
+  function viewSimCaso(id) {
+    var c = SIM.CASOS.filter(function (x) { return x.id === id; })[0]; if (!c) return viewNotFound();
+    var a = simArea(c.area);
+    setHeader('Caso · ' + c.nome, true);
+    var i = 0, acertos = 0, sinais = c.sinais;
+    function tela() {
+      if (i >= c.etapas.length) {
+        var n = SIM.nota(acertos, c.etapas.length), r = simSalvar('casos', c.id, acertos, c.etapas.length), idx = SIM.CASOS.indexOf(c), prox = SIM.CASOS[(idx + 1) % SIM.CASOS.length];
+        $app.innerHTML = '<div class="sim-fim"><div class="sim-fim-n">' + n.pct + '%</div><b>' + esc(n.conceito) + '</b><small>' + acertos + ' de ' + c.etapas.length + ' decisões certas na 1ª tentativa · melhor ' + r.best + '%</small></div>' +
+          '<div class="sec"><h3>📌 Pontos-chave</h3><ul>' + c.pontos.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul><p class="note">Fonte: ' + esc(c.fonte) + '</p></div>' +
+          '<div class="ref-btns"><button type="button" class="btn" id="sc-de-novo">↺ Refazer</button><a class="btn ghost" href="#/sim/caso/' + prox.id + '">Próximo caso: ' + esc(prox.nome) + ' ›</a></div>' +
+          '<p class="note">Revisar a conduta no app: <a href="' + esc(c.link) + '">abrir a referência</a> (sai da área de simulação).</p>';
+        document.getElementById('sc-de-novo').onclick = function () { i = 0; acertos = 0; sinais = c.sinais; tela(); };
+        return;
+      }
+      var e = c.etapas[i], tentou = false, ops = SIM.embaralhar(e.opcoes);
+      if (e.sinais) sinais = e.sinais;
+      $app.innerHTML = '<div class="sim-caso-top" style="--c:' + a[3] + '"><span class="sim-item-ic">' + c.icon + '</span><span><small>' + a[1] + ' ' + esc(a[2]) + '</small><b>' + esc(c.nome) + '</b></span></div>' +
+        '<div class="sim-passo"><span>Etapa ' + (i + 1) + ' de ' + c.etapas.length + '</span><span>✅ ' + acertos + '</span></div><div class="sim-barra"><i style="width:' + (i / c.etapas.length * 100) + '%"></i></div>' +
+        simSinais(sinais) + '<p class="sim-cena">' + esc(e.texto) + '</p><h3 class="sim-perg">' + esc(e.pergunta) + '</h3>' +
+        '<div class="sim-ops" role="group" aria-label="Decisões">' + ops.map(function (o, k) { return '<button type="button" class="sim-op" data-k="' + k + '"><i>' + 'ABCDE'[k] + '</i>' + esc(o[0]) + '</button>'; }).join('') + '</div><div id="sc-fb" aria-live="polite"></div>';
+      $app.querySelectorAll('.sim-op').forEach(function (b) {
+        b.onclick = function () {
+          var o = ops[+b.getAttribute('data-k')], fb = document.getElementById('sc-fb');
+          if (o[1]) {
+            if (!tentou) acertos++;
+            $app.querySelectorAll('.sim-op').forEach(function (x) { x.disabled = true; }); b.classList.add('certo');
+            fb.innerHTML = '<div class="sim-fb ok"><b>✅ Boa decisão' + (tentou ? ' (na 2ª tentativa)' : '') + '</b><p>' + esc(o[2]) + '</p></div><button type="button" class="btn" id="sc-prox">' + (i + 1 < c.etapas.length ? 'Continuar ›' : 'Ver o desfecho') + '</button>';
+            var px = document.getElementById('sc-prox'); px.focus(); px.onclick = function () { i++; tela(); window.scrollTo(0, 0); };
+          } else {
+            tentou = true; b.disabled = true; b.classList.add('errado');
+            fb.innerHTML = '<div class="sim-fb bad"><b>❌ Repense</b><p>' + esc(o[2]) + '</p><small>Escolha outra opção.</small></div>';
+          }
+          try { navigator.vibrate && navigator.vibrate(o[1] ? 12 : [20, 40, 20]); } catch (er) { /* ok */ }
+        };
+      });
+    }
+    tela();
   }
 
   // ---------------- Assistente: ventilação inicial + medicações ----------------
@@ -2566,7 +2738,7 @@
   // Diálogos: guarda quem abriu, prende Tab/Shift+Tab dentro, deixa o fundo inerte e devolve o foco ao fechar
   function prenderFoco(box) {
     var antes = document.activeElement;
-    var fundo = [document.querySelector('.topbar'), $app, document.querySelector('.tabbar')].filter(Boolean);
+    var fundo = [document.querySelector('.topbar'), $app].concat([].slice.call(document.querySelectorAll('.tabbar'))).filter(Boolean);
     fundo.forEach(function (el) { el.inert = true; el.setAttribute('aria-hidden', 'true'); });
     function tab(e) {
       if (e.key !== 'Tab') return;
@@ -4508,7 +4680,7 @@
       var btn = this;
       ask({ titulo: 'Apagar dados', msg: 'Apagar os dados do paciente, registros, agenda, SBAR, avaliações, PCR, favoritos e preferências deste aparelho? As maletas serão mantidas.', ok: 'Apagar', perigo: true }).then(function (sim) {
         if (!sim) return;
-        var CHAVES = ['favs', 'fabAcoes', 'fabMostrar', 'menuFechadas', 'recentes', 'paciente', 'registro', 'peso', 'plantao', 'plantaoDia', 'plantaoAviso', 'sbar', 'sbarAtual', 'escHist', 'pcr', 'scanHist',
+        var CHAVES = ['favs', 'simProg', 'simFiltro', 'fabAcoes', 'fabMostrar', 'menuFechadas', 'recentes', 'paciente', 'registro', 'peso', 'plantao', 'plantaoDia', 'plantaoAviso', 'sbar', 'sbarAtual', 'escHist', 'pcr', 'scanHist',
           'apPref', 'bulCat', 'bulTipo', 'bulLetra', 'drugTab', 'confFiltro', 'amEstado', 'conferente', 'sri', 'sriConc', 'sriSeq'];
         var falhas = CHAVES.filter(function (k) { return !store.del(k); });
         if (falhas.length) { toast('Não foi possível apagar tudo (' + falhas.join(', ') + '). Tente de novo.', true); return; }
@@ -4548,7 +4720,6 @@
         ['#/escala-historico', '🗂️', 'Avaliações salvas'], ['#/laboratorio', '🧪', 'Valores laboratoriais']]],
       ['cuid', '📑', 'Protocolos e cuidado', [['#/protocolos', '📑', 'Protocolos'], ['#/pops', '📘', 'POPs de enfermagem'], ['#/processo-enfermagem', '🧾', 'Processo de Enfermagem']].concat(MOD.MODULOS.map(function (m) { return ['#/modulo/' + m.id, m.icon, m.nome]; }))],
       ['plant', '🩺', 'Plantão', [['#/turno', '🩺', 'Painel do plantão'], ['#/plantao', '🗓️', 'Agenda de medicações'], ['#/sbar', '📝', 'Passagem de plantão (SBAR)'], ['#/atender', '🏠', 'Atendimento / administração'], ['#/maletas', '🧰', 'Minhas maletas']]],
-      ['estudo', '🎓', 'Simulação e treino (estudo)', [['#/simuladores', '🎓', 'Central de simulação'], ['#/ventilador', '🫁', 'Simulador de ventilação mecânica'], ['#/monitor', '📈', 'Simulador de monitor cardíaco'], ['#/treino/ritmo', '📈', 'Treino: identifique o ritmo'], ['#/treino/gaso', '🧪', 'Treino: casos de gasometria'], ['#/treino/calculo', '🧮', 'Treino: cálculo rápido'], ['#/treino', '🏆', 'Placar do treino']]],
       ['app', '⚙️', 'Personalizar e app', [['#/favoritos', '★', 'Meus favoritos'], ['#/botao-emergencia', '🎛️', 'Personalizar botão de emergência'], ['#/instituicao', '🏥', 'Protocolos da instituição'], ['#/conteudo', '🛡️', 'Conteúdo, revisão e fontes'],
         ['#/ferramentas', '🛠️', 'Ferramentas'], ['#/sobre', 'ⓘ', 'Sobre, backup e dados']]]
     ];
@@ -4573,6 +4744,7 @@
       '<svg class="gav-ecg" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14 H110 l4 -3 l4 3 H130 l3 -12 l5 20 l3 -10 l2 2 H160 l6 -4 l6 4 H300"/></svg>' +
       '<div class="gav-busca"><input id="gav-q" type="search" placeholder="Filtrar o menu…" aria-label="Filtrar o menu" autocomplete="off"></div>' +
       '<div class="gav-corpo">' +
+        '<a class="gav-sim" href="#/simuladores" data-busca="simulacao treino simulador caso quiz estudo"><span class="sim-tag">SIMULAÇÃO</span><b>🎓 Simulação e treino</b><small>Área separada de estudo: simuladores, casos clínicos e quiz de ' + SIM.AREAS.length + ' áreas</small></a>' +
         '<div class="gav-sec gav-fav"><div class="gav-h"><span>★ Favoritos</span><a href="#/favoritos" class="gav-mais">editar</a></div>' +
           (fe.length ? fe.slice(0, 8).map(function (e) { return item([e.href, e.icon, e.title]); }).join('') : '<p class="gav-vazio">Toque na ☆ de qualquer tela para fixar aqui.</p>') + '</div>' +
         menuSecoes().map(function (s) {
@@ -4599,6 +4771,7 @@
         var n = 0; s.querySelectorAll('.gav-i').forEach(function (a) { var v = !t || a.getAttribute('data-busca').indexOf(t) >= 0; a.hidden = !v; if (v) n++; });
         s.hidden = !!t && !n; if (t && s.tagName === 'DETAILS') s.open = true;
       });
+      var gs = g.querySelector('.gav-sim'); if (gs) gs.hidden = !!t && gs.getAttribute('data-busca').indexOf(t) < 0;
     };
     var at = g.querySelector('.gav-i.atual'); (at || g.querySelector('.gav-x')).focus({ preventScroll: true });
     if (at && at.scrollIntoView) at.scrollIntoView({ block: 'center' });
@@ -4615,7 +4788,7 @@
   function chaveFavRota(parts) {
     var k = { uti: 'view:uti', emergencia: 'view:emergencia', codigos: 'view:codigos', pops: 'view:pops', escalas: 'view:escalas', turno: 'view:turno', calculadoras: 'view:calculadoras', drogas: 'view:drogas',
       protocolos: 'view:protocolos', maletas: parts[1] ? '' : 'view:maletas', plantao: 'view:plantao', sbar: 'view:sbar', laboratorio: 'view:lab', ecg: 'view:ecg', gasometria: 'view:gaso', queimados: 'view:queim',
-      monitor: 'view:monitor', treino: parts[1] ? '' : 'view:treino', simuladores: 'view:sims', ventilador: 'view:vent', 'assistente-vm': 'view:avm', pcr: 'view:pcr', sri: 'view:sri', 'emergencia-ped': 'view:emergped', antimicrobianos: 'view:antimicrobianos',
+      monitor: 'view:monitor', treino: parts[1] ? '' : 'view:treino', simuladores: 'view:sims', sim: parts[1] === 'caso' && parts[2] ? 'simcaso:' + parts[2] : parts[1] === 'quiz' && parts[2] ? 'simquiz:' + parts[2] : '', ventilador: 'view:vent', 'assistente-vm': 'view:avm', pcr: 'view:pcr', sri: 'view:sri', 'emergencia-ped': 'view:emergped', antimicrobianos: 'view:antimicrobianos',
       compatibilidade: 'view:compat', hipodermoclise: 'view:hipo', scanner: 'view:scanner', classes: 'view:classes', 'processo-enfermagem': 'view:pe', codigo: parts[1] ? 'cod:' + parts[1] : '',
       maleta: parts[1] && !parts[2] ? 'maleta:' + parts[1] : '', infusao: 'view:infusao' }[parts[0]];
     return k || '';
@@ -4791,6 +4964,8 @@
       case 'conteudo': viewConteudo(); break;
       case 'uti': viewUTI(); break;
       case 'simuladores': viewSimuladores(); break;
+      case 'sim': viewSim(parts[1], parts[2]); break;
+      case 'sair-simulacao': { var vf = '#/'; try { vf = sessionStorage.getItem('enfcalc.foraSim') || '#/'; } catch (e) { /* ok */ } location.replace(vf); return; }
       case 'assistente-vm': viewAssistenteVM(); break;
       case 'ventilador': viewVentilador(); break;
       case 'codigos': viewCodigos(); break;
@@ -4818,7 +4993,9 @@
     }
     acessibilidade();
     atualizaEstrela(parts);
-    document.body.classList.toggle('modo-sim', /^(simuladores|ventilador|monitor|treino)$/.test(parts[0]));
+    var emSim = /^(simuladores|sim|ventilador|monitor|treino)$/.test(parts[0]);
+    document.body.classList.toggle('modo-sim', emSim);
+    if (!emSim) try { sessionStorage.setItem('enfcalc.foraSim', location.hash || '#/'); } catch (e) { /* ok */ }
   }
 
   // validação visual de todo campo numérico do app

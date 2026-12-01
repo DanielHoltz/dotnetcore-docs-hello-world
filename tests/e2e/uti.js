@@ -10,14 +10,14 @@ const path = require('path');
   const txt = async (s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' ').trim();
 
   await p.goto(base + '#/'); await p.waitForTimeout(400);
-  const tabs = await p.$$eval('.tabbar a', as => as.map(a => [a.textContent.trim(), a.getBoundingClientRect().width]));
+  const tabs = await p.$$eval('.tabbar:not(.sim-tabbar) a', as => as.map(a => [a.textContent.trim(), a.getBoundingClientRect().width]));
   ok('Barra com 7 abas incluindo UTI e Favoritos', tabs.length === 7 && tabs.some(t => /UTI/.test(t[0])), tabs.map(t => t[0] + ':' + Math.round(t[1])).join(' '));
-  const ov0 = await p.evaluate(() => [...document.querySelectorAll('.tabbar a')].some(a => a.scrollWidth > a.clientWidth + 1));
+  const ov0 = await p.evaluate(() => [...document.querySelectorAll('.tabbar:not(.sim-tabbar) a')].some(a => a.scrollWidth > a.clientWidth + 1));
   ok('Rótulos da barra cabem no celular', !ov0);
   await p.click('.tabbar a[href="#/uti"]'); await p.waitForTimeout(400);
   ok('Aba UTI ativa só com ferramentas do plantão', /active/.test(await p.$eval('.tabbar a[href="#/uti"]', a => a.className)) && (await p.$$('.tile')).length === 4 &&
     !(await p.$('#app .tile[href="#/ventilador"], #app .tile[href="#/monitor"], #app .card[href="#/ventilador"]')));
-  ok('Simulação aparece separada, depois do divisor', !!(await p.$('.sim-divisor + .sim-banner[href="#/simuladores"]')));
+  ok('Simulação não fica anexada à aba UTI', !(await p.$('#app .sim-banner, #app .sim-divisor')));
   if (out) await p.screenshot({ path: path.join(out, 'v9-uti.png'), fullPage: true });
 
   await p.click('.uti-hero'); await p.waitForTimeout(300);

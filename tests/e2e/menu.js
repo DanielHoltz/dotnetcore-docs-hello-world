@@ -12,18 +12,18 @@ const path = require('path');
 
   await p.goto(base + '#/gasometria'); await p.waitForTimeout(900);
   // barra inferior com 7 abas sem cortar rótulos
-  const tabs = await p.$$eval('.tabbar a', as => as.map(a => a.textContent.trim()));
+  const tabs = await p.$$eval('.tabbar:not(.sim-tabbar) a', as => as.map(a => a.textContent.trim()));
   ok('Barra inferior com a aba Favoritos', tabs.length === 7 && tabs.some(t => /Favoritos/.test(t)), tabs.join(' | '));
   for (const w of [390, 360]) {
     await p.setViewportSize({ width: w, height: 800 });
-    ok('Rótulos da barra cabem em ' + w + ' px', !(await p.evaluate(() => [...document.querySelectorAll('.tabbar a')].some(a => a.scrollWidth > a.clientWidth + 1))));
+    ok('Rótulos da barra cabem em ' + w + ' px', !(await p.evaluate(() => [...document.querySelectorAll('.tabbar:not(.sim-tabbar) a')].some(a => a.scrollWidth > a.clientWidth + 1))));
   }
   await p.setViewportSize({ width: 390, height: 844 });
 
   // menu lateral
   await p.click('#btn-menu'); await p.waitForTimeout(450);
   const n = await p.$$eval('#gaveta .gav-i', a => a.length), secs = await p.$$eval('#gaveta .gav-sec', s => s.length);
-  ok('Menu lateral abre com muitas opções', n >= 55 && secs >= 9, n + ' itens em ' + secs + ' seções');
+  ok('Menu lateral abre com muitas opções', n >= 45 && secs >= 8, n + ' itens em ' + secs + ' seções');
   ok('Tela atual destacada no menu', (await p.$eval('#gaveta .gav-i.atual', a => a.getAttribute('href'))) === '#/gasometria');
   ok('Foco preso no menu (fundo inerte)', await p.$eval('#app', a => a.inert === true));
   await shot('v12-menu');

@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
   var EDITORIAL = {
-    versao: '2026.12.5',
+    versao: '2026.12.6',
     data: '2026-12-01',
     contato: '',
     conselho: [
@@ -19,6 +19,7 @@
       'Correções são registradas no histórico com data e versão do conteúdo.', 'Relatos de erro enviados pelo app são triados pelo conselho; erros de dose têm prioridade máxima e são corrigidos e comunicados.',
       'Revisão completa periódica (sugestão: anual) e sempre que uma diretriz de referência for atualizada.'],
     historico: [
+      ['2026-12-01', '2026.12.6', 'Simulação e treino como área separada com menu próprio: simuladores, 12 casos clínicos interativos, quiz de 10 áreas (60 questões com explicação e fonte), progresso por área. Material de estudo — pendente de revisão do conselho editorial.'],
       ['2026-12-01', '2026.12.5', 'Simuladores e treino separados das ferramentas do plantão: área própria de Simulação e treino com visual e faixa de identificação; UTI, emergência, tela inicial e menu só com ferramentas para o paciente real.'],
       ['2026-12-01', '2026.12.4', 'Menu lateral com todas as seções e filtro; aba Favoritos com estrela em qualquer tela, ordem personalizada e sugestões de urgência; botão de emergência personalizável (até 10 ações, ordem, destaque e ocultar).'],
       ['2026-12-01', '2026.12.3', 'Foco em urgência e emergência: abertura e carregamentos com traçado de ECG animado, QRS nas trocas de tela, transições por direção, botão de emergência flutuante com 8 atalhos e faixa de códigos na tela inicial.'],

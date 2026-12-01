@@ -115,7 +115,7 @@
   fab.addEventListener('click', function () { if (fab.classList.contains('aberto')) fecharFab(); else abrirFab(); });
   fundo.addEventListener('click', fecharFab);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && fab.classList.contains('aberto')) { fecharFab(); fab.focus(); } });
-  function atualizaFab() { var h = location.hash || '#/', ocultar = /^#\/(pcr|codigo\/)/.test(h), off = !mostrar(); [fab, menu, fundo].forEach(function (el) { el.classList.toggle('fab-oculto', ocultar); el.classList.toggle('fab-off', off); }); }
+  function atualizaFab() { var h = location.hash || '#/', ocultar = /^#\/(pcr|codigo\/|simuladores|sim\/|ventilador|monitor|treino)/.test(h), off = !mostrar(); [fab, menu, fundo].forEach(function (el) { el.classList.toggle('fab-oculto', ocultar); el.classList.toggle('fab-off', off); }); }
   window.addEventListener('enfcalc:fab', function () { montarMenu(); atualizaFab(); });
   atualizaFab();
 
