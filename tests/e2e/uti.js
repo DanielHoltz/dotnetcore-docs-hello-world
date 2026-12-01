@@ -10,9 +10,9 @@ const path = require('path');
   const txt = async (s) => ((await p.textContent(s)) || '').replace(/\s+/g, ' ').trim();
 
   await p.goto(base + '#/'); await p.waitForTimeout(400);
-  const tabs = await p.$$eval('.tabbar:not(.sim-tabbar) a', as => as.map(a => [a.textContent.trim(), a.getBoundingClientRect().width]));
+  const tabs = await p.$$eval('.tabbar:not(.sim-tabbar) a:not(.nav-extra)', as => as.map(a => [a.textContent.trim(), a.getBoundingClientRect().width]));
   ok('Barra com 7 abas incluindo UTI e Favoritos', tabs.length === 7 && tabs.some(t => /UTI/.test(t[0])), tabs.map(t => t[0] + ':' + Math.round(t[1])).join(' '));
-  const ov0 = await p.evaluate(() => [...document.querySelectorAll('.tabbar:not(.sim-tabbar) a')].some(a => a.scrollWidth > a.clientWidth + 1));
+  const ov0 = await p.evaluate(() => [...document.querySelectorAll('.tabbar:not(.sim-tabbar) a:not(.nav-extra)')].some(a => a.scrollWidth > a.clientWidth + 1));
   ok('Rótulos da barra cabem no celular', !ov0);
   await p.click('.tabbar a[href="#/uti"]'); await p.waitForTimeout(400);
   ok('Aba UTI ativa só com ferramentas do plantão', /active/.test(await p.$eval('.tabbar a[href="#/uti"]', a => a.className)) && (await p.$$('.tile')).length === 4 &&

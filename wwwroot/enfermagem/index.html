@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>EnfCalc — Calculadora de Enfermagem</title>
-  <meta name="description" content="Calculadora de enfermagem: gotejamento, diluições, drogas vasoativas, regra de três, transformação de soro, eletrólitos e escalas clínicas.">
+  <title>EnfCalc — Enfermagem: prática, informação e estudo</title>
+  <meta name="description" content="Plataforma de enfermagem: cálculos e ferramentas de plantão, bulário e protocolos, base técnico-científica, fórmulas, simulação e estudo. Funciona offline.">
   <meta name="theme-color" content="#0f766e">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -27,7 +27,7 @@
   </header>
 
   <div id="sr-rota" class="sr-only" role="status" aria-live="polite"></div>
-  <div id="splash" class="splash" aria-hidden="true"><div class="splash-in"><svg class="splash-ecg" viewBox="0 0 300 80" preserveAspectRatio="none"><path class="splash-trilha" d="M0 50 H95 l6 -5 l6 5 H125 l5 -40 l8 64 l6 -34 l4 10 H175 l10 -9 l10 9 H300"/><path class="splash-linha" d="M0 50 H95 l6 -5 l6 5 H125 l5 -40 l8 64 l6 -34 l4 10 H175 l10 -9 l10 9 H300"/></svg><div class="splash-logo">✚ EnfCalc</div><div class="splash-sub">urgência · emergência · UTI</div></div></div>
+  <div id="splash" class="splash" aria-hidden="true"><div class="splash-in"><svg class="splash-ecg" viewBox="0 0 300 80" preserveAspectRatio="none"><path class="splash-trilha" d="M0 50 H95 l6 -5 l6 5 H125 l5 -40 l8 64 l6 -34 l4 10 H175 l10 -9 l10 9 H300"/><path class="splash-linha" d="M0 50 H95 l6 -5 l6 5 H125 l5 -40 l8 64 l6 -34 l4 10 H175 l10 -9 l10 9 H300"/></svg><div class="splash-logo">✚ EnfCalc</div><div class="splash-sub">prática · informação · estudo</div></div></div>
   <main id="app" class="container" aria-busy="true"></main>
 
   <nav class="tabbar" aria-label="Navegação principal">
@@ -38,6 +38,12 @@
     <a href="#/protocolos" data-route="#/protocolo #/emergencia #/modulo #/pcr #/sri #/codigo #/ciencia"><span>📑</span>Protocolos</a>
     <a href="#/uti" data-route="#/uti #/assistente-vm #/gasometria #/queimados"><span>🫁</span>UTI</a>
     <a href="#/turno" data-route="#/turno #/plantao #/sbar #/scanner #/malet #/atender #/compatibilidade #/hipodermoclise"><span>🩺</span>Plantão</a>
+    <span class="nav-g" data-g="pratica" aria-hidden="true">Prática</span>
+    <span class="nav-g" data-g="info" aria-hidden="true">Informação</span>
+    <span class="nav-g" data-g="estudo" aria-hidden="true">Conhecimento e estudo</span>
+    <a href="#/ciencia" data-route="#/ciencia" class="nav-extra"><span>🔬</span>Base científica</a>
+    <a href="#/ciencia/formulas" data-route="#/ciencia/formula" class="nav-extra"><span>🧮</span>Fórmulas</a>
+    <a href="#/simuladores" data-route="#/simuladores" class="nav-extra"><span>🎓</span>Simulação</a>
   </nav>
 
   <nav class="tabbar sim-tabbar" aria-label="Simulação e treino">
@@ -52,7 +58,7 @@
 <div id="disclaimer-modal" class="modal" hidden>
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mtitle">
       <h2 id="mtitle">Antes de começar</h2>
-      <p>O EnfCalc é uma ferramenta de <b>apoio</b> aos cálculos de enfermagem. Ele não substitui a prescrição médica, a bula do fabricante, os protocolos da sua instituição nem o seu julgamento clínico.</p>
+      <p>O EnfCalc é uma plataforma de <b>apoio à prática, informação e estudo</b> em enfermagem. Ele não substitui a prescrição médica, a bula do fabricante, os protocolos da sua instituição nem o seu julgamento clínico.</p>
       <p>Confira sempre os resultados e faça dupla checagem de medicamentos de alta vigilância.</p>
       <button id="btn-aceite" class="btn">Entendi</button>
     </div>

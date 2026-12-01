@@ -12,11 +12,11 @@ const path = require('path');
 
   await p.goto(base + '#/gasometria'); await p.waitForTimeout(900);
   // barra inferior com 7 abas sem cortar rótulos
-  const tabs = await p.$$eval('.tabbar:not(.sim-tabbar) a', as => as.map(a => a.textContent.trim()));
+  const tabs = await p.$$eval('.tabbar:not(.sim-tabbar) a:not(.nav-extra)', as => as.map(a => a.textContent.trim()));
   ok('Barra inferior com a aba Favoritos', tabs.length === 7 && tabs.some(t => /Favoritos/.test(t)), tabs.join(' | '));
   for (const w of [390, 360]) {
     await p.setViewportSize({ width: w, height: 800 });
-    ok('Rótulos da barra cabem em ' + w + ' px', !(await p.evaluate(() => [...document.querySelectorAll('.tabbar:not(.sim-tabbar) a')].some(a => a.scrollWidth > a.clientWidth + 1))));
+    ok('Rótulos da barra cabem em ' + w + ' px', !(await p.evaluate(() => [...document.querySelectorAll('.tabbar:not(.sim-tabbar) a:not(.nav-extra)')].some(a => a.scrollWidth > a.clientWidth + 1))));
   }
   await p.setViewportSize({ width: 390, height: 844 });
 

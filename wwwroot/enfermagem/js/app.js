@@ -761,7 +761,7 @@
   function setHeader(title, back) {
     $title.textContent = title;
     $back.hidden = !back;
-    document.title = title === 'EnfCalc' ? 'EnfCalc — Calculadora de Enfermagem' : title + ' · EnfCalc';
+    document.title = title === 'EnfCalc' ? 'EnfCalc — Enfermagem: prática, informação e estudo' : title + ' · EnfCalc';
     var anun = document.getElementById('sr-rota'); if (anun && anun.textContent !== title) anun.textContent = title;
     var pcrSt = store.get('pcr', null), pb = document.getElementById('pcr-btn');
     if (pb) pb.classList.toggle('on', !!(pcrSt && pcrSt.inicio && !pcrSt.fim));
@@ -772,6 +772,8 @@
       a.classList.toggle('active', ativo);
       if (ativo) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+    var largo = window.matchMedia && matchMedia('(min-width: 760px)').matches;
+    if (largo && document.querySelector('.tabbar a.nav-extra.active')) document.querySelectorAll('.tabbar a.active:not(.nav-extra)').forEach(function (a) { a.classList.remove('active'); a.removeAttribute('aria-current'); });
   }
 
   // Acessibilidade aplicada após cada tela: grupos de opções com rótulo e seletores de unidade com nome do campo
@@ -1015,6 +1017,28 @@
   }
 
   // ---- Início: organizado por tarefa ----
+  // ---- início: pilares da plataforma e destaques do dia ----
+  function homePilares(nDrog) {
+    var CI2 = window.Ciencia, S2 = window.Simulacao;
+    var P = [
+      ['pratica', '🩺', 'Prática', 'Ferramentas de plantão e beira-leito', CALCS.length + 2 + ' cálculos · PCR · códigos', [['#/calculadoras', 'Cálculos'], ['#/turno', 'Plantão'], ['#/uti', 'UTI'], ['#/codigos', 'Códigos']], '#/turno'],
+      ['info', '📖', 'Informação', 'Consulta rápida e confiável', nDrog + ' medicamentos · ' + PR.PROTOCOLOS.length + ' protocolos', [['#/drogas', 'Bulário'], ['#/protocolos', 'Protocolos'], ['#/escalas', 'Escalas'], ['#/pops', 'POPs']], '#/drogas'],
+      ['conhec', '🔬', 'Conhecimento', 'Fisiologia, fisiopatologia e o porquê', CI2.TEMAS.length + ' temas · ' + CI2.FORMULAS.length + ' fórmulas', [['#/ciencia', 'Temas'], ['#/ciencia/formulas', 'Fórmulas'], ['#/ciencia/glossario', 'Glossário'], ['#/laboratorio', 'Exames']], '#/ciencia'],
+      ['estudo', '🎓', 'Estudo', 'Simulação, casos e quiz', S2.CASOS.length + ' casos · ' + S2.AREAS.reduce(function (t, a) { return t + S2.QUIZ[a[0]].q.length; }, 0) + ' questões', [['#/simuladores', 'Início'], ['#/sim/casos', 'Casos'], ['#/sim/quiz', 'Quiz'], ['#/ventilador', 'Ventilador']], '#/simuladores']
+    ];
+    return '<div class="pilares">' + P.map(function (p) {
+      return '<section class="pilar pilar-' + p[0] + '"><a class="pilar-top" href="' + p[6] + '"><span class="pilar-ic">' + p[1] + '</span><span class="pilar-t"><b>' + p[2] + '</b><small>' + esc(p[3]) + '</small></span><span class="chev">›</span></a>' +
+        '<p class="pilar-n">' + esc(p[4]) + '</p><div class="pilar-links">' + p[5].map(function (l) { return '<a href="' + l[0] + '">' + esc(l[1]) + '</a>'; }).join('') + '</div></section>';
+    }).join('') + '</div>';
+  }
+  function homeDoDia() {
+    var CI2 = window.Ciencia, S2 = window.Simulacao, d = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
+    var t = CI2.TEMAS[d % CI2.TEMAS.length], c = S2.CASOS[d % S2.CASOS.length], f = CI2.FORMULAS[d % CI2.FORMULAS.length];
+    return '<section class="dia" aria-label="Para hoje"><div class="dia-cab"><span class="ci-tag">HOJE</span><b>Para estudar em 5 minutos</b></div>' +
+      '<a class="dia-i" href="#/ciencia/tema/' + t.id + '"><span class="dia-ic">' + t.icon + '</span><span><small>Tema do dia</small><b>' + esc(t.nome) + '</b><i>' + esc(t.fundamentos[0]) + '</i></span></a>' +
+      '<a class="dia-i" href="#/sim/caso/' + c.id + '"><span class="dia-ic">' + c.icon + '</span><span><small>Caso clínico do dia</small><b>' + esc(c.nome) + '</b><i>' + esc(c.resumo) + '</i></span></a>' +
+      '<a class="dia-i" href="#/ciencia/formula/' + f.id + '"><span class="dia-ic">🧮</span><span><small>Fórmula do dia</small><b>' + esc(f.nome) + '</b><i class="mono">' + esc(f.expr) + '</i></span></a></section>';
+  }
   function saudacao() { var h = new Date().getHours(); return h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; }
   function qa(href, ic, t, cls) { return '<a class="qa-b ' + (cls || '') + '" href="' + href + '"><span class="qa-ic">' + ic + '</span>' + esc(t) + '</a>'; }
   function tileG(href, ic, t, d, cor) { return '<a class="tile" href="' + href + '" style="--c:' + cor + '"><span class="tile-ic">' + ic + '</span><b>' + esc(t) + '</b><small>' + esc(d) + '</small></a>'; }
@@ -1045,15 +1069,16 @@
     $app.innerHTML =
       '<section class="home-hero"><svg class="ecg" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 H170 l10 -4 l8 4 H220 l8 -26 l10 48 l9 -30 l6 8 H330 l12 -6 l10 6 H600"/></svg>' +
         '<div class="hh-top"><span id="hh-status" class="hh-status on" role="status" aria-live="polite">Online</span><span class="hh-clock" id="hh-clock">--:--</span></div>' +
-        (loadInst() ? '<p class="hh-inst">🏥 ' + esc(loadInst().nome) + '</p>' : '') + '<p class="hh-data">' + esc(hoje) + '</p><h2 class="hh-t">' + saudacao() + '! O que você precisa agora?</h2>' +
+        (loadInst() ? '<p class="hh-inst">🏥 ' + esc(loadInst().nome) + '</p>' : '') + '<p class="hh-data">' + esc(hoje) + '</p><h2 class="hh-t">' + saudacao() + '! O que você precisa agora?</h2><p class="hh-sub">Prática, informação e estudo em enfermagem — em um só lugar.</p>' +
         '<button type="button" class="hh-search" id="hh-search"><span>🔍</span><span class="hh-ph">Medicamento, nome comercial, cálculo, protocolo…</span><kbd>/</kbd></button>' +
         (function () { var cs = store.get('codigos', {}); return '<div class="emerg-strip" aria-label="Emergência">' + [['#/pcr', '🚨', 'PCR', 'pcr'], ['#/codigo/sepse', '🦠', 'Sepse', 'sepse'], ['#/codigo/avc', '🧠', 'AVC', 'avc'], ['#/codigo/iam', '❤️', 'IAM', 'iam'], ['#/codigo/trauma', '🚑', 'Trauma', 'trauma']].map(function (x) {
           var at = x[3] === 'pcr' ? (function () { var p = store.get('pcr', null); return p && p.inicio && !p.fim; })() : (cs[x[3]] && cs[x[3]].inicio && !cs[x[3]].fim);
           return '<a href="' + x[0] + '"' + (at ? ' class="ativo"' : '') + '><span>' + x[1] + '</span>' + x[2] + '</a>'; }).join('') + '</div>'; })() +
         '<div class="hh-stats"><span><b data-count="' + (D.DRUGS.length + BX.EXTRAS.length + CT.total) + '">' + nDrog + '</b> medicamentos</span><span><b data-count="' + PR.PROTOCOLOS.length + '">' + PR.PROTOCOLOS.length + '</b> protocolos</span><span><b data-count="' + D.SCALES.length + '">' + D.SCALES.length + '</b> escalas</span><span><b data-count="' + (CALCS.length + 2) + '">' + (CALCS.length + 2) + '</b> cálculos</span></div></section>' +
       '<div id="search-res"></div>' +
-      '<div id="home-main">' +
+      '<div id="home-main" class="home-grid"><div class="home-col">' +
       '<div class="qa">' + qa('#/pcr', '🚨', 'PCR', 'qa-red') + qa('#/maleta/lib/atender', '👤', 'Atender') + qa('#/codigos', '⏱️', 'Códigos', 'qa-red') + qa('#/uti', '🫁', 'UTI') + '</div>' +
+      secT('Explore o EnfCalc') + homePilares(nDrog) +
       secT('Meu plantão', '<a class="sec-a" href="#/turno">Ver tudo ›</a>') + painelTurno() +
       secT('Consultar') +
       '<div class="tiles">' +
@@ -1066,15 +1091,17 @@
         '<a class="pill" href="#/codigos">⏱️ Códigos</a><a class="pill" href="#/assistente-vm">🫁 Ventilação inicial</a><a class="pill" href="#/gasometria">🧪 Gasometria</a><a class="pill" href="#/queimados">🔥 Queimados</a><a class="pill" href="#/ciencia">📚 Base científica</a><a class="pill" href="#/ciencia/formulas">🧮 Fórmulas</a><a class="pill" href="#/antimicrobianos">🦠 Antibióticos e resistência</a><a class="pill" href="#/processo-enfermagem">🧾 Processo de Enfermagem</a><a class="pill" href="#/pops">📘 POPs</a><a class="pill" href="#/laboratorio">🧪 Exames</a><a class="pill" href="#/ecg">📈 ECG</a><a class="pill" href="#/classes">🧭 Classes</a><a class="pill" href="#/emergencia">🚑 Emergência</a><a class="pill" href="#/compatibilidade">🔗 Interações</a>' +
         '<a class="pill" href="#/hipodermoclise">💧 Hipodermóclise</a><a class="pill" href="#/sbar">📝 Passagem SBAR</a><a class="pill" href="#/ferramentas">⚙️ Mais</a>' +
       '</div>' +
-      simBanner() +
       secT('Por área de atuação') +
       '<div class="hscroll">' + MOD.MODULOS.map(function (m) {
         return '<a class="mod-c" href="#/modulo/' + m.id + '"><span class="mod-ic">' + m.icon + '</span><b>' + esc(m.nome) + '</b><small>' + esc(m.desc) + '</small></a>';
       }).join('') + '</div>' +
-      homeRecentes(entries) +
+      '</div><aside class="home-aside" aria-label="Destaques e atalhos pessoais">' +
+      homeDoDia() +
       (favEntries.length ? secT('★ Favoritos', '<a class="sec-link" href="#/favoritos">' + (favEntries.length > 6 ? 'ver todos (' + favEntries.length + ')' : 'organizar') + '</a>') + '<div class="list">' + favEntries.slice(0, 6).map(function (e) { return card(e.href, e.icon, e.title, e.desc); }).join('') + '</div>' : '') +
-      '<p class="disclaimer">Ferramenta de apoio. Confira sempre a prescrição, a bula e os protocolos da instituição. <a href="#/sobre">Sobre</a></p>' +
-      '</div>';
+      homeRecentes(entries) +
+      simBanner(true) +
+      '</aside></div>' +
+      '<p class="disclaimer">Plataforma de apoio à prática, informação e estudo. Confira sempre a prescrição, a bula e os protocolos da instituição. <a href="#/sobre">Sobre</a></p>';
 
     document.getElementById('hh-search').onclick = function () { abrirPaleta(); };
   }
