@@ -34,6 +34,24 @@ const path = require('path');
   await p.click('[data-med=midazolam]'); await p.click('[data-med=fentanil]'); await p.click('[data-med=rocuronio]'); await p.waitForTimeout(200);
   ok('Rocurônio sem sedativo gera alerta crítico', /SEM sedativo/.test(await txt('#avm-out')));
 
+  // VNI e alto fluxo
+  ok('SDRA: primeira escolha alto fluxo, aba aberta', /alto fluxo/i.test(await txt('.sup-escolha')) && !(await p.$eval('#pane-cnaf', x => x.hidden)));
+  await p.fill('#r-spo2', '92'); await p.fill('#r-fr', '30'); await p.waitForTimeout(200);
+  ok('Índice ROX calculado (FiO₂ 60%)', /5,11/.test(await txt('#r-out')));
+  if (out) await p.screenshot({ path: path.join(out, 'v10-cnaf.png'), fullPage: true });
+  await p.click('[data-cond=dpoc]'); await p.waitForTimeout(300);
+  ok('DPOC: primeira escolha BiPAP e aba VNI aberta', /BiPAP/.test(await txt('.sup-escolha')) && !(await p.$eval('#pane-vni', x => x.hidden)));
+  ok('VNI com IPAP/EPAP sugeridos', /IPAP/.test(await txt('#pane-vni')) && /12 cmH₂O/.test(await txt('#pane-vni')));
+  for (const [id, v] of [['h-fc', '125'], ['h-ph', '7,28'], ['h-gcs', '14'], ['h-pao2', '84'], ['h-fr', '36']]) await p.fill('#' + id, v);
+  await p.waitForTimeout(200);
+  ok('Campos de reavaliação sem estouro', !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)));
+  ok('HACOR calculado (alto risco)', /HACOR > 5/.test(await txt('#h-out')) && /12/.test(await txt('#h-out')));
+  if (out) await p.screenshot({ path: path.join(out, 'v10-vni.png'), fullPage: true });
+  await p.click('[data-cond=tce]'); await p.waitForTimeout(300);
+  ok('TCE: intubação como primeira escolha', /Intubação/.test(await txt('.sup-escolha')) && !(await p.$eval('#pane-invasiva', x => x.hidden)));
+  await p.click('[data-cond=sdra]'); await p.waitForTimeout(300);
+  await p.click('#tab-invasiva'); await p.waitForTimeout(100);
+
   await p.click('#avm-sim'); await p.waitForTimeout(800);
   ok('Abre o simulador com os parâmetros', (await p.evaluate(() => location.hash)) === '#/ventilador' && (await p.inputValue('#vm-vt')) === '400' && (await p.inputValue('#vm-peep')) === '10');
   ok('Ventilador dentro da aba UTI', /active/.test(await p.$eval('.tabbar a[href="#/uti"]', a => a.className)));

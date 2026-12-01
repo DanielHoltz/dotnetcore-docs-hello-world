@@ -71,3 +71,15 @@ test('assistente: alertas das combinações de medicamentos', () => {
   assert.doesNotMatch(t(['midazolam', 'fentanil', 'rocuronio']), /SEM sedativo/);
   Object.keys(U.MEDS_UTI).forEach(k => assert.ok(U.MEDS_UTI[k].alertas.length, k));
 });
+
+test('VNI e alto fluxo: escolha por condição, ROX e HACOR', () => {
+  Object.keys(U.CONDICOES).forEach(k => assert.ok(U.SUPORTE_COND[k] && /^(cnaf|bipap|cpap|iot)$/.test(U.SUPORTE_COND[k].escolha), k));
+  assert.strictEqual(U.SUPORTE_COND.dpoc.escolha, 'bipap'); assert.strictEqual(U.SUPORTE_COND.eap.escolha, 'cpap');
+  assert.strictEqual(U.SUPORTE_COND.sdra.escolha, 'cnaf'); assert.strictEqual(U.SUPORTE_COND.tce.escolha, 'iot');
+  const r = U.rox(92, 60, 30, 2); assert.ok(Math.abs(r.valor - 92 / 0.6 / 30) < 1e-9); assert.strictEqual(r.nivel, 'ok');
+  assert.strictEqual(U.rox(88, 100, 35, 6).nivel, 'bad');          // 2,51 < 3,47
+  assert.strictEqual(U.rox(90, 0.6, 32, 2).nivel, 'warn');          // 4,69
+  assert.strictEqual(U.hacor({ fc: 125, ph: 7.28, gcs: 14, pf: 140, fr: 36 }).valor, 12);
+  assert.strictEqual(U.hacor({ fc: 100, ph: 7.36, gcs: 15, pf: 250, fr: 24 }).valor, 0);
+  assert.strictEqual(U.hacor({ fc: 100, ph: 7.36, gcs: 15, pf: 250 }), null);
+});

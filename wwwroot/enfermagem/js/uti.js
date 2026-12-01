@@ -231,6 +231,8 @@
       notas: ['Nunca calcular volume pelo peso real.', 'Cabeceira elevada / proclive; PEEP mais alta para evitar atelectasia.'] },
     tce: { nome: 'TCE / hipertensão intracraniana', vt: 6, vtF: '6–8', fr: 16, frF: '14–20', ie: 2, peep: 5, peepF: '5–8', spo2: '≥ 94%', pulmao: 'normal',
       notas: ['PaCO₂ alvo 35–40 mmHg: evitar hiperventilação, exceto herniação iminente (temporária).', 'Evitar hipotensão (PAS ≥ 100–110) e hipóxia; cabeceira 30°, cabeça alinhada.'] },
+    eap: { nome: 'Edema agudo de pulmão cardiogênico', vt: 6, vtF: '6–8', fr: 16, frF: '14–18', ie: 2, peep: 8, peepF: '8–10', spo2: '92–96%', pulmao: 'normal',
+      notas: ['PEEP mais alta reduz o retorno venoso e a congestão; cuidado com hipotensão.', 'A VNI (CPAP/BiPAP) costuma evitar a intubação: ver a aba VNI.'] },
     acidose: { nome: 'Acidose metabólica grave (ex.: cetoacidose, choque)', vt: 7, vtF: '6–8', fr: 24, frF: '20–30', ie: 2, peep: 5, peepF: '5', spo2: '93–97%', pulmao: 'normal',
       notas: ['Manter a hiperventilação compensatória: volume-minuto próximo ao de antes da intubação.', 'Risco alto de piora da acidose e PCR durante a apneia da intubação.', 'Gasometria 20–30 min após ajustar.'] }
   };
@@ -299,9 +301,54 @@
     if (cond === 'sdra' && bnm) a.push(['info', 'SDRA grave com bloqueio: modo controlado, sem esforço respiratório; associar posição prona se P/F < 150.']);
     return a;
   }
+  // ======================= Suporte não invasivo: VNI e cateter nasal de alto fluxo =======================
+  // Fontes: ERS/ATS — Noninvasive ventilation in acute respiratory failure (2017); ERS — High-flow nasal cannula (2022);
+  // Diretrizes Brasileiras de Ventilação Mecânica (AMIB/SBPT 2013); Roca et al. (índice ROX, 2019); Duan et al. (HACOR, 2017).
+  var SUPORTE_COND = {
+    padrao: { escolha: 'cnaf', motivo: 'Hipoxemia sem hipercapnia: cateter de alto fluxo é a primeira opção não invasiva; VNI se houver esforço importante ou hipercapnia.' },
+    sdra: { escolha: 'cnaf', motivo: 'Insuficiência respiratória hipoxêmica (P/F 100–300): alto fluxo é preferível à VNI. Sem melhora em 1–2 h, ou P/F < 100, ou muito esforço: intubação sem atraso.' },
+    dpoc: { escolha: 'bipap', motivo: 'Exacerbação de DPOC com acidose respiratória (pH 7,25–7,35, PaCO₂ > 45): VNI com dois níveis de pressão é primeira linha e reduz intubação e mortalidade.' },
+    asma: { escolha: 'bipap', motivo: 'Asma grave: VNI pode ser tentada com cautela, em ambiente monitorizado e sem atrasar a intubação se não houver resposta rápida (evidência limitada).' },
+    obeso: { escolha: 'bipap', motivo: 'Obesidade com hipoventilação/hipercapnia: VNI com EPAP mais alta (8–10) para manter a via aérea aberta.' },
+    tce: { escolha: 'iot', motivo: 'Rebaixamento de consciência/TCE: VNI e alto fluxo NÃO são indicados quando a via aérea não está protegida — intubação.' },
+    acidose: { escolha: 'iot', motivo: 'Acidose metabólica grave: o suporte não invasivo não corrige a causa e a fadiga muscular é provável; avaliar intubação precoce (ou alto fluxo apenas como ponte com vigilância).' },
+    eap: { escolha: 'cpap', motivo: 'Edema agudo de pulmão cardiogênico: CPAP (ou BiPAP) é primeira linha, reduz o trabalho respiratório e a pré-carga; tratar a causa (diurético, vasodilatador).' }
+  };
+  var VNI = {
+    bipap: { nome: 'BiPAP (dois níveis de pressão)', inicial: [['IPAP', '10–12 cmH₂O'], ['EPAP', '5 cmH₂O'], ['Pressão de suporte (IPAP − EPAP)', '≥ 5 cmH₂O'], ['FiO₂', 'menor que mantenha o alvo de SpO₂'], ['Interface', 'máscara oronasal (aguda), tamanho correto']],
+      titulacao: ['Subir IPAP 2 cmH₂O a cada 5–10 min até VT 6–8 mL/kg (peso predito), FR < 25 e menor uso de musculatura acessória (IPAP máx. ≈ 20–25 cmH₂O).', 'Hipoxemia: subir EPAP (5 → 8–10) e FiO₂.', 'Hipercapnia: aumentar a pressão de suporte (IPAP − EPAP).', 'Vazamento: ajustar a máscara antes de subir pressões.'] },
+    cpap: { nome: 'CPAP (pressão contínua)', inicial: [['CPAP', '5–10 cmH₂O (começar com 5–8)'], ['FiO₂', 'menor que mantenha o alvo de SpO₂'], ['Interface', 'máscara oronasal ou facial total']],
+      titulacao: ['Subir 1–2 cmH₂O conforme a oxigenação e o desconforto, até ≈ 10–12 cmH₂O.', 'Hipercapnia associada: trocar para BiPAP.'] }
+  };
+  var VNI_CONTRA = ['Parada cardiorrespiratória ou necessidade de intubação imediata', 'Rebaixamento importante de consciência / incapacidade de proteger a via aérea', 'Instabilidade hemodinâmica grave ou arritmia instável', 'Vômitos, hemorragia digestiva alta, secreção abundante',
+    'Trauma ou cirurgia facial, obstrução de via aérea superior', 'Pneumotórax não drenado', 'Cirurgia recente de esôfago ou estômago (relativa)', 'Falta de colaboração / agitação intensa'];
+  var VNI_FALHA = ['pH em queda ou PaCO₂ subindo após 1–2 h', 'FR > 35 irpm ou esforço persistente', 'Piora da consciência', 'SpO₂ abaixo do alvo apesar do ajuste', 'Instabilidade hemodinâmica ou intolerância à máscara', 'HACOR > 5 após 1 h de VNI'];
+  var CNAF = { inicial: [['Fluxo', '40–60 L/min (iniciar em 50–60)'], ['FiO₂', 'iniciar alta (60–100%) e reduzir pelo alvo de SpO₂'], ['Temperatura', '37 °C (34 °C se desconforto)'], ['Cânula', 'calibre que ocupe até metade da narina']],
+    titulacao: ['Ajustar FiO₂ para SpO₂ 92–96% (88–92% em retentores de CO₂).', 'Aumentar o fluxo se FR/esforço altos (até 60 L/min).', 'Calcular o índice ROX em 2, 6 e 12 h.'],
+    desmame: ['Reduzir primeiro a FiO₂ até ≤ 40%.', 'Depois reduzir o fluxo 5–10 L/min a cada 1–2 h até 20–30 L/min.', 'Trocar para cateter nasal comum quando estável com FiO₂ ≤ 40% e fluxo ≤ 20–30 L/min.'],
+    obs: ['Pediatria: fluxo por peso conforme o protocolo da unidade.', 'Também usado na pré-oxigenação para intubação e no pós-extubação.'] };
+  // Índice ROX = (SpO₂/FiO₂)/FR — sucesso do alto fluxo
+  function rox(spo2, fio2, fr, horas) {
+    var f = fio2 > 1 ? fio2 / 100 : fio2;
+    if (!(spo2 > 0) || !(f > 0) || !(fr > 0)) return null;
+    var v = (spo2 / f) / fr, corte = horas >= 12 ? 3.85 : horas >= 6 ? 3.47 : 2.85;
+    return { valor: v, nivel: v >= 4.88 ? 'ok' : v < corte ? 'bad' : 'warn',
+      txt: v >= 4.88 ? 'ROX ≥ 4,88: baixo risco de falha do alto fluxo.' : v < corte ? 'ROX < ' + String(corte).replace('.', ',') + ' (' + (horas || 2) + ' h): alto risco de falha — discutir intubação.' : 'ROX intermediário: reavaliar em 1–2 h.' };
+  }
+  // HACOR (FC, acidose, consciência, oxigenação, FR) após 1 h de VNI — > 5 = alto risco de falha
+  function hacor(d) {
+    if (!(d.fc > 0) || !(d.ph > 0) || !(d.gcs > 0) || !(d.pf > 0) || !(d.fr > 0)) return null;
+    var s = 0;
+    s += d.fc >= 121 ? 1 : 0;
+    s += d.ph >= 7.35 ? 0 : d.ph >= 7.30 ? 2 : d.ph >= 7.25 ? 3 : 4;
+    s += d.gcs >= 15 ? 0 : d.gcs >= 13 ? 2 : d.gcs >= 11 ? 5 : 10;
+    s += d.pf >= 201 ? 0 : d.pf >= 176 ? 2 : d.pf >= 151 ? 3 : d.pf >= 126 ? 4 : d.pf >= 101 ? 5 : 6;
+    s += d.fr <= 30 ? 0 : d.fr <= 35 ? 1 : d.fr <= 40 ? 2 : d.fr <= 45 ? 3 : 4;
+    return { valor: s, nivel: s > 5 ? 'bad' : 'ok', txt: s > 5 ? 'HACOR > 5: alto risco de falha da VNI — considerar intubação precoce.' : 'HACOR ≤ 5: menor risco de falha; manter vigilância.' };
+  }
   var METAS_SEDACAO = ['RASS alvo −2 a 0 na maioria dos pacientes (sedação leve); RASS −4/−5 só com indicação (bloqueio, SDRA grave inicial, HIC refratária).', 'Dor: BPS ≤ 5 ou CPOT < 3; analgesia antes da sedação.', 'Delirium: CAM-ICU a cada turno.', 'Gasometria arterial 20–30 min após os ajustes iniciais.'];
 
-  var api = { CONDICOES: CONDICOES, assistenteVM: assistenteVM, MEDS_UTI: MEDS_UTI, alertasMedsVM: alertasMedsVM, METAS_SEDACAO: METAS_SEDACAO, pesoPredito: pesoPredito, PULMOES: PULMOES, ventilar: ventilar, amostra: amostra, alarmesVent: alarmesVent, PEEP_FIO2: PEEP_FIO2, frParaPaCO2: frParaPaCO2, irrs: irrs, DOPE: DOPE, DESMAME: DESMAME,
+  var api = { SUPORTE_COND: SUPORTE_COND, VNI: VNI, VNI_CONTRA: VNI_CONTRA, VNI_FALHA: VNI_FALHA, CNAF: CNAF, rox: rox, hacor: hacor, CONDICOES: CONDICOES, assistenteVM: assistenteVM, MEDS_UTI: MEDS_UTI, alertasMedsVM: alertasMedsVM, METAS_SEDACAO: METAS_SEDACAO, pesoPredito: pesoPredito, PULMOES: PULMOES, ventilar: ventilar, amostra: amostra, alarmesVent: alarmesVent, PEEP_FIO2: PEEP_FIO2, frParaPaCO2: frParaPaCO2, irrs: irrs, DOPE: DOPE, DESMAME: DESMAME,
     gasometria: gasometria, CASOS_GASO: CASOS_GASO, REGIOES_QUEIM: REGIOES_QUEIM, scq: scq, gravidadeQueim: gravidadeQueim, CODIGOS: CODIGOS, statusMeta: statusMeta,
     questaoCalculo: questaoCalculo, confereResposta: confereResposta };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
