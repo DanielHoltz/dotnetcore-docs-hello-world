@@ -24,7 +24,7 @@ const path = require('path');
 
   await p.waitForTimeout(400);
   await p.click('#fab-emerg'); await p.waitForTimeout(400);
-  ok('Botão de emergência abre 8 ações', (await p.$$('.fab-menu.aberto a')).length === 8 && await p.$eval('#fab-emerg', b => b.getAttribute('aria-expanded')) === 'true');
+  ok('Botão de emergência abre 8 ações', (await p.$$('.fab-menu.aberto a:not(.fab-pers)')).length === 8 && await p.$eval('#fab-emerg', b => b.getAttribute('aria-expanded')) === 'true');
   await shot('v11-fab');
   await p.click('.fab-menu a[href="#/codigo/avc"]'); await p.waitForTimeout(400);
   ok('Ação leva ao Código AVC e o botão some na tela do código', (await p.evaluate(() => location.hash)) === '#/codigo/avc' && await p.$eval('#fab-emerg', b => b.classList.contains('fab-oculto')));

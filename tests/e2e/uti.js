@@ -11,7 +11,7 @@ const path = require('path');
 
   await p.goto(base + '#/'); await p.waitForTimeout(400);
   const tabs = await p.$$eval('.tabbar a', as => as.map(a => [a.textContent.trim(), a.getBoundingClientRect().width]));
-  ok('Barra com 6 abas incluindo UTI', tabs.length === 6 && tabs.some(t => /UTI/.test(t[0])), tabs.map(t => t[0] + ':' + Math.round(t[1])).join(' '));
+  ok('Barra com 7 abas incluindo UTI e Favoritos', tabs.length === 7 && tabs.some(t => /UTI/.test(t[0])), tabs.map(t => t[0] + ':' + Math.round(t[1])).join(' '));
   const ov0 = await p.evaluate(() => [...document.querySelectorAll('.tabbar a')].some(a => a.scrollWidth > a.clientWidth + 1));
   ok('Rótulos da barra cabem no celular', !ov0);
   await p.click('.tabbar a[href="#/uti"]'); await p.waitForTimeout(400);
