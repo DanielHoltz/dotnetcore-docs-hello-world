@@ -888,6 +888,7 @@
     e.push({ key: 'view:pe', href: '#/processo-enfermagem', icon: '🧾', title: 'Processo de Enfermagem', desc: 'Plano de cuidados e prescrição de enfermagem', search: 'processo de enfermagem sae sistematizacao diagnostico prescricao evolucao plano de cuidados cofen 736 ' + CO.FOCOS.map(function (f) { return f.nome; }).join(' ') });
     e.push({ key: 'view:lab', href: '#/laboratorio', icon: '🧪', title: 'Valores laboratoriais', desc: 'Faixas de referência de exames', search: 'exames laboratorio valores referencia normais ' + CO.LAB.map(function (l) { return l[1]; }).join(' ') });
     e.push({ key: 'view:ecg', href: '#/ecg', icon: '📈', title: 'ECG básico', desc: 'Valores normais e ritmos', search: 'ecg eletrocardiograma ritmo arritmia ' + CO.RITMOS_ECG.map(function (r) { return r.nome; }).join(' ') });
+    e.push({ key: 'view:avm', href: '#/assistente-vm', icon: '🫁', title: 'Assistente de ventilação inicial', desc: 'Dados do paciente → parâmetros, doses e alertas', search: 'assistente ventilacao inicial parametros iniciais ventilador intubacao sedacao analgesia midazolam fentanil propofol succinilcolina rocuronio peep peso predito sdra dpoc asma' });
     e.push({ key: 'view:vent', href: '#/ventilador', icon: '🫁', title: 'Ventilação mecânica (simulador)', desc: 'Curvas, mecânica, alarmes, PEEP/FiO₂, DOPE, desmame', search: 'ventilador ventilacao mecanica vm curvas pressao platô plato driving peep fio2 volume corrente sdra dope desmame tre irrs paco2' });
     e.push({ key: 'view:codigos', href: '#/codigos', icon: '⏱️', title: 'Códigos de emergência', desc: 'Sepse, AVC, IAM e Trauma com metas de tempo', search: 'codigo sepse avc iam infarto trauma porta agulha porta balao trombolise janela cronometro metas' });
     e.push({ key: 'view:gaso', href: '#/gasometria', icon: '🧪', title: 'Interpretar gasometria', desc: 'Distúrbio, compensação, ânion gap', search: 'gasometria acidose alcalose metabolica respiratoria winter anion gap ph paco2 hco3 bicarbonato' });
@@ -946,7 +947,7 @@
     var al = e.id ? nomeBuscado(e.title, e.marcas, e.nomes, t, words) : null;
     return al ? card(hrefAlias(e.id, al), al.k === 'v' ? '💊' : '🏷️', al.n, descAlias(al, e.classe || e.desc.replace(/^🏷️ [^·]*· /, ''))) : card(e.href, e.icon, e.title, e.desc);
   }
-  var PALETA_SUG = [['#/pcr', '🚨', 'Modo PCR', 'Cronômetro e doses'], ['#/codigos', '⏱️', 'Códigos de emergência', 'Sepse, AVC, IAM, Trauma'], ['#/ventilador', '🫁', 'Ventilador mecânico', 'Curvas e alarmes'], ['#/maleta/lib/atender', '👤', 'Atender paciente', 'Dose e preparo pelo peso'], ['#/infusao', '🫀', 'Infusão contínua / DVA', 'mcg/kg/min ↔ mL/h'],
+  var PALETA_SUG = [['#/pcr', '🚨', 'Modo PCR', 'Cronômetro e doses'], ['#/codigos', '⏱️', 'Códigos de emergência', 'Sepse, AVC, IAM, Trauma'], ['#/assistente-vm', '🫁', 'Assistente de ventilação', 'Paciente → parâmetros e doses'], ['#/ventilador', '🫁', 'Ventilador mecânico', 'Curvas e alarmes'], ['#/maleta/lib/atender', '👤', 'Atender paciente', 'Dose e preparo pelo peso'], ['#/infusao', '🫀', 'Infusão contínua / DVA', 'mcg/kg/min ↔ mL/h'],
     ['#/calc/gotejamento', '💧', 'Gotejamento', 'Gotas/min e mL/h'], ['#/antimicrobianos', '🦠', 'Antibióticos e resistência', 'MRSA, ESBL, KPC…'], ['#/processo-enfermagem', '🧾', 'Processo de Enfermagem', 'Plano de cuidados'], ['#/pops', '📘', 'POPs', 'Procedimentos'], ['#/escalas', '📋', 'Escalas', 'Glasgow, NEWS2, Braden…'], ['#/scanner', '📷', 'Ler caixa', 'Código de barras']];
   var paletaSoltar = null;
   function abrirPaleta() {
@@ -1020,7 +1021,7 @@
         '<div class="hh-stats"><span><b data-count="' + (D.DRUGS.length + BX.EXTRAS.length + CT.total) + '">' + nDrog + '</b> medicamentos</span><span><b data-count="' + PR.PROTOCOLOS.length + '">' + PR.PROTOCOLOS.length + '</b> protocolos</span><span><b data-count="' + D.SCALES.length + '">' + D.SCALES.length + '</b> escalas</span><span><b data-count="' + (CALCS.length + 2) + '">' + (CALCS.length + 2) + '</b> cálculos</span></div></section>' +
       '<div id="search-res"></div>' +
       '<div id="home-main">' +
-      '<div class="qa">' + qa('#/pcr', '🚨', 'PCR', 'qa-red') + qa('#/maleta/lib/atender', '👤', 'Atender') + qa('#/codigos', '⏱️', 'Códigos', 'qa-red') + qa('#/ventilador', '🫁', 'Ventilador') + '</div>' +
+      '<div class="qa">' + qa('#/pcr', '🚨', 'PCR', 'qa-red') + qa('#/maleta/lib/atender', '👤', 'Atender') + qa('#/codigos', '⏱️', 'Códigos', 'qa-red') + qa('#/uti', '🫁', 'UTI') + '</div>' +
       secT('Meu plantão', '<a class="sec-a" href="#/turno">Ver tudo ›</a>') + painelTurno() +
       secT('Consultar') +
       '<div class="tiles">' +
@@ -1594,6 +1595,119 @@
       });
     }
     nova();
+  }
+
+  // ---------------- Aba UTI: hub ----------------
+  function viewUTI() {
+    setHeader('UTI e simuladores', false);
+    var a = store.get('avmEstado', null), cs = store.get('codigos', {}), ativos = Object.keys(cs).filter(function (k) { return cs[k] && cs[k].inicio && !cs[k].fim; });
+    $app.innerHTML =
+      '<a class="uti-hero" href="#/assistente-vm"><span class="uti-hero-ic">🫁</span><span class="uti-hero-t"><small>ASSISTENTE DO PACIENTE</small><b>Ventilação inicial e sedoanalgesia</b>' +
+        '<span>' + (a && a.altura ? 'Último: ' + esc((U.CONDICOES[a.cond] || {}).nome || '') + ' · ' + esc((a.meds || []).map(function (k) { return U.MEDS_UTI[k].nome; }).join(', ') || 'sem medicações') : 'Dados do paciente → parâmetros do ventilador, doses, vazões e alertas das combinações') + '</span></span><span class="chev">›</span></a>' +
+      (ativos.length ? '<div class="alert bad">⏱️ ' + ativos.map(function (k) { return '<a href="#/codigo/' + k + '">' + esc(U.CODIGOS[k].nome) + ' em andamento</a>'; }).join(' · ') + '</div>' : '') +
+      '<div class="sec-t"><h2>Simuladores</h2></div><div class="tiles">' +
+        tileG('#/ventilador', '🫁', 'Ventilador', 'Curvas, mecânica e alarmes', '#0ea5e9') + tileG('#/monitor', '📈', 'Monitor cardíaco', '14 ritmos ao vivo', '#22c55e') +
+        tileG('#/gasometria', '🧪', 'Gasometria', 'Interpretação passo a passo', '#a855f7') + tileG('#/queimados', '🔥', 'Queimados', 'Mapa corporal e Parkland', '#f97316') + '</div>' +
+      '<div class="sec-t"><h2>Treino</h2><a class="sec-a" href="#/treino">Ver placar ›</a></div><div class="pills">' +
+        '<a class="pill" href="#/treino/ritmo">📈 Identifique o ritmo</a><a class="pill" href="#/treino/gaso">🧪 Gasometria</a><a class="pill" href="#/treino/calculo">🧮 Cálculo rápido</a></div>' +
+      '<div class="sec-t"><h2>Ferramentas da UTI</h2></div><div class="list">' +
+        card('#/infusao', '🫀', 'Drogas vasoativas e sedação em bomba', 'mcg/kg/min ↔ mL/h', 'view:infusao') + card('#/sri', '💉', 'Intubação — sequência rápida', 'Doses por peso e checklist', 'view:sri') +
+        card('#/codigos', '⏱️', 'Códigos de emergência', 'Sepse, AVC, IAM, Trauma', 'view:codigos') + card('#/pcr', '🚨', 'Modo PCR guiado', 'Algoritmo AHA', 'view:pcr') +
+        card('#/escala/rass', '📋', 'RASS', 'Sedação e agitação', 'escala:rass') + card('#/escala/cam-icu', '📋', 'CAM-ICU', 'Delirium', 'escala:cam-icu') +
+        card('#/escala/bps', '📋', 'BPS', 'Dor no paciente ventilado', 'escala:bps') + card('#/escala/sofa', '📋', 'SOFA', 'Disfunção orgânica', 'escala:sofa') +
+        card('#/protocolo/pav', '🛡️', 'Prevenção de PAV', 'Bundle do ventilador', 'prot:pav') + card('#/antimicrobianos', '🦠', 'Antibióticos e resistência', 'Infecção + antibiograma') + '</div>';
+  }
+
+  // ---------------- Assistente: ventilação inicial + medicações ----------------
+  function viewAssistenteVM() {
+    setHeader('Assistente de ventilação', true);
+    var E = window.Emergencia;
+    var st = store.get('avmEstado', { altura: '', sexo: 'm', peso: '', cond: 'padrao', peep: '', fio2: '', meds: [] });
+    var MEDS = U.MEDS_UTI;
+    function render() {
+      $app.innerHTML = '<p class="lead">Informe os dados do paciente e as medicações em uso. O assistente sugere os parâmetros iniciais do ventilador, as doses e vazões e os cuidados com cada combinação.</p>' +
+        '<div class="alert warn">⚕️ Sugestão de partida baseada em diretrizes, para apoiar a equipe. A prescrição e os ajustes são do médico/fisioterapeuta, guiados por gasometria, mecânica e protocolo da UTI.</div>' +
+        '<form class="form" id="avm-f" onsubmit="return false">' +
+          '<div class="field"><label for="avm-alt">Altura</label><div class="input-wrap"><input id="avm-alt" type="text" inputmode="decimal" value="' + esc(st.altura) + '" placeholder="obrigatório"><span class="unit">cm</span></div></div>' +
+          '<div class="field"><span class="lbl">Sexo</span><div class="seg"><label class="seg-opt"><input type="radio" name="avm-sexo" value="m"' + (st.sexo === 'm' ? ' checked' : '') + '><span>Masculino</span></label><label class="seg-opt"><input type="radio" name="avm-sexo" value="f"' + (st.sexo === 'f' ? ' checked' : '') + '><span>Feminino</span></label></div></div>' +
+          '<div class="field"><label for="avm-peso">Peso real (para as doses)</label><div class="input-wrap"><input id="avm-peso" type="text" inputmode="decimal" value="' + esc(st.peso) + '"><span class="unit">kg</span></div></div>' +
+          '<div class="field"><label for="avm-peep">PEEP atual (opcional)</label><div class="input-wrap"><input id="avm-peep" type="text" inputmode="decimal" value="' + esc(st.peep) + '"><span class="unit">cmH₂O</span></div></div>' +
+          '<div class="field"><label for="avm-fio2">FiO₂ atual (opcional)</label><div class="input-wrap"><input id="avm-fio2" type="text" inputmode="decimal" value="' + esc(st.fio2) + '"><span class="unit">%</span></div></div>' +
+        '</form>' +
+        '<h3 class="sub-h">Condição principal</h3><div class="am-chips">' + Object.keys(U.CONDICOES).map(function (k) { return '<button type="button" class="am-chip' + (st.cond === k ? ' on' : '') + '" data-cond="' + k + '"><span>' + ({ padrao: '🫁', sdra: '🌫️', dpoc: '🚬', asma: '🌬️', obeso: '⚖️', tce: '🧠', acidose: '🧪' }[k]) + '</span><b>' + esc(U.CONDICOES[k].nome) + '</b></button>'; }).join('') + '</div>' +
+        '<h3 class="sub-h">Medicações em uso ou programadas</h3><div class="med-chips">' + Object.keys(MEDS).map(function (k) { return '<button type="button" class="med-chip' + (st.meds.indexOf(k) >= 0 ? ' on' : '') + '" data-med="' + k + '" aria-pressed="' + (st.meds.indexOf(k) >= 0) + '">' + esc(MEDS[k].nome) + '</button>'; }).join('') + '</div>' +
+        '<div id="avm-out"></div>';
+      bind(); calcular();
+    }
+    function ler() {
+      st.altura = document.getElementById('avm-alt').value; st.peso = document.getElementById('avm-peso').value; st.peep = document.getElementById('avm-peep').value; st.fio2 = document.getElementById('avm-fio2').value;
+      st.sexo = $app.querySelector('input[name=avm-sexo]:checked').value; store.set('avmEstado', st);
+    }
+    function linhaVM(rot, val, sub) { return '<div class="avm-p"><small>' + esc(rot) + '</small><b>' + val + '</b>' + (sub ? '<i>' + esc(sub) + '</i>' : '') + '</div>'; }
+    function calcular() {
+      ler();
+      var out = document.getElementById('avm-out'), alt = num(st.altura), peso = num(st.peso), peep = num(st.peep), fio2 = num(st.fio2);
+      var r = U.assistenteVM({ altura: alt, sexo: st.sexo, peso: peso, cond: st.cond, peepAtual: isFinite(peep) ? peep : null, fio2Atual: fio2 > 0 ? fio2 : null });
+      if (!r) { out.innerHTML = '<p class="empty-msg">Informe a altura para calcular o peso predito e os parâmetros.</p>'; return; }
+      var K = r.cond, h = '';
+      h += '<section class="vm-tela avm-tela"><div class="vm-topo"><span class="vm-modo">PARÂMETROS INICIAIS SUGERIDOS</span><span>' + esc(K.nome) + '</span></div><div class="avm-grid">' +
+        linhaVM('Modo', 'VCV ou PCV', 'assistido-controlado') + linhaVM('Volume corrente', fmt(r.vt, 0) + ' mL', K.vtF + ' mL/kg PP') + linhaVM('Frequência', r.fr + ' irpm', 'faixa ' + K.frF) +
+        linhaVM('PEEP', r.peep + ' cmH₂O', r.tabela ? 'tabela: FiO₂ ' + String(r.tabela[0]).replace('.', ',') + ' → PEEP ' + r.tabela[1] : K.peepF) + linhaVM('FiO₂', st.cond === 'sdra' ? 'tabela' : '100% → reduzir', 'alvo SpO₂ ' + K.spo2) +
+        linhaVM('Tempo inspiratório', fmt(r.ti, 1) + ' s', 'I:E 1:' + r.ie) + linhaVM('Fluxo (VCV)', r.fluxo + ' L/min', K.fluxo || 'ajustar ao conforto') + linhaVM('Volume-minuto', fmt(r.ve, 1) + ' L/min', '') +
+        linhaVM('Peso predito', fmt(r.pp, 1) + ' kg', 'VT 4–8: ' + r.vtMin + '–' + r.vtMax + ' mL') + linhaVM('Limites', 'Platô ≤ 30', 'driving pressure ≤ 15') +
+        '</div>' + (r.alertas.length ? '<div class="vm-alarmes">' + r.alertas.map(function (a) { return '<div class="vm-al vm-al-' + (a[0] === 'info' ? 'ok' : a[0]) + '">' + (a[0] === 'bad' ? '🔴 ' : a[0] === 'warn' ? '🟡 ' : 'ℹ️ ') + esc(a[1]) + '</div>'; }).join('') + '</div>' : '') + '</section>' +
+        '<div class="ref-btns"><button class="btn" id="avm-sim" type="button">🫁 Abrir no simulador com estes parâmetros</button><button class="btn ghost" id="avm-copy" type="button">📋 Copiar plano</button></div>' +
+        '<div class="sec"><h3>📌 Particularidades: ' + esc(K.nome) + '</h3><ul class="pcr-list">' + K.notas.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>';
+      // medicações
+      var linhasTxt = [];
+      if (st.meds.length) {
+        var pesoDose = peso > 0 ? peso : null, sri = pesoDose ? E.sriDoses(pesoDose, false) : null;
+        h += '<h3 class="sub-h">💊 Medicações (' + st.meds.length + ')</h3>' + (pesoDose ? '' : '<div class="alert info">Informe o peso real para calcular doses e vazões.</div>') + '<div class="am-ops">' + st.meds.map(function (k) {
+          var M = MEDS[k], partes = [];
+          if (M.sri && sri) { var s = sri.filter(function (x) { return x.id === M.sri; })[0]; if (s) { partes.push('<b>Bolus (intubação):</b> ' + fmt(s.dose, s.u === 'mcg' ? 0 : 1) + ' ' + s.u + ' = <b>' + fmt(s.ml, 1) + ' mL</b> (' + fmt(s.conc, 0) + ' ' + s.u + '/mL; ' + fmt(s.porKg, 2) + ' ' + s.u + '/kg)'); linhasTxt.push(M.nome + ' bolus ' + fmt(s.dose, 1) + ' ' + s.u + ' (' + fmt(s.ml, 1) + ' mL)'); } }
+          if (M.inf && pesoDose) {
+            var I = D.INFUSIONS.filter(function (x) { return x.id === M.inf; })[0];
+            if (I) {
+              var mlh = function (d) { return C.doseParaMlH(d, I.doseUnit, pesoDose, I.qtd, I.u, I.vol); };
+              partes.push('<b>Infusão contínua:</b> ' + esc(I.solucao) + ' → ' + fmt(I.qtd / I.vol, 2) + ' ' + I.u + '/mL. Faixa ' + fmt(I.faixa[0], 2) + '–' + fmt(I.faixa[1], 2) + ' ' + I.doseUnit + ' = <b>' + fmt(mlh(I.faixa[0]), 1) + '–' + fmt(mlh(I.faixa[1]), 1) + ' mL/h</b>; início usual ' + fmt(I.dose, 2) + ' ' + I.doseUnit + ' = <b>' + fmt(mlh(I.dose), 1) + ' mL/h</b>. <a href="#/infusao/' + I.id + '">Ajustar na bomba ›</a>');
+              linhasTxt.push(M.nome + ' infusão ' + fmt(I.dose, 2) + ' ' + I.doseUnit + ' ≈ ' + fmt(mlh(I.dose), 1) + ' mL/h (faixa ' + fmt(mlh(I.faixa[0]), 1) + '–' + fmt(mlh(I.faixa[1]), 1) + ' mL/h)');
+            }
+          }
+          if (!partes.length) { partes.push('Dose e diluição conforme prescrição e protocolo da UTI — <a href="#/droga/' + k + '">ver ficha</a>.'); linhasTxt.push(M.nome + ': conforme prescrição'); }
+          return '<div class="am-op ativo"><div class="am-op-n"><a href="#/droga/' + k + '">' + esc(M.nome) + ' ›</a> <small class="med-papel">' + esc(M.papel) + '</small></div><p class="am-ap">' + partes.join('<br>') + '</p>' +
+            M.alertas.map(function (x) { return '<small>⚠️ ' + esc(x) + '</small>'; }).join('') + '</div>';
+        }).join('') + '</div>';
+        var comb = U.alertasMedsVM(st.meds, st.cond);
+        if (comb.length) h += '<h3 class="sub-h">🔗 Combinação e cuidados</h3><div class="vm-alarmes avm-comb">' + comb.map(function (a) { return '<div class="vm-al vm-al-' + (a[0] === 'info' ? 'ok' : a[0]) + '">' + (a[0] === 'bad' ? '🔴 ' : a[0] === 'warn' ? '🟡 ' : 'ℹ️ ') + esc(a[1]) + '</div>'; }).join('') + '</div>';
+        if (peso > 0) h += '<p class="note">Doses calculadas pelo peso real informado (' + fmt(peso, 0) + ' kg). Em obesos, discutir peso ajustado para sedativos e opioides. Concentrações conforme as diluições padrão do app.</p>';
+      } else h += '<p class="note">Marque as medicações acima (ex.: midazolam, fentanil, succinilcolina) para ver doses, vazões e alertas das combinações.</p>';
+      h += '<div class="sec"><h3>🎯 Metas e monitorização</h3><ul class="pcr-list">' + U.METAS_SEDACAO.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>' +
+        '<div class="ref-btns"><a class="btn sm ghost" href="#/sri">💉 Sequência rápida (checklist)</a><a class="btn sm ghost" href="#/escala/rass">📋 RASS</a><a class="btn sm ghost" href="#/escala/bps">📋 BPS</a><a class="btn sm ghost" href="#/gasometria">🧪 Gasometria</a>' + reportarHtml('Assistente de ventilação') + '</div>' +
+        '<p class="note">Fontes: Diretrizes Brasileiras de Ventilação Mecânica (AMIB/SBPT, 2013); ARDSNet; GINA; GOLD; Brain Trauma Foundation; SCCM — PADIS (2018). Doses de intubação e diluições: as mesmas do app (Sequência rápida e Infusão contínua).</p>';
+      out.innerHTML = h;
+      document.getElementById('avm-sim').onclick = function () {
+        var P = U.PULMOES[K.pulmao];
+        store.set('vmEstado', { modo: 'vcv', vt: r.vt, pinsp: 14, fr: r.fr, ti: r.ti, peep: r.peep, fio2: st.cond === 'sdra' && r.tabela ? Math.round(r.tabela[0] * 100) : 100, pausa: 0.2, pulmao: K.pulmao, C: P.C, R: P.R, altura: alt, sexo: st.sexo });
+        location.hash = '#/ventilador';
+      };
+      document.getElementById('avm-copy').onclick = function () {
+        copiarTexto('PLANO DE VENTILAÇÃO INICIAL (sugestão — validar com a equipe) — ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) +
+          '\nCondição: ' + K.nome + ' · Altura ' + alt + ' cm · ' + (st.sexo === 'm' ? 'masc.' : 'fem.') + ' · Peso predito ' + fmt(r.pp, 1) + ' kg' + (peso > 0 ? ' · Peso real ' + fmt(peso, 0) + ' kg' : '') +
+          '\nVCV/PCV A/C · VT ' + r.vt + ' mL · FR ' + r.fr + ' irpm · PEEP ' + r.peep + ' cmH₂O · FiO₂ ' + (r.tabela ? String(r.tabela[0] * 100) + '%' : '100% → titular') + ' (SpO₂ ' + K.spo2 + ') · Ti ' + fmt(r.ti, 1) + ' s (I:E 1:' + r.ie + ') · Fluxo ' + r.fluxo + ' L/min' +
+          '\nLimites: platô ≤ 30 · driving pressure ≤ 15 · gasometria em 20–30 min' +
+          (linhasTxt.length ? '\nMedicações: ' + linhasTxt.join('; ') : '') +
+          (r.alertas.length ? '\nAtenção: ' + r.alertas.map(function (a) { return a[1]; }).join(' ') : ''));
+      };
+    }
+    function bind() {
+      document.getElementById('avm-f').addEventListener('input', calcular);
+      document.getElementById('avm-f').addEventListener('change', calcular);
+      $app.querySelectorAll('[data-cond]').forEach(function (b) { b.onclick = function () { st.cond = b.getAttribute('data-cond'); store.set('avmEstado', st); $app.querySelectorAll('[data-cond]').forEach(function (x) { x.classList.toggle('on', x === b); }); calcular(); }; });
+      $app.querySelectorAll('[data-med]').forEach(function (b) {
+        b.onclick = function () { var k = b.getAttribute('data-med'), i = st.meds.indexOf(k); if (i >= 0) st.meds.splice(i, 1); else st.meds.push(k); b.classList.toggle('on', i < 0); b.setAttribute('aria-pressed', i < 0); store.set('avmEstado', st); calcular(); };
+      });
+    }
+    render();
   }
 
   // ---- Plantão: hub das ferramentas do turno ----
@@ -4322,7 +4436,7 @@
     var parts = h.split('/');
     window.scrollTo(0, 0);
     pararPCRTimers();
-    var rk = { protocolo: 'prot:' + parts[1], sri: 'view:sri', hipodermoclise: 'view:hipo', calc: 'calc:' + parts[1], droga: 'droga:' + parts[1], escala: 'escala:' + parts[1], pcr: 'view:pcr', 'emergencia-ped': 'view:emergped', compatibilidade: 'view:compat', infusao: 'view:infusao', modulo: 'mod:' + parts[1], scanner: 'view:scanner', classes: 'view:classes', plantao: 'view:plantao', sbar: 'view:sbar', antimicrobianos: 'view:antimicrobianos', pop: 'pop:' + parts[1], 'processo-enfermagem': 'view:pe', laboratorio: 'view:lab', ecg: 'view:ecg', ventilador: 'view:vent', codigo: 'cod:' + parts[1], gasometria: 'view:gaso', queimados: 'view:queim', monitor: 'view:monitor', treino: 'view:treino' }[parts[0]];
+    var rk = { protocolo: 'prot:' + parts[1], sri: 'view:sri', hipodermoclise: 'view:hipo', calc: 'calc:' + parts[1], droga: 'droga:' + parts[1], escala: 'escala:' + parts[1], pcr: 'view:pcr', 'emergencia-ped': 'view:emergped', compatibilidade: 'view:compat', infusao: 'view:infusao', modulo: 'mod:' + parts[1], scanner: 'view:scanner', classes: 'view:classes', plantao: 'view:plantao', sbar: 'view:sbar', antimicrobianos: 'view:antimicrobianos', pop: 'pop:' + parts[1], 'processo-enfermagem': 'view:pe', laboratorio: 'view:lab', ecg: 'view:ecg', ventilador: 'view:vent', 'assistente-vm': 'view:avm', codigo: 'cod:' + parts[1], gasometria: 'view:gaso', queimados: 'view:queim', monitor: 'view:monitor', treino: 'view:treino' }[parts[0]];
     if (rk && (parts[1] || rk.indexOf('view:') === 0)) addRecente(rk);
     switch (parts[0]) {
       case '': viewHome(); break;
@@ -4359,6 +4473,8 @@
       case 'instituicao': viewInstituicao(); break;
       case 'protocolo-local': viewProtocoloLocal(parts[1]); break;
       case 'conteudo': viewConteudo(); break;
+      case 'uti': viewUTI(); break;
+      case 'assistente-vm': viewAssistenteVM(); break;
       case 'ventilador': viewVentilador(); break;
       case 'codigos': viewCodigos(); break;
       case 'codigo': viewCodigo(parts[1]); break;

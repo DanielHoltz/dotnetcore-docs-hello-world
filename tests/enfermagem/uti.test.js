@@ -49,3 +49,25 @@ test('treino de cálculos: respostas coerentes', () => {
   for (let i = 0; i < 50; i++) { const q = U.questaoCalculo(rng); assert.ok(q.resp > 0 && isFinite(q.resp) && q.enun, q.tipo); }
   assert.ok(U.confereResposta(27.78, 28)); assert.ok(!U.confereResposta(27.78, 30));
 });
+
+test('assistente de ventilação: parâmetros por condição e peso predito', () => {
+  const r = U.assistenteVM({ altura: 170, sexo: 'm', peso: 80, cond: 'padrao' });
+  assert.strictEqual(r.vt, 400); assert.strictEqual(r.fr, 14); assert.strictEqual(r.peep, 5);
+  const s = U.assistenteVM({ altura: 170, sexo: 'm', cond: 'sdra', fio2Atual: 60, peepAtual: 4 });
+  assert.strictEqual(s.peep, 10); assert.ok(s.alertas.some(a => a[0] === 'bad'));
+  const d = U.assistenteVM({ altura: 170, sexo: 'm', cond: 'dpoc' });
+  assert.ok(d.fr <= 12 && d.ie >= 3);
+  const o = U.assistenteVM({ altura: 160, sexo: 'f', peso: 130, cond: 'obeso' });
+  assert.ok(o.vt < 400 && o.alertas.some(a => /PREDITO/.test(a[1])));      // volume pelo peso predito, não pelo real
+  assert.strictEqual(U.assistenteVM({ sexo: 'm', cond: 'sdra' }), null);
+  Object.values(U.CONDICOES).forEach(k => assert.ok(U.PULMOES[k.pulmao] && k.notas.length, k.nome));
+});
+test('assistente: alertas das combinações de medicamentos', () => {
+  const t = (sel, c) => U.alertasMedsVM(sel, c || 'padrao').map(a => a[0] + ' ' + a[1]).join(' | ');
+  assert.match(t(['rocuronio']), /^bad .*SEM sedativo/);
+  assert.match(t(['succinilcolina', 'fentanil']), /bad .*Succinilcolina sem sedação/);
+  assert.match(t(['midazolam', 'fentanil']), /Sedoanalgesia/);
+  assert.match(t(['dexmedetomidina', 'rocuronio']), /Dexmedetomidina isolada/);
+  assert.doesNotMatch(t(['midazolam', 'fentanil', 'rocuronio']), /SEM sedativo/);
+  Object.keys(U.MEDS_UTI).forEach(k => assert.ok(U.MEDS_UTI[k].alertas.length, k));
+});
