@@ -11,7 +11,8 @@
   // Plano gratuito bem básico: só o que é emergência (PCR, PCR pediátrica, códigos) e uma amostra.
   // Tudo o que não está nesta lista é premium. As listas e o catálogo continuam visíveis (vitrine), com cadeado.
   var GRATIS = ['', 'conta', 'sobre', 'conteudo', 'favoritos', 'botao-emergencia', 'sair-simulacao',
-    'pcr', 'emergencia', 'emergencia-ped', 'codigos', 'codigo', 'calculadoras', 'drogas', 'protocolos', 'escalas', 'pops'];
+    'pcr', 'emergencia', 'emergencia-ped', 'codigos', 'codigo', 'calculadoras', 'drogas', 'protocolos', 'escalas', 'pops',
+    'indicacao', 'admin']; // painéis do parceiro e do administrador: o servidor confere quem pode ver
   var GRATIS_ITENS = { calc: ['gotejamento', 'dose', 'conversao'], escala: ['glasgow'], protocolo: ['pcr-adulto', 'pcr-ped'] };
   var PREMIUM = ['ciencia', 'simuladores', 'sim', 'ventilador', 'monitor', 'treino']; // mantido por compatibilidade
   var BENEFICIOS = ['Bulário completo: 2.400+ medicamentos com preparo, diluição, conservação e “Como aplicar”', 'Todas as calculadoras, infusões contínuas e drogas vasoativas',
@@ -40,15 +41,38 @@
   function modoDemo() { return !(servidor && servidor.contas); }
   function liberado(hash) { return !rotaPremium(hash) || modoDemo() || premiumDe(conta()); }
 
-  function api(caminho, corpo, metodo) {
-    return fetch('/api/conta/' + caminho, {
+  // ---------- programa de indicação: o link ?ref=CODIGO fica guardado por 60 dias e vai junto no cadastro ----------
+  var REF_DIAS = 60, FORMATO_REF = /^[A-Z0-9][A-Z0-9-]{2,19}$/;
+  function codigoRefDe(url) {
+    var m = /[?&]ref=([^&#]+)/.exec(String(url || ''));
+    var c = m ? decodeURIComponent(m[1]).trim().toUpperCase() : '';
+    return FORMATO_REF.test(c) && c.indexOf('ENF-') !== 0 ? c : '';
+  }
+  function capturarRef() {
+    if (typeof location === 'undefined') return '';
+    var c = codigoRefDe(location.search) || codigoRefDe(location.hash);
+    if (!c) return '';
+    gravar('ref', { codigo: c, em: Date.now() });
+    try { if (/[?&]ref=/.test(location.search) && history.replaceState) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* ignora */ }
+    return c;
+  }
+  function refPendente(agora) {
+    var r = ler('ref');
+    return r && r.codigo && (agora || Date.now()) - r.em < REF_DIAS * 864e5 ? r.codigo : '';
+  }
+  function limparRef() { gravar('ref', null); }
+
+  function req(url, corpo, metodo) {
+    return fetch(url, {
       method: metodo || (corpo ? 'POST' : 'GET'), credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', 'X-EnfCalc': '1' }, body: corpo ? JSON.stringify(corpo) : undefined
     }).then(function (r) {
       return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; } return { ok: r.ok, status: r.status, json: j }; });
     });
   }
-  function erroDe(r) { return (r.json && r.json.erros && r.json.erros.join(' ')) || (r.status === 429 ? 'Muitas tentativas. Aguarde um minuto.' : 'Não foi possível concluir agora. Verifique a conexão.'); }
+  function api(caminho, corpo, metodo) { return req('/api/conta/' + caminho, corpo, metodo); }
+  function admin(caminho, corpo, metodo) { return req('/api/admin/' + caminho, corpo, metodo); }
+  function erroDe(r) { return (r.json && r.json.erros && r.json.erros.join(' ')) || (r.status === 429 ? 'Muitas tentativas. Aguarde um minuto.' : r.status === 403 ? 'Acesso restrito ao administrador.' : 'Não foi possível concluir agora. Verifique a conexão.'); }
 
   // descobre se há servidor de contas e atualiza o plano (sem bloquear a abertura do app)
   function iniciar() {
@@ -66,12 +90,16 @@
     }).catch(function () { return conta(); });
   }
   function entrar(email, senha) { return api('entrar', { email: email, senha: senha, lembrar: true }).then(function (r) { if (r.ok) gravar('conta', r.json); return r; }); }
-  function cadastrar(nome, email, senha, aceite) { return api('cadastrar', { nome: nome, email: email, senha: senha, aceite: !!aceite }).then(function (r) { if (r.ok) gravar('conta', r.json); return r; }); }
+  function cadastrar(nome, email, senha, aceite) { return api('cadastrar', { nome: nome, email: email, senha: senha, aceite: !!aceite, ref: refPendente() || null }).then(function (r) { if (r.ok) gravar('conta', r.json); return r; }); }
+  // aplica um código de parceiro (indicação/desconto) ou de acesso (ENF-XXXX-XXXX)
+  function aplicarCodigo(codigo) { return api('codigo', { codigo: codigo }).then(function (r) { if (r.ok && r.json && r.json.conta) gravar('conta', r.json.conta); return r; }); }
   function sair() { return api('sair', {}).catch(function () { return null; }).then(function () { gravar('conta', null); }); }
   function excluir(senha) { return api('excluir', { senha: senha }).then(function (r) { if (r.ok) gravar('conta', null); return r; }); }
 
   var api2 = { PREMIUM: PREMIUM, GRATIS: GRATIS, GRATIS_ITENS: GRATIS_ITENS, GRATIS_TXT: GRATIS_TXT, BENEFICIOS: BENEFICIOS, premiumDe: premiumDe, rotaPremium: rotaPremium, conta: conta, servidor: function () { return servidor; }, modoDemo: modoDemo, liberado: liberado,
-    iniciar: iniciar, atualizar: atualizar, entrar: entrar, cadastrar: cadastrar, sair: sair, excluir: excluir, api: api, erroDe: erroDe };
+    iniciar: iniciar, atualizar: atualizar, entrar: entrar, cadastrar: cadastrar, sair: sair, excluir: excluir, api: api, admin: admin, erroDe: erroDe,
+    codigoRefDe: codigoRefDe, capturarRef: capturarRef, refPendente: refPendente, limparRef: limparRef, aplicarCodigo: aplicarCodigo };
+  capturarRef();
   if (typeof module !== 'undefined' && module.exports) module.exports = api2;
   else root.Conta = api2;
 })(this);
