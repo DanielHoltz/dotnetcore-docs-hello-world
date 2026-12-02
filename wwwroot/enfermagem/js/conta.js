@@ -62,8 +62,10 @@
   }
   function limparRef() { gravar('ref', null); }
 
+  // No app nativo (Capacitor) as chamadas vão para o servidor oficial (window.ENFCALC.apiBase); no site, para a mesma origem.
+  function apiBase() { var c = root.ENFCALC; return c && c.apiBase ? String(c.apiBase).replace(/\/+$/, '') : ''; }
   function req(url, corpo, metodo) {
-    return fetch(url, {
+    return fetch(apiBase() + url, {
       method: metodo || (corpo ? 'POST' : 'GET'), credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', 'X-EnfCalc': '1' }, body: corpo ? JSON.stringify(corpo) : undefined
     }).then(function (r) {
@@ -93,10 +95,10 @@
   function cadastrar(nome, email, senha, aceite) { return api('cadastrar', { nome: nome, email: email, senha: senha, aceite: !!aceite, ref: refPendente() || null }).then(function (r) { if (r.ok) gravar('conta', r.json); return r; }); }
   // aplica um código de parceiro (indicação/desconto) ou de acesso (ENF-XXXX-XXXX)
   function aplicarCodigo(codigo) { return api('codigo', { codigo: codigo }).then(function (r) { if (r.ok && r.json && r.json.conta) gravar('conta', r.json.conta); return r; }); }
-  function sair() { return api('sair', {}).catch(function () { return null; }).then(function () { gravar('conta', null); }); }
+  function sair() { if (root.Loja) root.Loja.sair(); return api('sair', {}).catch(function () { return null; }).then(function () { gravar('conta', null); }); }
   function excluir(senha) { return api('excluir', { senha: senha }).then(function (r) { if (r.ok) gravar('conta', null); return r; }); }
 
-  var api2 = { PREMIUM: PREMIUM, GRATIS: GRATIS, GRATIS_ITENS: GRATIS_ITENS, GRATIS_TXT: GRATIS_TXT, BENEFICIOS: BENEFICIOS, premiumDe: premiumDe, rotaPremium: rotaPremium, conta: conta, servidor: function () { return servidor; }, modoDemo: modoDemo, liberado: liberado,
+  var api2 = { apiBase: apiBase, PREMIUM: PREMIUM, GRATIS: GRATIS, GRATIS_ITENS: GRATIS_ITENS, GRATIS_TXT: GRATIS_TXT, BENEFICIOS: BENEFICIOS, premiumDe: premiumDe, rotaPremium: rotaPremium, conta: conta, servidor: function () { return servidor; }, modoDemo: modoDemo, liberado: liberado,
     iniciar: iniciar, atualizar: atualizar, entrar: entrar, cadastrar: cadastrar, sair: sair, excluir: excluir, api: api, admin: admin, erroDe: erroDe,
     codigoRefDe: codigoRefDe, capturarRef: capturarRef, refPendente: refPendente, limparRef: limparRef, aplicarCodigo: aplicarCodigo };
   capturarRef();

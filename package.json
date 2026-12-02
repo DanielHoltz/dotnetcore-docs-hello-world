@@ -9,6 +9,7 @@
     "test:desempenho": "node tests/e2e/desempenho.js",
     "test:servidor": "cd tests/servidor && dotnet test",
     "test:conta": "node tests/e2e/conta.js",
-    "test:indicacao": "node tests/e2e/indicacao.js"
+    "test:indicacao": "node tests/e2e/indicacao.js",
+    "test:loja": "node tests/e2e/loja.js"
   }
 }

@@ -29,7 +29,7 @@ public static class ContaApi
         var indicador = u.CodigoIndicacao is null ? null : await ind.ParceiroAtivoAsync(u.CodigoIndicacao);
         return new
         {
-            nome = u.Nome, email = u.Email, plano = p.Nivel, validoAte = p.ValidoAte, provedor = p.Provedor, status = p.Status, verificadoEm = DateTime.UtcNow,
+            id = u.Id, nome = u.Nome, email = u.Email, plano = p.Nivel, validoAte = p.ValidoAte, provedor = p.Provedor, status = p.Status, verificadoEm = DateTime.UtcNow,
             admin = AdminApi.EhAdmin(u, cfg), parceiro = parceiro?.Ativo == true ? parceiro.Codigo : null,
             indicacao = u.CodigoIndicacao, desconto = indicador?.DescontoPercentual ?? 0
         };
@@ -39,9 +39,9 @@ public static class ContaApi
     {
         var g = app.MapGroup("/api/conta").RequireRateLimiting("conta");
 
-        g.MapGet("/status", (IConfiguration cfg, AsaasCliente asaas) => Results.Ok(new
+        g.MapGet("/status", (IConfiguration cfg, AsaasCliente asaas, RevenueCatCliente rc) => Results.Ok(new
         {
-            contas = true, assinaturaDireta = asaas.Configurado,
+            contas = true, assinaturaDireta = asaas.Configurado, lojas = rc.Configurado,
             precoMensal = cfg.GetValue<decimal>("Assinatura:PrecoMensal"),
             linkHotmart = cfg["Hotmart:LinkCompra"], linkKiwify = cfg["Kiwify:LinkCompra"]
         }));

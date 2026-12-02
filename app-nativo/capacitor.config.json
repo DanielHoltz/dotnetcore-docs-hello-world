@@ -1,0 +1,13 @@
+{
+  "appId": "br.com.enfcalc.app",
+  "appName": "EnfCalc",
+  "webDir": "www",
+  "backgroundColor": "#0b1220",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "automatic" },
+  "plugins": {
+    "CapacitorHttp": { "enabled": true },
+    "CapacitorCookies": { "enabled": true }
+  }
+}

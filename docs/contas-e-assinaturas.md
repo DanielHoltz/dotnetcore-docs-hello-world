@@ -46,6 +46,7 @@ Códigos de parceiro com comissão e desconto, painel do parceiro, liberação d
 | `Assinatura__PrecoMensal` | Preço mensal (ex.: `29.90`). Sem preço, a assinatura direta fica desligada. |
 | `Assinatura__DiasPadrao` | Dias de acesso por ciclo quando o provedor não informa a próxima cobrança (padrão 31). |
 | `Admin__Chave` | Chave longa e aleatória para importar clientes por planilha. |
+| `RevenueCat__ApiKeySecreta`, `RevenueCat__WebhookAuth` | Assinatura dentro dos apps da Google Play e da App Store (ver `publicacao-nas-lojas.md`). |
 | `Admin__Emails` | E-mails de administrador (painel **Administração** no app, após confirmar o e-mail pelo “Esqueci a senha”). |
 
 ## Endereços para cadastrar nas plataformas
@@ -54,6 +55,7 @@ Códigos de parceiro com comissão e desconto, painel do parceiro, liberação d
 |---|---|---|
 | Hotmart (webhook 2.0) | `https://SEU-DOMINIO/api/webhooks/hotmart` | compra aprovada/completa, atrasada, cancelada, reembolsada, chargeback, protesto, cancelamento de assinatura |
 | Kiwify | `https://SEU-DOMINIO/api/webhooks/kiwify` | compra aprovada, reembolso, chargeback, assinatura renovada/atrasada/cancelada |
+| RevenueCat (Google Play e App Store) | `https://SEU-DOMINIO/api/webhooks/revenuecat` | todos (o servidor usa compra, renovação, cancelamento, reembolso, falha de cobrança e expiração) |
 | Asaas | `https://SEU-DOMINIO/api/webhooks/asaas` | `PAYMENT_CONFIRMED`, `PAYMENT_RECEIVED`, `PAYMENT_OVERDUE`, `PAYMENT_REFUNDED`, `PAYMENT_CHARGEBACK_REQUESTED`, `SUBSCRIPTION_DELETED`, `SUBSCRIPTION_INACTIVATED` |
 
 Ao ligar cada webhook, faça uma venda de teste e confira se o status aparece em "Minha conta". Nomes de eventos e campos podem mudar; confira no painel de cada plataforma.
@@ -102,7 +104,8 @@ Para proteção completa, a próxima etapa é o servidor entregar o conteúdo pr
 
 ## Testes
 
-- `cd tests/servidor && dotnet test` — regras, webhooks, API, indicação e códigos de acesso (19 testes).
+- `cd tests/servidor && dotnet test` — regras, webhooks, API, indicação e códigos de acesso (23 testes).
 - `npm test` — regras de acesso no app.
 - `node tests/e2e/conta.js` — fluxo completo no navegador com o servidor rodando (`BASE` e `HOTTOK`).
+- `node tests/e2e/loja.js` — assinatura pela Google Play/App Store simulando o app nativo (servidor com `RevenueCat__WebhookAuth="Bearer rc-e2e" RevenueCat__AceitarSandbox=true`).
 - `node tests/e2e/indicacao.js` — admin, parceiro, link de indicação e códigos de acesso (servidor com `Admin__Emails=dono@e2e.com Admin__ExigirEmailConfirmado=false Assinatura__PrecoMensal=29.90`).

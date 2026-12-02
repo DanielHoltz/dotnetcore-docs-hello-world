@@ -46,6 +46,7 @@ builder.Services.AddScoped<ServicoAcesso>();
 builder.Services.AddScoped<ServicoIndicacao>();
 builder.Services.AddSingleton<IEnvioEmail, EnvioEmail>();
 builder.Services.AddHttpClient<AsaasCliente>();
+builder.Services.AddHttpClient<RevenueCatCliente>();
 
 // ---------- limite de tentativas (força bruta) ----------
 builder.Services.AddRateLimiter(o =>
@@ -95,6 +96,7 @@ app.UseAuthorization();
 ContaApi.Mapear(app);
 Webhooks.Mapear(app);
 AdminApi.Mapear(app);
+RevenueCat.Mapear(app);
 app.MapRazorPages();
 
 app.Run();
