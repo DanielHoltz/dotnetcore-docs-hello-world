@@ -1,0 +1,102 @@
+# Contas e assinaturas do EnfCalc
+
+Este guia explica como o login e as assinaturas funcionam e o que configurar para começar a vender.
+
+## Como funciona
+
+- **Contas** ficam no servidor ASP.NET Core deste repositório (ASP.NET Core Identity).
+  - A senha é guardada só como *hash*, nunca em texto.
+  - O login usa cookie `HttpOnly`, `Secure` e `SameSite=Strict`.
+  - Há bloqueio após 5 tentativas erradas e limite de requisições por IP.
+- **O acesso premium fica ligado ao e-mail da compra.** Quando um aviso de venda (webhook) chega, o servidor registra a assinatura para aquele e-mail. Quem cria a conta com o mesmo e-mail recebe o acesso, antes ou depois da compra.
+  - Assim funciona a "migração" de quem comprou na Hotmart, Kiwify ou Eduzz: não há senha antiga para levar. A pessoa cria a conta (ou usa "Esqueci a senha") com o e-mail da compra.
+- **Grátis:** cálculos, PCR, códigos, intubação, UTI, bulário, protocolos, escalas, aplicação de medicamentos e POPs.
+- **Premium:** Base técnico-científica e toda a área de Simulação e treino (casos, quiz, prova, flashcards, simuladores).
+- **Sem servidor de contas** (GitHub Pages, demonstração, testes), o app roda em **modo demonstração**, com tudo liberado.
+- **Offline:** vale o último status verificado por até 14 dias, dentro da validade da assinatura mais 3 dias de carência.
+
+## Status da assinatura
+
+| Status | Significado | Acesso |
+|---|---|---|
+| `ativa` | pagamento confirmado | até a data de validade (+ 3 dias de carência); sem data = vitalício |
+| `atrasada` | cobrança em atraso | até a validade + carência |
+| `encerrando` | renovação cancelada | até o fim do período já pago |
+| `cancelada` | reembolso ou chargeback | bloqueado na hora |
+
+## Configuração (variáveis de ambiente — nunca coloque segredos no repositório)
+
+| Variável | Para quê |
+|---|---|
+| `ConnectionStrings__EnfCalc` | Banco. SQLite por padrão (`Data Source=enfcalc.db`). Em produção, PostgreSQL. |
+| `Banco__Provedor` | `postgres` para usar PostgreSQL. |
+| `App__UrlBase` | Endereço público do app, para o link de redefinição de senha (ex.: `https://app.enfcalc.com.br`). |
+| `Email__Host`, `Email__Porta`, `Email__Usuario`, `Email__Senha`, `Email__Remetente` | SMTP para o e-mail de "Esqueci a senha". **Sem isso a redefinição não chega ao cliente.** |
+| `Hotmart__Hottok` | Hottok da conta Hotmart (valida o webhook). |
+| `Hotmart__LinkCompra` | Link da página de vendas (aparece na tela "Assinar"). |
+| `Kiwify__Token` | Token do webhook da Kiwify (valida a assinatura HMAC). |
+| `Kiwify__LinkCompra` | Link do checkout Kiwify. |
+| `Asaas__ApiKey` | Chave da API do Asaas (assinatura direta no app). |
+| `Asaas__Url` | `https://api.asaas.com/v3/` em produção; o padrão é o sandbox. |
+| `Asaas__WebhookToken` | Token cadastrado no webhook do Asaas. |
+| `Assinatura__PrecoMensal` | Preço mensal (ex.: `29.90`). Sem preço, a assinatura direta fica desligada. |
+| `Assinatura__DiasPadrao` | Dias de acesso por ciclo quando o provedor não informa a próxima cobrança (padrão 31). |
+| `Admin__Chave` | Chave longa e aleatória para importar clientes por planilha. |
+
+## Endereços para cadastrar nas plataformas
+
+| Plataforma | URL do webhook | Eventos |
+|---|---|---|
+| Hotmart (webhook 2.0) | `https://SEU-DOMINIO/api/webhooks/hotmart` | compra aprovada/completa, atrasada, cancelada, reembolsada, chargeback, protesto, cancelamento de assinatura |
+| Kiwify | `https://SEU-DOMINIO/api/webhooks/kiwify` | compra aprovada, reembolso, chargeback, assinatura renovada/atrasada/cancelada |
+| Asaas | `https://SEU-DOMINIO/api/webhooks/asaas` | `PAYMENT_CONFIRMED`, `PAYMENT_RECEIVED`, `PAYMENT_OVERDUE`, `PAYMENT_REFUNDED`, `PAYMENT_CHARGEBACK_REQUESTED`, `SUBSCRIPTION_DELETED`, `SUBSCRIPTION_INACTIVATED` |
+
+Ao ligar cada webhook, faça uma venda de teste e confira se o status aparece em "Minha conta". Nomes de eventos e campos podem mudar; confira no painel de cada plataforma.
+
+## Importar quem já comprou (Hotmart/Kiwify/Eduzz)
+
+1. Exporte a lista de compradores ativos da plataforma.
+2. Monte um CSV com o cabeçalho `email,nome,provedor,referencia,validoAte`.
+   - `provedor`: `hotmart`, `kiwify`, `eduzz` ou `manual`.
+   - `validoAte`: data no formato `AAAA-MM-DD`; vazio = sem prazo.
+3. Envie a planilha para o servidor:
+
+```bash
+curl -X POST https://SEU-DOMINIO/api/admin/importar \
+  -H "X-Admin-Chave: $ADMIN_CHAVE" -H "X-EnfCalc: 1" \
+  --data-binary @clientes.csv
+```
+
+A resposta informa quantos foram importados e quais linhas têm erro. Depois, avise os clientes para criarem a conta no EnfCalc com o e-mail da compra.
+
+> **Eduzz:** por enquanto, só por importação de planilha. O webhook automático pode ser adicionado no mesmo padrão dos outros.
+
+## Hospedagem recomendada
+
+- Qualquer serviço que rode o `Dockerfile.linux` (.NET 8): Azure App Service, Render, Railway, Fly.io ou uma VPS.
+- **Use PostgreSQL gerenciado em produção.** Com SQLite, os dados se perdem se o contêiner for recriado sem disco persistente.
+- O schema é criado na primeira execução (`EnsureCreated`). Antes de mudar tabelas no futuro, adote migrations do EF Core.
+- Use HTTPS (domínio próprio) e faça backup diário do banco.
+
+## LGPD
+
+- **Dados guardados:** nome, e-mail, data do aceite dos termos e status da assinatura. O CPF é enviado ao Asaas na assinatura direta e não fica no banco do EnfCalc.
+- **Exclusão:** o titular exclui a própria conta em "Minha conta" (exige a senha).
+- **Antes de abrir as vendas:**
+  - publicar a política de privacidade e os termos de uso definitivos;
+  - indicar o encarregado (DPO);
+  - revisar com um advogado (há minutas em `docs/`).
+
+## Limite atual (próxima etapa)
+
+O bloqueio das áreas premium acontece **no app**. Quem tiver conhecimento técnico consegue abrir esses arquivos sem assinar.
+
+Para proteção completa, a próxima etapa é o servidor entregar o conteúdo premium só para quem tem assinatura ativa. Isso inclui:
+- os arquivos de conteúdo da Base científica, da Simulação e do Estudo;
+- o cache offline desses arquivos depois do login.
+
+## Testes
+
+- `cd tests/servidor && dotnet test` — regras, webhooks e API (12 testes).
+- `npm test` — regras de acesso no app.
+- `node tests/e2e/conta.js` — fluxo completo no navegador com o servidor rodando (`BASE` e `HOTTOK`).

@@ -1076,7 +1076,7 @@
     var hoje = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
     $app.innerHTML =
       '<section class="home-hero"><svg class="ecg" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 H170 l10 -4 l8 4 H220 l8 -26 l10 48 l9 -30 l6 8 H330 l12 -6 l10 6 H600"/></svg>' +
-        '<div class="hh-top"><span id="hh-status" class="hh-status on" role="status" aria-live="polite">Online</span><span class="hh-clock" id="hh-clock">--:--</span></div>' +
+        '<div class="hh-top"><span id="hh-status" class="hh-status on" role="status" aria-live="polite">Online</span>' + contaChip() + '<span class="hh-clock" id="hh-clock">--:--</span></div>' +
         (loadInst() ? '<p class="hh-inst">🏥 ' + esc(loadInst().nome) + '</p>' : '') + '<p class="hh-data">' + esc(hoje) + '</p><h2 class="hh-t">' + saudacao() + '! O que você precisa agora?</h2><p class="hh-sub">Prática, informação e estudo em enfermagem — em um só lugar.</p>' +
         '<button type="button" class="hh-search" id="hh-search"><span>🔍</span><span class="hh-ph">Medicamento, nome comercial, cálculo, protocolo…</span><kbd>/</kbd></button>' +
         (function () { var cs = store.get('codigos', {}); return '<div class="emerg-strip" aria-label="Emergência">' + [['#/pcr', '🚨', 'PCR', 'pcr'], ['#/codigo/sepse', '🦠', 'Sepse', 'sepse'], ['#/codigo/avc', '🧠', 'AVC', 'avc'], ['#/codigo/iam', '❤️', 'IAM', 'iam'], ['#/codigo/trauma', '🚑', 'Trauma', 'trauma']].map(function (x) {
@@ -1688,6 +1688,133 @@
         card('#/escala/bps', '📋', 'BPS', 'Dor no paciente ventilado', 'escala:bps') + card('#/escala/sofa', '📋', 'SOFA', 'Disfunção orgânica', 'escala:sofa') +
         card('#/protocolo/pav', '🛡️', 'Prevenção de PAV', 'Bundle do ventilador', 'prot:pav') + card('#/antimicrobianos', '🦠', 'Antibióticos e resistência', 'Infecção + antibiograma') +
         card('#/ecg', '💓', 'ECG básico', 'Valores normais e ritmos', 'view:ecg') + card('#/laboratorio', '🧪', 'Valores laboratoriais', 'Faixas de referência', 'view:lab') + '</div>';
+  }
+
+  // ---------------- Conta e assinatura ----------------
+  var CT_ = window.Conta;
+  function contaChip() {
+    if (CT_.modoDemo()) return '';
+    var c = CT_.conta();
+    if (!c) return '<a class="conta-chip" href="#/conta/entrar">👤 Entrar</a>';
+    return '<a class="conta-chip' + (CT_.premiumDe(c) ? ' prem' : '') + '" href="#/conta">' + (CT_.premiumDe(c) ? '⭐ Premium' : '👤 ' + esc(String(c.nome || '').split(' ')[0] || 'Conta')) + '</a>';
+  }
+  function campo(id, rot, tipo, extra) { return '<div class="field"><label for="' + id + '">' + rot + '</label><input class="txt" id="' + id + '" type="' + tipo + '" ' + (extra || '') + '></div>'; }
+  function msgConta(t, bad) { var el = document.getElementById('ct-msg'); if (el) el.innerHTML = t ? '<div class="alert ' + (bad ? 'bad' : 'ok') + '">' + esc(t) + '</div>' : ''; }
+  function ocupado(btn, sim) { if (!btn) return; btn.disabled = sim; btn.classList.toggle('carregando', sim); }
+
+  function viewPaywall(area) {
+    setHeader('Conteúdo premium', true);
+    var c = CT_.conta(), nomeArea = { ciencia: 'Base técnico-científica', simuladores: 'Simulação e treino', sim: 'Simulação e treino', ventilador: 'Simulador de ventilação', monitor: 'Simulador de monitor', treino: 'Treino' }[area] || 'Esta área';
+    $app.innerHTML = '<section class="pw"><div class="pw-ic">🔒</div><span class="ci-tag">EnfCalc PREMIUM</span><h2>' + esc(nomeArea) + ' faz parte da assinatura</h2>' +
+      '<ul class="pw-lista">' + CT_.BENEFICIOS.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' +
+      (c ? '<a class="btn pw-cta" href="#/conta/assinar">⭐ Assinar agora</a>' : '<a class="btn pw-cta" href="#/conta/criar">Criar conta e assinar</a><a class="btn ghost" href="#/conta/entrar">Já tenho conta — entrar</a>') +
+      '<p class="pw-nota">Comprou na <b>Hotmart, Kiwify ou Eduzz</b>? Crie a conta com o <b>mesmo e-mail da compra</b>: o acesso é liberado automaticamente.</p></section>' +
+      '<div class="sec"><h3>Continua grátis</h3><p>Cálculos, Modo PCR, códigos de emergência, intubação, UTI, bulário, protocolos, escalas, aplicação de medicamentos e POPs — tudo o que é essencial à segurança do paciente.</p></div>';
+  }
+
+  function viewConta(sub) {
+    var qs = (location.hash.split('?')[1] || ''), sub0 = String(sub || '').split('?')[0];
+    function q(k) { var m = new RegExp('(?:^|&)' + k + '=([^&]*)').exec(qs); return m ? decodeURIComponent(m[1]) : ''; }
+    if (CT_.modoDemo()) {
+      setHeader('Conta', true);
+      $app.innerHTML = '<div class="sec"><h3>Versão de demonstração</h3><p>Contas e assinaturas funcionam na versão oficial do EnfCalc (com servidor). Nesta versão de demonstração todo o conteúdo está liberado.</p></div>';
+      return;
+    }
+    var c = CT_.conta();
+    if (sub0 === 'redefinir') return viewRedefinir(q('email'), q('token'));
+    if (sub0 === 'esqueci') return viewEsqueci();
+    if (sub0 === 'assinar') return c ? viewAssinar() : (store.set('contaDepois', '#/conta/assinar'), viewEntrar('criar'));
+    if (!c || sub0 === 'entrar' || sub0 === 'criar') return c ? viewMinhaConta() : viewEntrar(sub0 === 'criar' ? 'criar' : 'entrar');
+    viewMinhaConta();
+  }
+  function depoisDeEntrar() { var d = store.get('contaDepois', ''); store.del('contaDepois'); location.hash = d || '#/conta'; }
+
+  function viewEntrar(modo) {
+    setHeader(modo === 'criar' ? 'Criar conta' : 'Entrar', true);
+    var criar = modo === 'criar';
+    $app.innerHTML = '<div class="ct-box"><div class="ct-tabs"><a href="#/conta/entrar" class="' + (criar ? '' : 'on') + '">Entrar</a><a href="#/conta/criar" class="' + (criar ? 'on' : '') + '">Criar conta</a></div>' +
+      '<form id="ct-f" class="form" onsubmit="return false" autocomplete="on">' +
+        (criar ? campo('ct-nome', 'Nome', 'text', 'autocomplete="name" maxlength="120" required') : '') +
+        campo('ct-email', 'E-mail', 'email', 'autocomplete="email" inputmode="email" required') +
+        campo('ct-senha', 'Senha' + (criar ? ' (mínimo 8 caracteres)' : ''), 'password', 'autocomplete="' + (criar ? 'new-password' : 'current-password') + '" minlength="8" required') +
+        (criar ? '<label class="ct-aceite"><input type="checkbox" id="ct-aceite"> Li e aceito os <a href="#/sobre">termos de uso e a política de privacidade</a>.</label>' : '') +
+        '<div id="ct-msg" aria-live="polite"></div><button class="btn" id="ct-ok" type="submit">' + (criar ? 'Criar conta' : 'Entrar') + '</button></form>' +
+      (criar ? '<p class="note">Comprou na Hotmart, Kiwify ou Eduzz? Use o <b>mesmo e-mail da compra</b> para liberar o acesso.</p>' : '<p class="note"><a href="#/conta/esqueci">Esqueci a senha</a> · Primeiro acesso de quem comprou na Hotmart/Kiwify/Eduzz: <a href="#/conta/criar">crie sua conta</a> com o e-mail da compra.</p>') + '</div>';
+    document.getElementById('ct-f').onsubmit = function (e) {
+      e.preventDefault();
+      var btn = document.getElementById('ct-ok'), email = document.getElementById('ct-email').value.trim(), senha = document.getElementById('ct-senha').value;
+      if (criar && !document.getElementById('ct-aceite').checked) { msgConta('Para criar a conta, aceite os termos e a política de privacidade.', true); return false; }
+      ocupado(btn, true); msgConta('');
+      (criar ? CT_.cadastrar(document.getElementById('ct-nome').value.trim(), email, senha, true) : CT_.entrar(email, senha)).then(function (r) {
+        ocupado(btn, false);
+        if (!r.ok) { msgConta(CT_.erroDe(r), true); return; }
+        toast(criar ? 'Conta criada!' : 'Bem-vinda(o) de volta!'); depoisDeEntrar();
+      }).catch(function () { ocupado(btn, false); msgConta('Sem conexão com o servidor. Tente novamente.', true); });
+      return false;
+    };
+  }
+  function viewEsqueci() {
+    setHeader('Esqueci a senha', true);
+    $app.innerHTML = '<div class="ct-box"><p class="lead">Informe o e-mail da conta. Se ele estiver cadastrado, você recebe um link para criar uma nova senha.</p><form id="ct-f" class="form" onsubmit="return false">' +
+      campo('ct-email', 'E-mail', 'email', 'autocomplete="email" required') + '<div id="ct-msg" aria-live="polite"></div><button class="btn" id="ct-ok" type="submit">Enviar link</button></form><p class="note"><a href="#/conta/entrar">Voltar para entrar</a></p></div>';
+    document.getElementById('ct-f').onsubmit = function (e) {
+      e.preventDefault(); var btn = document.getElementById('ct-ok'); ocupado(btn, true);
+      CT_.api('esqueci', { email: document.getElementById('ct-email').value.trim() }).then(function (r) { ocupado(btn, false); msgConta(r.ok ? 'Se o e-mail estiver cadastrado, o link chega em alguns minutos. Confira também o spam.' : CT_.erroDe(r), !r.ok); })
+        .catch(function () { ocupado(btn, false); msgConta('Sem conexão com o servidor.', true); });
+      return false;
+    };
+  }
+  function viewRedefinir(email, token) {
+    setHeader('Nova senha', true);
+    $app.innerHTML = '<div class="ct-box"><p class="lead">Crie uma nova senha para <b>' + esc(email || 'sua conta') + '</b>.</p><form id="ct-f" class="form" onsubmit="return false">' +
+      campo('ct-senha', 'Nova senha (mínimo 8 caracteres)', 'password', 'autocomplete="new-password" minlength="8" required') + campo('ct-senha2', 'Repita a senha', 'password', 'autocomplete="new-password" minlength="8" required') +
+      '<div id="ct-msg" aria-live="polite"></div><button class="btn" id="ct-ok" type="submit">Salvar nova senha</button></form></div>';
+    document.getElementById('ct-f').onsubmit = function (e) {
+      e.preventDefault();
+      var s1 = document.getElementById('ct-senha').value, s2 = document.getElementById('ct-senha2').value, btn = document.getElementById('ct-ok');
+      if (s1 !== s2) { msgConta('As senhas não conferem.', true); return false; }
+      ocupado(btn, true);
+      CT_.api('redefinir', { email: email, token: token, senha: s1 }).then(function (r) { ocupado(btn, false); if (!r.ok) { msgConta(CT_.erroDe(r), true); return; } toast('Senha alterada. Entre com a nova senha.'); location.hash = '#/conta/entrar'; })
+        .catch(function () { ocupado(btn, false); msgConta('Sem conexão com o servidor.', true); });
+      return false;
+    };
+  }
+  function viewMinhaConta() {
+    setHeader('Minha conta', true);
+    var c = CT_.conta() || {}, prem = CT_.premiumDe(c), prov = { hotmart: 'Hotmart', kiwify: 'Kiwify', eduzz: 'Eduzz', asaas: 'Asaas', manual: 'liberação manual' }[c.provedor] || '';
+    $app.innerHTML = '<div class="ct-card' + (prem ? ' prem' : '') + '"><div class="ct-av">' + esc(String(c.nome || '?').charAt(0).toUpperCase()) + '</div><div><b>' + esc(c.nome || '') + '</b><small>' + esc(c.email || '') + '</small></div>' +
+        '<span class="ct-plano">' + (prem ? '⭐ Premium' : 'Gratuito') + '</span></div>' +
+      (prem ? '<div class="sec"><h3>Assinatura</h3><p>' + (c.validoAte ? 'Acesso até <b>' + esc(new Date(c.validoAte).toLocaleDateString('pt-BR')) + '</b>' : 'Acesso sem prazo') + (prov ? ' · via ' + esc(prov) : '') + (c.status === 'encerrando' ? ' · renovação cancelada' : c.status === 'atrasada' ? ' · pagamento em atraso' : '') + '</p></div>'
+        : '<div class="sec"><h3>Plano gratuito</h3><p>Assine para liberar a Base científica, a Simulação e treino, flashcards, provas e trilhas.</p><a class="btn" href="#/conta/assinar">⭐ Assinar</a></div>') +
+      '<div class="ref-btns"><button type="button" class="btn ghost" id="ct-atual">↻ Atualizar status</button><button type="button" class="btn ghost" id="ct-sair">Sair</button></div>' +
+      '<div class="sec"><h3>Privacidade (LGPD)</h3><p>Guardamos nome, e-mail, data do aceite dos termos e o status da assinatura. A senha é armazenada só como hash. Você pode excluir a conta quando quiser.</p><button type="button" class="btn ghost dangerb" id="ct-excluir">Excluir minha conta</button></div>';
+    document.getElementById('ct-atual').onclick = function () { CT_.atualizar().then(function () { toast('Status atualizado'); viewMinhaConta(); }); };
+    document.getElementById('ct-sair').onclick = function () { CT_.sair().then(function () { toast('Você saiu da conta'); location.hash = '#/'; }); };
+    document.getElementById('ct-excluir').onclick = function () {
+      ask({ titulo: 'Excluir conta', msg: 'Isto apaga sua conta e seus dados de cadastro. Assinaturas ativas na Hotmart/Kiwify/Asaas devem ser canceladas na própria plataforma. Digite sua senha para confirmar.', input: true, tipo: 'password', ok: 'Excluir', perigo: true })
+        .then(function (senha) { if (!senha) return; CT_.excluir(senha).then(function (r) { if (r.ok) { toast('Conta excluída'); location.hash = '#/'; } else toast(CT_.erroDe(r), true); }); });
+    };
+  }
+  function viewAssinar() {
+    setHeader('Assinar', true);
+    var s = CT_.servidor() || {}, preco = s.precoMensal ? 'R$ ' + fmt(s.precoMensal, 2) : '';
+    $app.innerHTML = '<section class="pw"><div class="pw-ic">⭐</div><span class="ci-tag">EnfCalc PREMIUM</span><h2>' + (preco ? preco + ' por mês' : 'Assinatura mensal') + '</h2><ul class="pw-lista">' + CT_.BENEFICIOS.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul></section>' +
+      (s.assinaturaDireta ? '<div class="ct-box"><h3>Pagar aqui (Pix, cartão ou boleto)</h3><form id="ct-f" class="form" onsubmit="return false">' +
+          campo('ct-cpf', 'CPF (para emitir a cobrança)', 'text', 'inputmode="numeric" autocomplete="off" maxlength="14"') +
+          '<div class="field"><label for="ct-forma">Forma de pagamento</label><select id="ct-forma"><option value="UNDEFINED">Escolher na página de pagamento</option><option value="PIX">Pix</option><option value="CREDIT_CARD">Cartão de crédito</option><option value="BOLETO">Boleto</option></select></div>' +
+          '<div id="ct-msg" aria-live="polite"></div><button class="btn" id="ct-ok" type="submit">Ir para o pagamento</button></form><p class="note">Pagamento processado pelo Asaas. O acesso é liberado assim que o pagamento é confirmado.</p></div>' : '') +
+      ((s.linkHotmart || s.linkKiwify) ? '<div class="ct-box"><h3>Ou assine pela plataforma</h3><div class="ref-btns">' + (s.linkHotmart ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(s.linkHotmart) + '">Hotmart ↗</a>' : '') + (s.linkKiwify ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(s.linkKiwify) + '">Kiwify ↗</a>' : '') + '</div><p class="note">Use o mesmo e-mail desta conta na compra.</p></div>' : '') +
+      (!s.assinaturaDireta && !s.linkHotmart && !s.linkKiwify ? '<div class="alert warn">As vendas ainda não foram abertas. Volte em breve.</div>' : '');
+    var f = document.getElementById('ct-f');
+    if (f) f.onsubmit = function (e) {
+      e.preventDefault(); var btn = document.getElementById('ct-ok'); ocupado(btn, true); msgConta('');
+      CT_.api('assinar', { cpf: document.getElementById('ct-cpf').value, forma: document.getElementById('ct-forma').value }).then(function (r) {
+        ocupado(btn, false);
+        if (r.ok && r.json && r.json.url && /^https:\/\//.test(r.json.url)) { location.href = r.json.url; return; }
+        msgConta(CT_.erroDe(r), true);
+      }).catch(function () { ocupado(btn, false); msgConta('Sem conexão com o servidor.', true); });
+      return false;
+    };
   }
 
   // ---------------- Central de aplicação de medicamentos ----------------
@@ -3259,7 +3386,7 @@
       w.className = 'modal';
       w.innerHTML = '<div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="ask-t"><h2 id="ask-t">' + esc(o.titulo || 'Confirmar') + '</h2>' +
         (o.msg ? '<p>' + esc(o.msg) + '</p>' : '') +
-        (o.input ? '<input class="txt ask-in" id="ask-in" type="text" maxlength="200" placeholder="' + esc(o.ph || '') + '">' : '') +
+        (o.input ? '<input class="txt ask-in" id="ask-in" type="' + (o.tipo === 'password' ? 'password' : 'text') + '" maxlength="200" placeholder="' + esc(o.ph || '') + '">' : '') +
         '<div class="ask-row"><button class="btn ghost" type="button" id="ask-no">Cancelar</button><button class="btn' + (o.perigo ? ' dangerb' : '') + '" type="button" id="ask-ok">' + esc(o.ok || 'Confirmar') + '</button></div></div>';
       document.body.appendChild(w);
       var inp = w.querySelector('#ask-in'), soltar = prenderFoco(w);
@@ -5202,7 +5329,7 @@
       var btn = this;
       ask({ titulo: 'Apagar dados', msg: 'Apagar os dados do paciente, registros, agenda, SBAR, avaliações, PCR, favoritos e preferências deste aparelho? As maletas serão mantidas.', ok: 'Apagar', perigo: true }).then(function (sim) {
         if (!sim) return;
-        var CHAVES = ['favs', 'simProg', 'simFiltro', 'notas', 'flash', 'estudoDias', 'temasLidos', 'fonte', 'ciFormVals', 'provas', 'provaCfg', 'certosTmp', 'aplAba', 'fabAcoes', 'fabMostrar', 'menuFechadas', 'recentes', 'paciente', 'registro', 'peso', 'plantao', 'plantaoDia', 'plantaoAviso', 'sbar', 'sbarAtual', 'escHist', 'pcr', 'scanHist',
+        var CHAVES = ['favs', 'simProg', 'simFiltro', 'notas', 'flash', 'estudoDias', 'temasLidos', 'fonte', 'ciFormVals', 'provas', 'provaCfg', 'certosTmp', 'aplAba', 'contaDepois', 'fabAcoes', 'fabMostrar', 'menuFechadas', 'recentes', 'paciente', 'registro', 'peso', 'plantao', 'plantaoDia', 'plantaoAviso', 'sbar', 'sbarAtual', 'escHist', 'pcr', 'scanHist',
           'apPref', 'bulCat', 'bulTipo', 'bulLetra', 'drugTab', 'confFiltro', 'amEstado', 'conferente', 'sri', 'sriConc', 'sriSeq'];
         var falhas = CHAVES.filter(function (k) { return !store.del(k); });
         if (falhas.length) { toast('Não foi possível apagar tudo (' + falhas.join(', ') + '). Tente de novo.', true); return; }
@@ -5263,7 +5390,7 @@
     function item(a) { var at = hash === a[0]; return '<a href="' + esc(a[0]) + '" class="gav-i' + (at ? ' atual' : '') + '"' + (at ? ' aria-current="page"' : '') + ' data-busca="' + esc(norm(a[2])) + '"><span>' + a[1] + '</span>' + esc(a[2]) + '</a>'; }
     var g = document.createElement('div'); g.id = 'gaveta'; g.className = 'gaveta';
     g.innerHTML = '<div class="gav-fundo"></div><nav class="gav-painel" role="dialog" aria-modal="true" aria-label="Menu">' +
-      '<div class="gav-topo"><div class="gav-logo">✚ EnfCalc<small>urgência · emergência · UTI</small></div><button type="button" class="icon-btn gav-x" aria-label="Fechar menu">✕</button></div>' +
+      '<div class="gav-topo"><div class="gav-logo">✚ EnfCalc<small>prática · informação · estudo</small></div>' + contaChip() + '<button type="button" class="icon-btn gav-x" aria-label="Fechar menu">✕</button></div>' +
       '<svg class="gav-ecg" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14 H110 l4 -3 l4 3 H130 l3 -12 l5 20 l3 -10 l2 2 H160 l6 -4 l6 4 H300"/></svg>' +
       '<div class="gav-busca"><input id="gav-q" type="search" placeholder="Filtrar o menu…" aria-label="Filtrar o menu" autocomplete="off"></div>' +
       '<div class="gav-corpo">' +
@@ -5449,8 +5576,10 @@
     pararPCRTimers();
     var rk = { protocolo: 'prot:' + parts[1], sri: 'view:sri', hipodermoclise: 'view:hipo', calc: 'calc:' + parts[1], droga: 'droga:' + parts[1], escala: 'escala:' + parts[1], pcr: 'view:pcr', 'emergencia-ped': 'view:emergped', compatibilidade: 'view:compat', infusao: 'view:infusao', modulo: 'mod:' + parts[1], scanner: 'view:scanner', classes: 'view:classes', plantao: 'view:plantao', sbar: 'view:sbar', antimicrobianos: 'view:antimicrobianos', pop: 'pop:' + parts[1], 'processo-enfermagem': 'view:pe', laboratorio: 'view:lab', ecg: 'view:ecg', ventilador: 'view:vent', 'assistente-vm': 'view:avm', codigo: 'cod:' + parts[1], gasometria: 'view:gaso', queimados: 'view:queim', monitor: 'view:monitor', treino: 'view:treino' }[parts[0]];
     if (rk && (parts[1] || rk.indexOf('view:') === 0)) addRecente(rk);
-    switch (parts[0]) {
+    var bloqueado = !window.Conta.liberado(location.hash || '#/');
+    if (bloqueado) viewPaywall(parts[0]); else switch (parts[0]) {
       case '': viewHome(); break;
+      case 'conta': viewConta(parts.slice(1).join('/')); break;
       case 'calculadoras': viewCalcList(); break;
       case 'favoritos': viewFavoritos(); break;
       case 'botao-emergencia': viewBotaoEmergencia(); break;
@@ -5519,7 +5648,7 @@
     }
     acessibilidade();
     atualizaEstrela(parts);
-    var emSim = /^(simuladores|sim|ventilador|monitor|treino)$/.test(parts[0]);
+    var emSim = !bloqueado && /^(simuladores|sim|ventilador|monitor|treino)$/.test(parts[0]);
     document.body.classList.toggle('modo-sim', emSim);
     if (!emSim) try { sessionStorage.setItem('enfcalc.foraSim', location.hash || '#/'); } catch (e) { /* ok */ }
   }
@@ -5552,6 +5681,7 @@
 
   window.addEventListener('hashchange', route);
   route();
+  window.Conta.iniciar().then(function () { var h = location.hash || '#/'; if (window.Conta.rotaPremium(h) || h === '#/' || h === '#' || /^#\/conta/.test(h)) route(); });
 
   if (!EMBED && 'serviceWorker' in navigator && location.protocol !== 'file:') {
     var tinhaSW = !!navigator.serviceWorker.controller;
