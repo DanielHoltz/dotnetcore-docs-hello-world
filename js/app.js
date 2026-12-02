@@ -2916,6 +2916,11 @@
   }
 
   // ---- Infusão contínua ----
+  function infIndHtml(id) {
+    var i = window.Pratica.INFUSAO_IND[id]; if (!i) return '';
+    function l(t, arr, cls) { return '<div class="sri-ind ' + cls + '"><b>' + t + '</b><ul>' + arr.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'; }
+    return '<details class="inf-ind" open><summary>📋 Indicações e cuidados</summary><div class="sri-info">' + l('✅ Indicações', i.ind, 'ok') + l('⛔ Evitar / cautela', i.evitar, 'bad') + l('🩺 Enfermagem', i.enf, 'info') + '</div><p class="note">Resumo de apoio; a indicação e a dose são definidas pela prescrição e pelo protocolo do serviço.</p></details>';
+  }
   function viewInfusao(presetId) {
     setHeader('Infusão contínua', true);
     var presets = D.INFUSIONS;
@@ -2928,7 +2933,7 @@
       '<form class="form" id="inf-form" autocomplete="off" onsubmit="return false">' +
         '<div class="field"><label for="i-preset">Medicamento</label><select id="i-preset">' +
           presets.map(function (x) { return '<option value="' + x.id + '"' + (x.id === p.id ? ' selected' : '') + '>' + esc(x.nome) + '</option>'; }).join('') +
-          '<option value="custom">Personalizado…</option></select><small id="i-sol"></small></div>' +
+          '<option value="custom">Personalizado…</option></select><small id="i-sol"></small></div><div id="i-ind"></div>' +
         '<div class="field"><label for="i-ap">Apresentação (ampola/frasco)</label><select id="i-ap"></select></div>' +
         '<div class="row2"><div class="field"><label for="i-n">Quantidade</label><select id="i-n">' +
           [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20].map(function (n) { return '<option value="' + n + '">' + n + (n > 1 ? ' unidades' : ' unidade') + '</option>'; }).join('') + '</select></div>' +
@@ -2970,7 +2975,7 @@
     function applyPreset(x) {
       cur = x;
       fillAp(x);
-      if (!x) { $('i-sol').textContent = 'Informe a solução preparada.'; $('i-ap').value = 'm'; fromSel(); return; }
+      if (!x) { $('i-ind').innerHTML = ''; $('i-sol').textContent = 'Informe a solução preparada.'; $('i-ap').value = 'm'; fromSel(); return; }
       $('i-qtd').value = String(x.qtd).replace('.', ',');
       $('i-qtdu').value = x.u;
       $('i-vol').value = x.vol;
@@ -2978,6 +2983,7 @@
       $('i-val').value = String(x.dose).replace('.', ',');
       document.querySelector('input[name=i-modo][value=dose]').checked = true;
       $('i-sol').textContent = 'Solução padrão: ' + x.solucao + ' (ajuste ao protocolo da sua instituição).';
+      $('i-ind').innerHTML = infIndHtml(x.id);
       var c = AP.compor(aps, x.qtd, x.u);
       if (c) { $('i-ap').value = String(c.i); $('i-n').value = String(c.n); setSel($('i-vf'), x.vol, AP.VOL_FINAL, labVF); $('i-man').open = false; }
       else $('i-ap').value = 'm';
@@ -4335,16 +4341,19 @@
         '<div class="field" id="sri-sx"><span class="lbl">Sexo (peso predito)</span><div class="seg"><label class="seg-opt"><input type="radio" name="sri-s" value="m"' + (pac.sexo === 'm' ? ' checked' : '') + '><span>Masculino</span></label><label class="seg-opt"><input type="radio" name="sri-s" value="f"' + (pac.sexo === 'f' ? ' checked' : '') + '><span>Feminino</span></label></div></div>' +
         '<div class="field" id="sri-idw" hidden><label for="sri-id">Idade</label><div class="input-wrap"><input id="sri-id" type="text" inputmode="decimal" value=""><span class="unit">anos</span></div></div>' +
       '</form>' +
+      '<h2>0 · Quando intubar</h2><div class="sec"><ul class="howto">' + E.IOT_INDICACOES.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+        '<details class="sri-det"><summary>Preditores de via aérea difícil (LEMON)</summary><ul class="howto">' + E.IOT_PREDITORES.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul><p class="note">Via aérea difícil prevista: chamar ajuda experiente e preparar o plano de resgate antes de começar.</p></details></div>' +
       '<h2>1 · Preparar (SOAP-ME)</h2><div class="sec chk"><div class="chips col">' +
         ['Sucção testada e ao alcance', 'Oxigênio: pré-oxigenação por 3 min (máscara com reservatório ou VNI)', 'Via aérea: laringoscópio testado, cânulas (tamanho e ½ menor), fio-guia, bougie, dispositivo supraglótico de resgate',
          'Posição: alinhamento orelha–esterno, cabeceira elevada', 'Monitorização: ECG, PA, SpO₂ e capnografia', 'Medicações aspiradas, rotuladas e acesso venoso pérvio; vasopressor à mão'].map(function (t, i) {
           return '<label class="chk-i"><input type="checkbox" id="sri-c' + i + '"><span>' + esc(t) + '</span></label>'; }).join('') + '</div></div>' +
-      '<h2>2 · Escolher drogas e ampolas</h2><div id="sri-esc"></div>' +
+      '<h2>2 · Escolher drogas e ampolas</h2><div class="sec sri-cen" id="sri-cen"></div><div id="sri-esc"></div>' +
       '<h2>3 · Sequência</h2><div id="sri-seq"></div>' +
       '<h2>4 · Ventilação mecânica inicial</h2><div id="sri-vent"></div>' +
+      '<h2>Plano se a intubação falhar</h2><div class="sri-plano">' + E.IOT_PLANO.map(function (x) { return '<div><b>' + x[0] + '</b><span><strong>' + esc(x[1]) + '</strong><small>' + esc(x[2]) + '</small></span></div>'; }).join('') + '</div>' +
       '<h2>5 · Depois de intubar</h2><div class="sec"><ul class="howto">' +
         '<li>Confirmar com capnografia (onda contínua) e ausculta; observar expansão torácica.</li><li>Fixar a cânula e anotar a marca na rima labial.</li>' +
-        '<li>Iniciar sedoanalgesia contínua (o bloqueador dura mais que o indutor).</li><li>Raio X de tórax; gasometria em 30–60 min; ajustar o ventilador.</li></ul>' +
+        '<li>Iniciar sedoanalgesia contínua (o bloqueador dura mais que o indutor).</li><li>Raio X de tórax; gasometria em 30–60 min; ajustar o ventilador.</li>' + [E.IOT_POS[0], E.IOT_POS[2], E.IOT_POS[3]].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
         '<a class="btn ghost" href="#/infusao/fentanil">🫀 Sedação contínua (fentanil, midazolam, propofol)</a></div>' +
       '<p class="note">Fontes: MSD Manuals (medicamentos para intubação); Brown CA, Sakles JC, Mick NW — The Walls Manual of Emergency Airway Management (pré-tratamento com lidocaína); Robinson N, Clancy M. Emerg Med J 2001;18:453-7 (lidocaína no TCE: evidência insuficiente); protocolo de via aérea HCFMUSP; WikEM; Diretrizes Brasileiras de Ventilação Mecânica AMIB/SBPT 2013 (atualização em andamento desde 2023); protocolo ARDSNet. Doses de referência — siga o protocolo do serviço e a decisão da equipe médica.</p>';
 
@@ -4375,7 +4384,22 @@
           var ac = a.qtd / a.vol;
           return '<button type="button" class="ap-chip' + (Math.abs(ac - c) < 1e-9 ? ' on' : '') + '" data-sc="' + id + '" data-v="' + ac + '">' + esc(a.rot) + '</button>';
         }).join('') + '</div>' : '') +
-        '<p class="note">' + esc(x.obs) + '</p>';
+        '<p class="note">' + esc(x.obs) + '</p>' + sriInfoHtml(id);
+    }
+    function sriInfoHtml(id) {
+      var i = E.SRI_INFO[id]; if (!i) return '';
+      return '<div class="sri-info"><div class="sri-t"><span>⏱ Início <b>' + esc(i.inicio) + '</b></span><span>⌛ Duração <b>' + esc(i.duracao) + '</b></span></div>' +
+        '<div class="sri-ind ok"><b>✅ Indicações</b><ul>' + i.ind.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
+        '<div class="sri-ind bad"><b>⛔ Evitar / cautela</b><ul>' + i.evitar.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div></div>';
+    }
+    function renderCenario() {
+      var cid = store.get('sriCen', ''), c = E.SRI_CENARIOS.filter(function (x) { return x.id === cid; })[0];
+      document.getElementById('sri-cen').innerHTML = '<h3>🎯 Cenário clínico</h3><p class="note">Escolha o cenário para ver a sugestão de drogas e os cuidados. A decisão final é da equipe médica.</p><div class="sri-cens">' +
+        E.SRI_CENARIOS.map(function (x) { return '<button type="button" class="pill' + (x.id === cid ? ' on' : '') + '" data-cen="' + x.id + '" aria-pressed="' + (x.id === cid) + '">' + esc(x.nome) + '</button>'; }).join('') + '</div>' +
+        (c ? '<div class="sri-cen-box"><b>' + esc(c.nome) + '</b><p>Sugestão: ' + ['pre', 'lido', 'ind', 'bnm'].filter(function (k) { return c.sel[k]; }).map(function (k) { return esc(E.SRI.filter(function (d) { return d.id === c.sel[k]; })[0].nome); }).join(' + ') + '</p><ul>' +
+          c.notas.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul><button type="button" class="btn sm" id="sri-aplicar">Usar esta sugestão</button></div>' : '');
+      document.querySelectorAll('[data-cen]').forEach(function (b) { b.onclick = function () { store.set('sriCen', b.getAttribute('data-cen') === cid ? '' : b.getAttribute('data-cen')); renderCenario(); }; });
+      var ap = document.getElementById('sri-aplicar'); if (ap) ap.onclick = function () { Object.keys(c.sel).forEach(function (k) { sel[k] = c.sel[k]; }); store.set('sri', sel); renderEscolha(); renderSeq(); toast('Sugestão aplicada — confira doses e ampolas'); };
     }
     function renderEscolha() {
       document.getElementById('sri-esc').innerHTML = GR.map(function (g) {
@@ -4459,7 +4483,7 @@
     }
     form.addEventListener('input', function () { renderEscolha(); renderSeq(); renderVent(); });
     form.addEventListener('change', function () { syncPed(); renderEscolha(); renderSeq(); renderVent(); });
-    syncPed(); renderEscolha(); renderSeq(); renderVent();
+    syncPed(); renderCenario(); renderEscolha(); renderSeq(); renderVent();
     if (seq) tick();
   }
 

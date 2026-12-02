@@ -1621,3 +1621,21 @@ body { background: radial-gradient(900px 420px at 110% -10%, rgba(6, 182, 212, .
 .cv-lista { display: grid; gap: 8px; } @media (min-width: 760px) { .cv-lista { grid-template-columns: 1fr 1fr; } }
 .cv-item { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); text-decoration: none; color: var(--text); }
 .cv-item[hidden] { display: none; } .cv-item small { color: var(--muted); font-size: .8rem; line-height: 1.4; } .cv-item .cv-chips { margin: 0; }
+
+/* ===== indicações: SRI e infusões ===== */
+.sri-info { display: grid; gap: 8px; margin-top: 8px; }
+.sri-t { display: flex; flex-wrap: wrap; gap: 8px; } .sri-t span { padding: 5px 10px; border-radius: 10px; background: var(--surface-2); font-size: .8rem; } .sri-t b { font-family: var(--mono); }
+.sri-ind { padding: 8px 12px; border-radius: 12px; font-size: .86rem; } .sri-ind ul { margin: 4px 0 0; padding-left: 18px; } .sri-ind li { margin-bottom: 2px; }
+.sri-ind.ok { background: color-mix(in srgb, #22c55e 9%, var(--surface)); border: 1px solid color-mix(in srgb, #22c55e 30%, transparent); }
+.sri-ind.bad { background: color-mix(in srgb, #ef4444 7%, var(--surface)); border: 1px solid color-mix(in srgb, #ef4444 28%, transparent); }
+.sri-ind.info { background: color-mix(in srgb, #0ea5e9 8%, var(--surface)); border: 1px solid color-mix(in srgb, #0ea5e9 28%, transparent); }
+.sri-cens { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.sri-cens .pill.on { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+.sri-cen-box { padding: 12px; border-radius: 14px; background: var(--primary-soft); } .sri-cen-box p { margin: 4px 0; font-weight: 600; } .sri-cen-box ul { margin: 4px 0 10px; padding-left: 18px; font-size: .88rem; }
+.sri-det summary { cursor: pointer; font-weight: 700; color: var(--primary); margin-top: 6px; }
+.sri-plano { display: grid; gap: 8px; }
+.sri-plano > div { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+.sri-plano > div > b { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center; font: 800 1rem var(--mono); color: #fff; background: linear-gradient(135deg, #0f766e, #0e7490); }
+.sri-plano > div:last-child > b { background: linear-gradient(135deg, #b91c1c, #7f1d1d); }
+.sri-plano span { display: flex; flex-direction: column; } .sri-plano small { color: var(--muted); font-size: .82rem; line-height: 1.35; }
+.inf-ind { margin: 8px 0; padding: 10px 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); } .inf-ind summary { cursor: pointer; font-weight: 700; }
