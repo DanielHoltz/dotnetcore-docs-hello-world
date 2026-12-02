@@ -24,6 +24,29 @@ const path = require('path');
   await p.click('[data-med=lidocaina]'); await p.waitForTimeout(300);
   const o = await p.textContent('#avm-out');
   ok('Assistente de ventilação aceita lidocaína com bolus e alertas', /Lidocaína/.test(o) && /Bolus/.test(o) && /Não é sedativo/.test(o));
+
+  // indicações na SRI: quando intubar, cenário clínico, indicações por droga e plano de falha
+  await p.goto(base + '#/sri'); await p.waitForTimeout(600);
+  const app = await p.textContent('#app');
+  ok('Seção “Quando intubar” e preditores LEMON', /Quando intubar/.test(app) && /LEMON/.test(app));
+  ok('Plano A-B-C-D se a intubação falhar', (await p.$$('.sri-plano > div')).length === 4 && /cricotireoidostomia/.test(app));
+  ok('Cada droga escolhida mostra indicações, cautelas, início e duração', (await p.$$('#sri-esc .sri-info')).length >= 3 && /Início/.test(await p.textContent('#sri-esc')));
+  await p.click('[data-cen=asma]'); await p.waitForTimeout(200);
+  ok('Cenário “broncoespasmo” sugere cetamina e explica', /Cetamina/.test(await p.textContent('.sri-cen-box')) && /auto-PEEP/.test(await p.textContent('.sri-cen-box')));
+  await p.click('#sri-aplicar'); await p.waitForTimeout(300);
+  ok('Aplicar a sugestão marca cetamina, lidocaína e rocurônio', await p.isChecked('input[name=sg-ind][value=cetamina]') && await p.isChecked('input[name=sg-lido][value=lidocaina]') && await p.isChecked('input[name=sg-bnm][value=rocuronio]'));
+  await p.click('[data-cen=hiperk]'); await p.waitForTimeout(200);
+  ok('Hipercalemia: alerta de succinilcolina contraindicada', /CONTRAINDICADA/.test(await p.textContent('.sri-cen-box')));
+  if (out) { await p.evaluate(() => document.getElementById('sri-cen').scrollIntoView()); await p.screenshot({ path: path.join(out, 'v24-sri-cenario.png') }); }
+  ok('Sem estouro de largura (SRI completa)', !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)));
+
+  // infusões e protocolos
+  await p.goto(base + '#/infusao/noradrenalina'); await p.waitForTimeout(500);
+  ok('Infusão mostra indicações e cuidados da droga', /Choque séptico/.test(await p.textContent('#i-ind')) && /Enfermagem/.test(await p.textContent('#i-ind')));
+  await p.selectOption('#i-preset', 'dexmedetomidina'); await p.waitForTimeout(200);
+  ok('Indicações mudam com a droga', /Sedação leve/.test(await p.textContent('#i-ind')));
+  await p.goto(base + '#/protocolo/taquicardia'); await p.waitForTimeout(400);
+  ok('Protocolo ganhou “Quando acionar”', /Quando acionar/.test(await p.textContent('#app')) && /cardioversão sincronizada/.test(await p.textContent('#app')));
   console.log(res.join('\n')); console.log('erros de página:', errs);
   await b.close();
   if (res.some(r => r.startsWith('❌')) || errs.length) process.exitCode = 1;

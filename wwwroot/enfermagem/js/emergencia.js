@@ -109,6 +109,38 @@
     { id: 'succinilcolina', grupo: 'Bloqueador neuromuscular', nome: 'Succinilcolina', u: 'mg', faixa: [1, 1.5], padrao: 1.5, conc: 20, max: 200, obs: 'Início em 30–60 s; duração curta. CONTRAINDICADA: hipercalemia, queimadura ou trauma por esmagamento após 24–72 h, rabdomiólise, doença neuromuscular, imobilização prolongada, história de hipertermia maligna. Lactentes: 2 mg/kg.' }
   ];
 
+
+  // Indicações, quando evitar, início e duração (Brown CA, Sakles JC, Mick NW — The Walls Manual of Emergency Airway Management; MSD Manuals)
+  var SRI_INFO = {
+    fentanil: { ind: ['Atenuar a resposta simpática à laringoscopia: HAS grave, dissecção de aorta, síndrome coronariana, hipertensão intracraniana'], evitar: ['Choque ou hipotensão; paciente dependente de catecolaminas endógenas'], inicio: '1–2 min', duracao: '30–60 min' },
+    lidocaina: { ind: ['TCE com suspeita de hipertensão intracraniana', 'Broncoespasmo / via aérea reativa'], evitar: ['Bloqueio AV avançado sem marca-passo', 'Alergia a anestésicos do tipo amida'], inicio: '45–90 s', duracao: '10–20 min' },
+    etomidato: { ind: ['Indutor de escolha na instabilidade hemodinâmica', 'Uso geral na emergência'], evitar: ['Cautela no choque séptico (supressão adrenal transitória — tema de debate)'], inicio: '15–45 s', duracao: '3–12 min' },
+    cetamina: { ind: ['Choque e hipotensão (mantém o tônus simpático)', 'Broncoespasmo/asma grave (broncodilatadora)', 'Sepse'], evitar: ['HAS grave, dissecção de aorta, síndrome coronariana aguda (aumenta FC e PA)'], inicio: '45–60 s', duracao: '10–20 min' },
+    propofol: { ind: ['Paciente hemodinamicamente estável', 'Estado de mal epiléptico (anticonvulsivante)', 'Broncoespasmo em paciente estável'], evitar: ['Hipotensão, choque ou hipovolemia não corrigida', 'Idosos e cardiopatas: reduzir a dose'], inicio: '15–45 s', duracao: '5–10 min' },
+    midazolam: { ind: ['Quando os outros indutores não estão disponíveis', 'Estado de mal epiléptico'], evitar: ['Hipotensão; idosos (reduzir a dose)', 'Início lento: pior escolha para sequência rápida'], inicio: '60–90 s', duracao: '15–30 min' },
+    rocuronio: { ind: ['Bloqueador de escolha quando a succinilcolina é contraindicada', 'Uso geral (reversível com sugamadex)'], evitar: ['Alergia conhecida', 'Via aérea difícil prevista sem plano de resgate (bloqueio longo)'], inicio: '45–60 s', duracao: '30–60 min' },
+    succinilcolina: { ind: ['Bloqueio de início muito rápido e curta duração'], evitar: ['Hipercalemia; queimadura, esmagamento ou imobilização > 24–72 h', 'Doença neuromuscular, rabdomiólise, história de hipertermia maligna'], inicio: '45–60 s', duracao: '6–10 min' }
+  };
+  // Cenários clínicos → sugestão de drogas (decisão final da equipe médica)
+  var SRI_CENARIOS = [
+    { id: 'geral', nome: 'Sem particularidades', sel: { pre: 'fentanil', lido: '', ind: 'etomidato', bnm: 'rocuronio' }, notas: ['Esquema de referência; ajuste ao protocolo do serviço.'] },
+    { id: 'choque', nome: 'Choque / hipotensão', sel: { pre: '', lido: '', ind: 'cetamina', bnm: 'rocuronio' }, notas: ['Ressuscitar antes de intubar sempre que possível (volume, vasopressor).', 'Omitir o fentanil e considerar reduzir a dose do indutor.', 'Ter vasopressor aspirado e pronto antes da indução.'] },
+    { id: 'tce', nome: 'TCE / hipertensão intracraniana', sel: { pre: 'fentanil', lido: 'lidocaina', ind: 'etomidato', bnm: 'rocuronio' }, notas: ['Evitar hipotensão e hipóxia: pioram o prognóstico do TCE.', 'Fentanil só se a PA permitir; lidocaína é opcional (evidência fraca).', 'Após intubar: normocapnia, cabeceira a 30°.'] },
+    { id: 'asma', nome: 'Broncoespasmo / asma grave', sel: { pre: '', lido: 'lidocaina', ind: 'cetamina', bnm: 'rocuronio' }, notas: ['Cetamina é broncodilatadora.', 'Ventilar com FR baixa e tempo expiratório longo (risco de auto-PEEP).', 'Hipotensão logo após intubar: pensar em auto-PEEP — desconectar e deixar expirar.'] },
+    { id: 'hiperk', nome: 'Hipercalemia, queimado > 24 h, esmagamento ou doença neuromuscular', sel: { pre: 'fentanil', lido: '', ind: 'etomidato', bnm: 'rocuronio' }, notas: ['Succinilcolina CONTRAINDICADA: usar rocurônio.'] },
+    { id: 'cardio', nome: 'Síndrome coronariana, HAS grave ou dissecção de aorta', sel: { pre: 'fentanil', lido: '', ind: 'etomidato', bnm: 'rocuronio' }, notas: ['Fentanil atenua a resposta hipertensiva.', 'Evitar cetamina (aumenta FC e PA).'] },
+    { id: 'convulsao', nome: 'Estado de mal epiléptico', sel: { pre: 'fentanil', lido: '', ind: 'propofol', bnm: 'rocuronio' }, notas: ['Propofol ou midazolam também tratam a crise (se a PA permitir).', 'O bloqueador mascara as convulsões: manter anticonvulsivante e, se possível, EEG.'] },
+    { id: 'sepse', nome: 'Sepse', sel: { pre: '', lido: '', ind: 'cetamina', bnm: 'rocuronio' }, notas: ['Hipotensão pós-intubação é frequente: volume e vasopressor prontos.', 'Etomidato em dose única é alternativa (efeito adrenal em debate).'] }
+  ];
+  var IOT_INDICACOES = ['Falha em proteger a via aérea: rebaixamento de consciência, ausência de reflexos de proteção (Glasgow ≤ 8 como referência).', 'Falha de oxigenação ou de ventilação apesar de suporte (O₂, VNI, cateter de alto fluxo).',
+    'Curso clínico previsto: deterioração esperada (queimadura de via aérea, anafilaxia com edema, trauma cervical), transporte de risco.', 'Choque grave com trabalho respiratório elevado; agitação grave com risco à vida que impede o tratamento.'];
+  var IOT_PREDITORES = ['L — Look: aparência externa (trauma de face, obesidade, barba, pescoço curto).', 'E — Evaluate 3-3-2: abertura bucal 3 dedos, mento-hioide 3 dedos, tireoide-assoalho da boca 2 dedos.',
+    'M — Mallampati (se o paciente colaborar).', 'O — Obstrução (epiglotite, abscesso, tumor, sangue).', 'N — Neck mobility: mobilidade cervical (colar cervical, artrite).'];
+  var IOT_PLANO = [['A', 'Laringoscopia', 'Tentativas limitadas, otimizando posição, bougie e videolaringoscópio; oxigenar entre as tentativas.'], ['B', 'Dispositivo supraglótico', 'Máscara laríngea ou similar para oxigenar.'],
+    ['C', 'Ventilação com bolsa-válvula-máscara', 'Duas pessoas, cânula orofaríngea/nasofaríngea.'], ['D', '“Não intubo, não oxigeno”', 'Acesso cirúrgico da via aérea (cricotireoidostomia) — chamar ajuda cedo.']];
+  var IOT_POS = ['Hipotensão pós-intubação: checar pneumotórax, auto-PEEP, hipovolemia e efeito das drogas; volume e vasopressor conforme prescrição.', 'Iniciar sedoanalgesia contínua logo (o bloqueador dura mais que o indutor).',
+    'SpO₂ caindo: DOPE (deslocamento, obstrução, pneumotórax, equipamento).', 'Cabeceira 30–45°, pressão do cuff 20–30 cmH₂O, sonda gástrica conforme protocolo.'];
+
   function sriDoses(pesoKg, ped) {
     if (!(pesoKg > 0)) return null;
     return SRI.map(function (x) {
@@ -152,7 +184,7 @@
   }
 
   var api = { pesoEstimado: pesoEstimado, tuboTraqueal: tuboTraqueal, energias: energias, dosesPCR: dosesPCR,
-    mmss: mmss, statusAdrenalina: statusAdrenalina, CAUSAS: CAUSAS, RITMOS: RITMOS, proximaAcao: proximaAcao, SRI: SRI, sriDoses: sriDoses, hipodermoclise: hipodermoclise, pesoPredito: pesoPredito, ventInicial: ventInicial };
+    mmss: mmss, statusAdrenalina: statusAdrenalina, CAUSAS: CAUSAS, RITMOS: RITMOS, proximaAcao: proximaAcao, SRI: SRI, SRI_INFO: SRI_INFO, SRI_CENARIOS: SRI_CENARIOS, IOT_INDICACOES: IOT_INDICACOES, IOT_PREDITORES: IOT_PREDITORES, IOT_PLANO: IOT_PLANO, IOT_POS: IOT_POS, sriDoses: sriDoses, hipodermoclise: hipodermoclise, pesoPredito: pesoPredito, ventInicial: ventInicial };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Emergencia = api;
 })(this);

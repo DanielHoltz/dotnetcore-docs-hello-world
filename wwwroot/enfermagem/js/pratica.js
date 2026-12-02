@@ -68,7 +68,27 @@
     return { itens: itens, resumo: resumo, risco: risco };
   }
 
-  var api = { FONTES: FONTES, VIAS: VIAS, CERTOS: CERTOS, AGULHAS: AGULHAS, CATETERES: CATETERES, CONVERSOES: CONVERSOES, classificar: classificar, analisar: analisar, RISCO_ATC: RISCO_ATC };
+
+  // Indicações das infusões contínuas (SSC 2021; diretrizes AHA/SBC; bulas; PADIS 2018; ADA) — resumo para enfermagem
+  var INFUSAO_IND = {
+    noradrenalina: { ind: ['Choque séptico (vasopressor de 1ª escolha)', 'Choque distributivo/vasoplégico', 'Hipotensão que persiste após reposição volêmica'], evitar: ['Hipovolemia não corrigida (repor volume junto)'], enf: ['Via exclusiva, preferir central; vigiar extravasamento', 'Titular pela PAM-alvo (em geral ≥ 65 mmHg)', 'Pressão arterial invasiva quando possível'] },
+    adrenalina: { ind: ['Anafilaxia sem resposta à adrenalina IM', 'Choque refratário (2º vasopressor)', 'Bradicardia sintomática refratária à atropina'], evitar: ['Taquiarritmias'], enf: ['Eleva lactato e glicemia — interpretar com cautela', 'Monitor contínuo (arritmias)'] },
+    dobutamina: { ind: ['Baixo débito / choque cardiogênico com PA adequada', 'Hipoperfusão persistente na sepse com disfunção miocárdica'], evitar: ['Hipotensão não corrigida (pode vasodilatar)', 'Cardiomiopatia hipertrófica obstrutiva'], enf: ['Monitorar FC e arritmias', 'Associar vasopressor se PA cair'] },
+    dopamina: { ind: ['Bradicardia sintomática (alternativa à adrenalina)', 'Hipotensão em casos selecionados'], evitar: ['Taquiarritmias', 'No choque séptico a noradrenalina é preferida'], enf: ['Via exclusiva; vigiar extravasamento', 'Monitor contínuo'] },
+    nitroprussiato: { ind: ['Emergência hipertensiva', 'Dissecção de aorta (associado a betabloqueador)', 'Edema agudo de pulmão hipertensivo'], evitar: ['Insuficiência renal ou hepática grave em uso prolongado (cianeto/tiocianato)', 'Gestação; hipertensão intracraniana'], enf: ['Proteger da luz (solução e equipo)', 'PA contínua; queda brusca é perigosa', 'Descartar solução azul, verde ou vermelho-escura'] },
+    nitroglicerina: { ind: ['Síndrome coronariana com dor persistente ou HAS', 'Edema agudo de pulmão'], evitar: ['PAS < 90 mmHg; infarto de ventrículo direito', 'Uso recente de inibidor da fosfodiesterase-5'], enf: ['Equipo e frasco sem PVC (adsorção)', 'Cefaleia é comum; monitorar PA'] },
+    vasopressina: { ind: ['Adjunto à noradrenalina no choque séptico (poupadora de catecolamina)', 'Choque vasoplégico'], evitar: ['Isquemia mesentérica ou periférica'], enf: ['Usualmente em dose fixa, não titulada como catecolamina', 'Vigiar perfusão de extremidades'] },
+    amiodarona: { ind: ['FA/flutter com resposta ventricular rápida (controle ou cardioversão química)', 'TV com pulso estável'], evitar: ['Bradicardia, BAV avançado sem marca-passo', 'QT longo'], enf: ['Flebite frequente em veia periférica', 'Monitor contínuo; ECG para QT', 'Equipo sem PVC em infusões longas'] },
+    midazolam: { ind: ['Sedação contínua quando é necessária sedação profunda', 'Estado de mal epiléptico'], evitar: ['Preferir sedação leve sempre que possível (delirium)', 'Acumula em idosos, obesos e insuficiência renal/hepática'], enf: ['Avaliar RASS e CAM-ICU', 'Despertar diário conforme protocolo'] },
+    fentanil: { ind: ['Analgesia contínua do paciente ventilado (analgesia primeiro)', 'Dor intensa em UTI'], evitar: ['Hipotensão grave'], enf: ['Avaliar dor com BPS/CPOT', 'Prevenir constipação', 'Rigidez torácica em bolus rápido'] },
+    propofol: { ind: ['Sedação de curta duração e despertar rápido', 'Estado de mal epiléptico refratário'], evitar: ['Hipotensão ou choque', 'Doses altas por tempo prolongado (síndrome de infusão do propofol)'], enf: ['Técnica asséptica; trocar frasco e equipo conforme a bula', 'Contar as calorias lipídicas; triglicerídeos'] },
+    dexmedetomidina: { ind: ['Sedação leve e cooperativa', 'Delirium agitado; facilitar o desmame'], evitar: ['Bradicardia ou BAV', 'Sedação profunda ou uso com bloqueador neuromuscular'], enf: ['Monitorar FC e PA', 'Paciente desperta com estímulo: é o efeito esperado'] },
+    insulina: { ind: ['Cetoacidose e estado hiperglicêmico hiperosmolar', 'Hiperglicemia persistente no paciente crítico (> 180 mg/dL)'], evitar: ['K⁺ < 3,3 mEq/L na cetoacidose: repor antes'], enf: ['Glicemia capilar horária', 'Potássio seriado', 'Dupla checagem (alta vigilância)'] },
+    heparina: { ind: ['Tromboembolismo venoso (TVP/TEP)', 'Síndrome coronariana aguda', 'Anticoagulação plena quando HBPM não é adequada'], evitar: ['Sangramento ativo', 'Plaquetopenia/trombocitopenia induzida por heparina'], enf: ['TTPa ou anti-Xa conforme protocolo', 'Plaquetas seriadas', 'Dupla checagem (alta vigilância)'] },
+    ocitocina: { ind: ['Indução e condução do trabalho de parto', 'Prevenção e tratamento da hemorragia pós-parto'], evitar: ['Hiperestimulação uterina; sofrimento fetal'], enf: ['Monitorar contrações e BCF', 'Bomba de infusão; balanço hídrico em doses altas'] }
+  };
+
+  var api = { INFUSAO_IND: INFUSAO_IND, FONTES: FONTES, VIAS: VIAS, CERTOS: CERTOS, AGULHAS: AGULHAS, CATETERES: CATETERES, CONVERSOES: CONVERSOES, classificar: classificar, analisar: analisar, RISCO_ATC: RISCO_ATC };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Pratica = api;
 })(this);

@@ -1040,6 +1040,46 @@
   function urlMsd(caminho) { return MSD + encodeURI(caminho); }
   function buscaMsd(termo) { return MSD + '/pt/profissional/searchresults?query=' + encodeURIComponent(termo); }
 
+
+  // “Quando acionar”: critérios de reconhecimento para os protocolos que ainda não tinham essa seção
+  var QUANDO = {
+    convulsao: ['Crise com duração ≥ 5 minutos ou crises repetidas sem recuperação da consciência entre elas (estado de mal).', 'Primeira crise, crise com trauma, febre, hipoglicemia ou em gestante (pensar em eclâmpsia).'],
+    intox: ['Exposição suspeita ou conhecida a medicamento, droga, planta ou produto químico.', 'Alteração de consciência, arritmia ou convulsão sem causa clara.', 'Síndromes tóxicas: anticolinérgica, colinérgica, opioide, simpaticomimética, sedativo-hipnótica.', 'Orientação: Disque-Intoxicação 0800 722 6001 / CIATox.'],
+    alcool: ['Abstinência: tremor, sudorese, taquicardia, ansiedade e agitação horas após a última dose; risco de convulsão e delirium tremens nos dias seguintes.', 'Intoxicação aguda com rebaixamento: excluir hipoglicemia e TCE.'],
+    hda: ['Hematêmese, “borra de café”, melena ou enterorragia volumosa.', 'Sinais de choque: taquicardia, hipotensão, palidez, síncope.'],
+    queimados: ['Queimaduras de 2º ou 3º grau.', 'Gravidade/encaminhamento: face, mãos, pés, genitais, grandes articulações, lesões circunferenciais, elétricas, químicas, lesão inalatória ou áreas extensas.'],
+    dor: ['Todo paciente com dor relatada ou sinais comportamentais de dor.', 'Dor intensa (≥ 7/10), nova, súbita ou diferente da habitual: investigar a causa.'],
+    delirium: ['Alteração aguda e flutuante da atenção e da consciência.', 'CAM ou CAM-ICU positiva; fatores de risco: idade avançada, demência, UTI, sedativos, infecção.'],
+    tpp: ['Contrações uterinas regulares com modificação do colo antes de 37 semanas.', 'Perda de líquido, sangramento ou dor lombar/pélvica persistente na gestação pré-termo.'],
+    hiperemese: ['Vômitos persistentes na gestação com perda de peso, desidratação, cetonúria ou distúrbios eletrolíticos.'],
+    'paliativo-sintomas': ['Paciente em cuidados paliativos com dor, dispneia, náuseas, delirium ou ansiedade não controlados.'],
+    'paliativo-gi': ['Náuseas e vômitos, constipação, diarreia ou suspeita de obstrução intestinal maligna em cuidados paliativos.'],
+    'fim-de-vida': ['Sinais de últimos dias/horas: rebaixamento progressivo, respiração irregular com apneias, extremidades frias e mosqueadas, ingestão mínima, ruídos respiratórios.'],
+    'lesao-pressao': ['Risco na escala de Braden.', 'Eritema que não embranquece ou lesão em proeminência óssea ou sob dispositivo médico.'],
+    'ulcera-venosa': ['Ferida no terço distal da perna (região maleolar medial) com edema, hiperpigmentação, varizes ou endurecimento da pele.', 'Avaliar o índice tornozelo-braquial antes da compressão.'],
+    'pe-diabetico': ['Pessoa com diabetes e úlcera, infecção, deformidade, perda de sensibilidade protetora ou pulsos diminuídos.'],
+    taquicardia: ['FC elevada (em geral ≥ 150 bpm quando a arritmia é a causa) com pulso.', 'Instabilidade (hipotensão, alteração mental, choque, dor isquêmica, insuficiência cardíaca aguda): cardioversão sincronizada.'],
+    'trauma-xabcde': ['Todo politraumatizado ou trauma por mecanismo de alta energia.', 'Hemorragia externa grave: controle imediato (X).'],
+    peconhentos: ['Picada ou mordida por serpente, escorpião, aranha, lagarta ou abelhas.', 'Dor e edema locais, sangramento, alterações neurológicas, dificuldade respiratória ou urina escura.'],
+    afogamento: ['Vítima retirada da água com tosse, dispneia, alteração de consciência ou em PCR.', 'Mesmo com sintomas leves: observação conforme protocolo (piora pode ser tardia).'],
+    'reanimacao-neonatal': ['RN que não respira ou não chora, hipotônico, ou com FC < 100 bpm após os passos iniciais.', 'Prematuridade e líquido meconial: equipe preparada antes do nascimento.'],
+    dpoc: ['Exacerbação: piora da dispneia, aumento do volume ou da purulência do escarro.', 'Gravidade: uso de musculatura acessória, confusão, acidose respiratória, SpO₂ baixa apesar de O₂.'],
+    'seguranca-paciente': ['Todo atendimento: identificação, comunicação, medicação, cirurgia, higiene das mãos, quedas e lesão por pressão.', 'Notificar todo incidente e quase-erro.'],
+    quedas: ['Na admissão, na mudança do estado clínico e após toda queda: avaliar o risco (ex.: Morse).'],
+    'tev-profilaxia': ['Todo adulto internado: avaliar risco de TEV (ex.: Padua, Caprini) e de sangramento na admissão e quando a condição mudar.'],
+    agitacao: ['Agitação psicomotora com risco para o paciente, a equipe ou o tratamento.', 'Excluir causas orgânicas: hipóxia, hipoglicemia, dor, retenção urinária, abstinência, delirium.'],
+    'pcr-ped': ['Criança irresponsiva sem respiração normal e sem pulso.', 'Bradicardia < 60 bpm com má perfusão apesar de oxigenação e ventilação: iniciar compressões.'],
+    'sifilis-gestacao': ['Teste rápido ou VDRL reagente no pré-natal (1º e 3º trimestres), no parto ou no abortamento.'],
+    extravasamento: ['Dor, ardor, edema, palidez ou frio no sítio; redução do fluxo ou ausência de retorno durante a infusão.', 'Prioridade máxima com vesicantes e vasopressores.'],
+    hemotransfusao: ['Prescrição de hemocomponente: conferir indicação, identificação do paciente e da bolsa e consentimento conforme a instituição.'],
+    'nutricao-enteral': ['Trato gastrointestinal funcionante e ingestão oral insuficiente ou impossível.', 'Iniciar só após confirmar a posição da sonda.'],
+    pav: ['Todo paciente em ventilação mecânica invasiva: aplicar o bundle diariamente.', 'Suspeita: febre, secreção purulenta, piora da oxigenação, infiltrado novo.'],
+    'ics-cvc': ['Todo paciente com cateter central: bundle de inserção e de manutenção.', 'Suspeita: febre ou calafrios sem outro foco, sinais no sítio de inserção.'],
+    'itu-cateter': ['Sondar só com indicação (retenção, controle rigoroso de diurese no crítico, cirurgias selecionadas, lesão sacral em incontinente, conforto no fim de vida); rever a necessidade todo dia.', 'Suspeita de infecção: febre, dor suprapúbica ou no flanco sem outro foco.'],
+    'hiperglicemia-hosp': ['Glicemia > 140 mg/dL em paciente internado.', 'Persistente > 180 mg/dL: iniciar ou ajustar insulina (meta usual 140–180 mg/dL).']
+  };
+  PROTOCOLOS.forEach(function (p) { if (QUANDO[p.id] && !p.secoes.some(function (s) { return /Quando acionar/.test(s.t); })) p.secoes.unshift({ t: 'Quando acionar', tipo: 'lista', itens: QUANDO[p.id] }); });
+
   var api = { GRUPOS: GRUPOS, PROTOCOLOS: PROTOCOLOS, REFS: REFS, FONTES: FONTES, fontes: fontes, urlMsd: urlMsd, buscaMsd: buscaMsd };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Protocolos = api;
