@@ -1,0 +1,67 @@
+/*
+ * EnfCalc — conta e assinatura no app.
+ * - Onde existe o servidor de contas (/api/conta/status responde), as áreas pagas exigem assinatura.
+ * - Onde não existe (GitHub Pages, demonstração, testes), o app funciona em modo demonstração com tudo liberado.
+ * - Offline: vale o último status verificado (até VERIFICACAO_DIAS dias e dentro da validade + carência).
+ * Só nome, e-mail e plano ficam guardados no aparelho; a senha nunca é armazenada no app.
+ */
+(function (root) {
+  'use strict';
+  var CARENCIA_MS = 3 * 864e5, VERIFICACAO_DIAS = 14;
+  // rotas pagas (primeiro segmento do hash)
+  var PREMIUM = ['ciencia', 'simuladores', 'sim', 'ventilador', 'monitor', 'treino'];
+  var BENEFICIOS = ['Base técnico-científica: 36 temas, 49 fórmulas interativas, glossário, trilhas e caderno', 'Simulação e treino: simuladores, 26 casos clínicos, quiz, modo prova e flashcards',
+    'Progresso, calendário de estudo e backup do estudo', 'Novos conteúdos a cada atualização'];
+
+  function premiumDe(conta, agora) {
+    if (!conta || conta.plano !== 'premium') return false;
+    var t = agora || Date.now();
+    if (conta.verificadoEm && t - Date.parse(conta.verificadoEm) > VERIFICACAO_DIAS * 864e5) return false;
+    if (conta.validoAte && Date.parse(conta.validoAte) + CARENCIA_MS < t) return false;
+    return true;
+  }
+  function rotaPremium(hash) { var p = String(hash || '').replace(/^#\/?/, '').split('/')[0]; return PREMIUM.indexOf(p) >= 0; }
+
+  // ---------- estado no navegador ----------
+  function ler(k) { try { return JSON.parse(localStorage.getItem('enfcalc.' + k)); } catch (e) { return null; } }
+  function gravar(k, v) { try { if (v == null) localStorage.removeItem('enfcalc.' + k); else localStorage.setItem('enfcalc.' + k, JSON.stringify(v)); } catch (e) { /* sem armazenamento */ } }
+  var servidor = ler('servidor'); // { contas: true, ... } quando o servidor de contas existe
+  function conta() { return ler('conta'); }
+  function modoDemo() { return !(servidor && servidor.contas); }
+  function liberado(hash) { return !rotaPremium(hash) || modoDemo() || premiumDe(conta()); }
+
+  function api(caminho, corpo, metodo) {
+    return fetch('/api/conta/' + caminho, {
+      method: metodo || (corpo ? 'POST' : 'GET'), credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-EnfCalc': '1' }, body: corpo ? JSON.stringify(corpo) : undefined
+    }).then(function (r) {
+      return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; } return { ok: r.ok, status: r.status, json: j }; });
+    });
+  }
+  function erroDe(r) { return (r.json && r.json.erros && r.json.erros.join(' ')) || (r.status === 429 ? 'Muitas tentativas. Aguarde um minuto.' : 'Não foi possível concluir agora. Verifique a conexão.'); }
+
+  // descobre se há servidor de contas e atualiza o plano (sem bloquear a abertura do app)
+  function iniciar() {
+    return api('status').then(function (r) {
+      if (r.ok && r.json && r.json.contas) { servidor = r.json; gravar('servidor', servidor); return atualizar(); }
+      if (r.status === 404 || (r.ok && !(r.json && r.json.contas))) { servidor = null; gravar('servidor', null); }
+      return null;
+    }).catch(function () { return null; }); // offline: mantém o último estado conhecido
+  }
+  function atualizar() {
+    return api('eu').then(function (r) {
+      if (r.ok && r.json) { gravar('conta', r.json); return r.json; }
+      if (r.status === 401) gravar('conta', null);
+      return conta();
+    }).catch(function () { return conta(); });
+  }
+  function entrar(email, senha) { return api('entrar', { email: email, senha: senha, lembrar: true }).then(function (r) { if (r.ok) gravar('conta', r.json); return r; }); }
+  function cadastrar(nome, email, senha, aceite) { return api('cadastrar', { nome: nome, email: email, senha: senha, aceite: !!aceite }).then(function (r) { if (r.ok) gravar('conta', r.json); return r; }); }
+  function sair() { return api('sair', {}).catch(function () { return null; }).then(function () { gravar('conta', null); }); }
+  function excluir(senha) { return api('excluir', { senha: senha }).then(function (r) { if (r.ok) gravar('conta', null); return r; }); }
+
+  var api2 = { PREMIUM: PREMIUM, BENEFICIOS: BENEFICIOS, premiumDe: premiumDe, rotaPremium: rotaPremium, conta: conta, servidor: function () { return servidor; }, modoDemo: modoDemo, liberado: liberado,
+    iniciar: iniciar, atualizar: atualizar, entrar: entrar, cadastrar: cadastrar, sair: sair, excluir: excluir, api: api, erroDe: erroDe };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api2;
+  else root.Conta = api2;
+})(this);

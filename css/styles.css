@@ -1639,3 +1639,25 @@ body { background: radial-gradient(900px 420px at 110% -10%, rgba(6, 182, 212, .
 .sri-plano > div:last-child > b { background: linear-gradient(135deg, #b91c1c, #7f1d1d); }
 .sri-plano span { display: flex; flex-direction: column; } .sri-plano small { color: var(--muted); font-size: .82rem; line-height: 1.35; }
 .inf-ind { margin: 8px 0; padding: 10px 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); } .inf-ind summary { cursor: pointer; font-weight: 700; }
+
+/* ===== conta e assinatura ===== */
+.conta-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: .74rem; font-weight: 700; text-decoration: none; color: #e2e8f0; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .18); }
+.conta-chip.prem { color: #fde68a; border-color: rgba(253, 230, 138, .5); background: rgba(234, 179, 8, .15); }
+.gav-topo .conta-chip { margin-left: auto; margin-right: 6px; }
+.pw { text-align: center; padding: 22px 18px; border-radius: var(--r-lg); color: #fff; background: radial-gradient(300px 200px at 50% 0%, rgba(234, 179, 8, .3), transparent 65%), linear-gradient(150deg, #0b1220, #1e1b4b); box-shadow: var(--shadow-hi); }
+.pw-ic { font-size: 2.4rem; } .pw h2 { color: #fff; text-transform: none; letter-spacing: -.01em; font-size: 1.25rem; margin: 10px 0; }
+.pw-lista { text-align: left; margin: 0 auto 14px; max-width: 520px; padding-left: 20px; color: #e2e8f0; font-size: .9rem; line-height: 1.5; }
+.pw-cta { display: block; max-width: 360px; margin: 0 auto 8px; background: linear-gradient(135deg, #eab308, #f59e0b) !important; color: #1f2937 !important; border: 0; font-weight: 800; }
+.pw .btn.ghost { display: block; max-width: 360px; margin: 0 auto; color: #e2e8f0; border-color: rgba(255, 255, 255, .3); }
+.pw-nota { font-size: .82rem; color: #cbd5e1; margin: 12px 0 0; }
+.ct-box { max-width: 520px; margin: 0 auto; padding: 16px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.ct-box + .ct-box { margin-top: 12px; }
+.ct-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; padding: 4px; border-radius: 14px; background: var(--surface-2); }
+.ct-tabs a { text-align: center; padding: 9px; border-radius: 10px; text-decoration: none; color: var(--muted); font-weight: 700; } .ct-tabs a.on { background: var(--surface); color: var(--primary); box-shadow: var(--shadow); }
+.ct-aceite { display: flex; gap: 8px; align-items: flex-start; font-size: .86rem; margin: 6px 0 10px; } .ct-aceite input { width: 20px; height: 20px; flex: none; accent-color: var(--primary); }
+.ct-card { display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.ct-card > div:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ct-card small { color: var(--muted); overflow-wrap: anywhere; }
+.ct-av { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font: 800 1.3rem Inter, system-ui, sans-serif; color: #fff; background: linear-gradient(135deg, var(--primary), #0e7490); }
+.ct-plano { padding: 4px 10px; border-radius: 999px; font-size: .76rem; font-weight: 800; background: var(--surface-2); }
+.ct-card.prem .ct-plano { background: linear-gradient(135deg, #eab308, #f59e0b); color: #1f2937; }
+.btn.carregando { opacity: .7; pointer-events: none; }

@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
   var EDITORIAL = {
-    versao: '2026.12.16',
+    versao: '2026.12.17',
     data: '2026-12-02',
     contato: '',
     conselho: [
@@ -19,6 +19,7 @@
       'Correções são registradas no histórico com data e versão do conteúdo.', 'Relatos de erro enviados pelo app são triados pelo conselho; erros de dose têm prioridade máxima e são corrigidos e comunicados.',
       'Revisão completa periódica (sugestão: anual) e sempre que uma diretriz de referência for atualizada.'],
     historico: [
+      ['2026-12-02', '2026.12.17', 'Contas e assinaturas: cadastro e login, plano gratuito/premium, Hotmart, Kiwify e Asaas, importação de clientes existentes e exclusão de conta (LGPD).'],
       ['2026-12-02', '2026.12.16', 'Indicações: intubação com “quando intubar”, preditores LEMON, cenário clínico com sugestão de drogas, indicações/cautelas/início/duração por droga, plano A-B-C-D e pós-intubação; indicações e cuidados das 15 infusões contínuas; “Quando acionar” em 34 protocolos. Pendente de revisão do conselho editorial.'],
       ['2026-12-02', '2026.12.15', 'Intubação (SRI) e assistente de ventilação: lidocaína como pré-tratamento opcional (1,5 mg/kg), com indicação, alerta de evidência fraca e contraindicações.'],
       ['2026-12-01', '2026.12.14', 'Fichas: bloco de conservação após o preparo (luz, refrigeração, uso imediato e prazos) e lista de estabilidade na Central de aplicação. Conferência com as bulas da Anvisa ainda pendente.'],
