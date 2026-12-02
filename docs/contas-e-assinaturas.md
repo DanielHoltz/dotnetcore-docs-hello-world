@@ -15,6 +15,10 @@ Este guia explica como o login e as assinaturas funcionam e o que configurar par
 - **Sem servidor de contas** (GitHub Pages, demonstração, testes), o app roda em **modo demonstração**, com tudo liberado.
 - **Offline:** vale o último status verificado por até 14 dias, dentro da validade da assinatura mais 3 dias de carência.
 
+## Programa de indicação e liberação de acesso
+
+Códigos de parceiro com comissão e desconto, painel do parceiro, liberação de acesso por e-mail e códigos de acesso `ENF-XXXX-XXXX`: veja [programa-de-indicacao.md](programa-de-indicacao.md).
+
 ## Status da assinatura
 
 | Status | Significado | Acesso |
@@ -42,6 +46,7 @@ Este guia explica como o login e as assinaturas funcionam e o que configurar par
 | `Assinatura__PrecoMensal` | Preço mensal (ex.: `29.90`). Sem preço, a assinatura direta fica desligada. |
 | `Assinatura__DiasPadrao` | Dias de acesso por ciclo quando o provedor não informa a próxima cobrança (padrão 31). |
 | `Admin__Chave` | Chave longa e aleatória para importar clientes por planilha. |
+| `Admin__Emails` | E-mails de administrador (painel **Administração** no app, após confirmar o e-mail pelo “Esqueci a senha”). |
 
 ## Endereços para cadastrar nas plataformas
 
@@ -97,6 +102,7 @@ Para proteção completa, a próxima etapa é o servidor entregar o conteúdo pr
 
 ## Testes
 
-- `cd tests/servidor && dotnet test` — regras, webhooks e API (12 testes).
+- `cd tests/servidor && dotnet test` — regras, webhooks, API, indicação e códigos de acesso (19 testes).
 - `npm test` — regras de acesso no app.
 - `node tests/e2e/conta.js` — fluxo completo no navegador com o servidor rodando (`BASE` e `HOTTOK`).
+- `node tests/e2e/indicacao.js` — admin, parceiro, link de indicação e códigos de acesso (servidor com `Admin__Emails=dono@e2e.com Admin__ExigirEmailConfirmado=false Assinatura__PrecoMensal=29.90`).

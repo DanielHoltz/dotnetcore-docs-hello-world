@@ -43,6 +43,7 @@ builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdent
 builder.Services.AddAuthorization();
 
 builder.Services.AddScoped<ServicoAcesso>();
+builder.Services.AddScoped<ServicoIndicacao>();
 builder.Services.AddSingleton<IEnvioEmail, EnvioEmail>();
 builder.Services.AddHttpClient<AsaasCliente>();
 
@@ -93,6 +94,7 @@ app.UseAuthorization();
 
 ContaApi.Mapear(app);
 Webhooks.Mapear(app);
+AdminApi.Mapear(app);
 app.MapRazorPages();
 
 app.Run();

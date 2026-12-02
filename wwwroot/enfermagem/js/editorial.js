@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
   var EDITORIAL = {
-    versao: '2026.12.18',
+    versao: '2026.12.19',
     data: '2026-12-02',
     contato: '',
     conselho: [

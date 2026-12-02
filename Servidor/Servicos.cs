@@ -43,15 +43,19 @@ public class AsaasCliente
     }
 
     /// <summary>Cria a assinatura mensal e devolve o link da primeira cobrança.</summary>
-    public async Task<string> CriarAssinaturaAsync(string clienteId, string forma)
+    /// <param name="valor">Mensalidade já com o desconto do código de indicação, se houver.</param>
+    /// <param name="walletParceiro">Carteira Asaas do parceiro para split automático da comissão (opcional).</param>
+    public async Task<string> CriarAssinaturaAsync(string clienteId, string forma, decimal valor, string? walletParceiro = null, decimal percentualParceiro = 0)
     {
-        var r = await _http.PostAsJsonAsync("subscriptions", new
+        var corpo = new Dictionary<string, object>
         {
-            customer = clienteId, billingType = forma, cycle = "MONTHLY",
-            value = _cfg.GetValue<decimal>("Assinatura:PrecoMensal"),
-            nextDueDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
-            description = _cfg["Assinatura:Descricao"] ?? "EnfCalc Premium — assinatura mensal"
-        });
+            ["customer"] = clienteId, ["billingType"] = forma, ["cycle"] = "MONTHLY", ["value"] = valor,
+            ["nextDueDate"] = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+            ["description"] = _cfg["Assinatura:Descricao"] ?? "EnfCalc Premium — assinatura mensal"
+        };
+        if (!string.IsNullOrEmpty(walletParceiro) && percentualParceiro > 0)
+            corpo["split"] = new[] { new { walletId = walletParceiro, percentualValue = percentualParceiro } };
+        var r = await _http.PostAsJsonAsync("subscriptions", corpo);
         var json = await r.Content.ReadFromJsonAsync<JsonElement>();
         if (!r.IsSuccessStatusCode) throw new InvalidOperationException(Erro(json));
         var id = json.GetProperty("id").GetString()!;

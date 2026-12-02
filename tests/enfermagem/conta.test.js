@@ -28,3 +28,13 @@ test('sem servidor de contas (demonstração) tudo fica liberado', () => {
   assert.strictEqual(C.modoDemo(), true);
   assert.strictEqual(C.liberado('#/ciencia'), true);
 });
+
+test('link de indicação: lê ?ref= da URL e ignora formatos inválidos', () => {
+  assert.strictEqual(C.codigoRefDe('?ref=julia10'), 'JULIA10');
+  assert.strictEqual(C.codigoRefDe('#/conta/criar?ref=Enf-Sp&x=1'), '');            // ENF- é reservado aos códigos de acesso
+  assert.strictEqual(C.codigoRefDe('?utm=a&ref=ANA-UTI'), 'ANA-UTI');
+  assert.strictEqual(C.codigoRefDe('?ref=<script>'), '');
+  assert.strictEqual(C.codigoRefDe('?ref=ab'), '');
+  assert.strictEqual(C.codigoRefDe(''), '');
+  assert.ok(!C.rotaPremium('#/indicacao') && !C.rotaPremium('#/admin/parceiros'));
+});

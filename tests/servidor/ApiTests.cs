@@ -95,7 +95,7 @@ public class ApiTests : IClassFixture<Fabrica>
     {
         var c = Cliente();
         var csv = new StringContent("email,nome,provedor,referencia,validoAte\nantiga@cliente.com,Antiga,eduzz,ED-1,2099-12-31\n");
-        Assert.Equal(HttpStatusCode.Unauthorized, (await c.PostAsync("/api/admin/importar", csv)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await c.PostAsync("/api/admin/importar", csv)).StatusCode);
         var req = new HttpRequestMessage(HttpMethod.Post, "/api/admin/importar") { Content = new StringContent("email,nome,provedor,referencia,validoAte\nantiga@cliente.com,Antiga,eduzz,ED-1,2099-12-31\n") };
         req.Headers.Add("X-Admin-Chave", "admin-teste");
         var r = await c.SendAsync(req);

@@ -1738,6 +1738,7 @@
         (criar ? campo('ct-nome', 'Nome', 'text', 'autocomplete="name" maxlength="120" required') : '') +
         campo('ct-email', 'E-mail', 'email', 'autocomplete="email" inputmode="email" required') +
         campo('ct-senha', 'Senha' + (criar ? ' (mínimo 8 caracteres)' : ''), 'password', 'autocomplete="' + (criar ? 'new-password' : 'current-password') + '" minlength="8" required') +
+        (criar && CT_.refPendente() ? '<p class="ind-chip">🤝 Indicação: <b>' + esc(CT_.refPendente()) + '</b> — o desconto é aplicado na assinatura.</p>' : '') +
         (criar ? '<label class="ct-aceite"><input type="checkbox" id="ct-aceite"> Li e aceito os <a href="#/sobre">termos de uso e a política de privacidade</a>.</label>' : '') +
         '<div id="ct-msg" aria-live="polite"></div><button class="btn" id="ct-ok" type="submit">' + (criar ? 'Criar conta' : 'Entrar') + '</button></form>' +
       (criar ? '<p class="note">Comprou na Hotmart, Kiwify ou Eduzz? Use o <b>mesmo e-mail da compra</b> para liberar o acesso.</p>' : '<p class="note"><a href="#/conta/esqueci">Esqueci a senha</a> · Primeiro acesso de quem comprou na Hotmart/Kiwify/Eduzz: <a href="#/conta/criar">crie sua conta</a> com o e-mail da compra.</p>') + '</div>';
@@ -1780,16 +1781,26 @@
       return false;
     };
   }
-  function viewMinhaConta() {
+  function viewMinhaConta(aviso, jaAtualizou) {
     setHeader('Minha conta', true);
-    var c = CT_.conta() || {}, prem = CT_.premiumDe(c), prov = { hotmart: 'Hotmart', kiwify: 'Kiwify', eduzz: 'Eduzz', asaas: 'Asaas', manual: 'liberação manual' }[c.provedor] || '';
+    if (!jaAtualizou) {
+      var antes = JSON.stringify(Object.assign({}, CT_.conta(), { verificadoEm: 0 }));
+      CT_.atualizar().then(function (n) {
+        if (n && location.hash.indexOf('#/conta') === 0 && !document.querySelector('#app input:focus') && JSON.stringify(Object.assign({}, n, { verificadoEm: 0 })) !== antes) viewMinhaConta(aviso, true);
+      });
+    }
+    var c = CT_.conta() || {}, prem = CT_.premiumDe(c), prov = { hotmart: 'Hotmart', kiwify: 'Kiwify', eduzz: 'Eduzz', asaas: 'Asaas', manual: 'liberação manual', cortesia: 'cortesia', voucher: 'código de acesso' }[c.provedor] || '';
     $app.innerHTML = '<div class="ct-card' + (prem ? ' prem' : '') + '"><div class="ct-av">' + esc(String(c.nome || '?').charAt(0).toUpperCase()) + '</div><div><b>' + esc(c.nome || '') + '</b><small>' + esc(c.email || '') + '</small></div>' +
         '<span class="ct-plano">' + (prem ? '⭐ Premium' : 'Gratuito') + '</span></div>' +
       (prem ? '<div class="sec"><h3>Assinatura</h3><p>' + (c.validoAte ? 'Acesso até <b>' + esc(new Date(c.validoAte).toLocaleDateString('pt-BR')) + '</b>' : 'Acesso sem prazo') + (prov ? ' · via ' + esc(prov) : '') + (c.status === 'encerrando' ? ' · renovação cancelada' : c.status === 'atrasada' ? ' · pagamento em atraso' : '') + '</p></div>'
         : '<div class="sec"><h3>Plano gratuito</h3><p>O plano gratuito inclui só o essencial de emergência. Assine para liberar o bulário completo, todas as calculadoras, UTI, protocolos, plantão, Base científica e Simulação.</p><a class="btn" href="#/conta/assinar">⭐ Assinar</a></div>') +
+      (c.admin ? card('#/admin', '🛠️', 'Administração', 'Parceiros, comissões, liberar acesso e códigos') : '') +
+      (c.parceiro ? card('#/indicacao', '🤝', 'Programa de indicação', 'Seu código ' + c.parceiro + ', link e comissões') : '') +
+      (aviso ? '<div class="alert ok">' + esc(aviso) + '</div>' : '') + codigoBoxHtml(c) +
       '<div class="ref-btns"><button type="button" class="btn ghost" id="ct-atual">↻ Atualizar status</button><button type="button" class="btn ghost" id="ct-sair">Sair</button></div>' +
       '<div class="sec"><h3>Privacidade (LGPD)</h3><p>Guardamos nome, e-mail, data do aceite dos termos e o status da assinatura. A senha é armazenada só como hash. Você pode excluir a conta quando quiser.</p><button type="button" class="btn ghost dangerb" id="ct-excluir">Excluir minha conta</button></div>';
-    document.getElementById('ct-atual').onclick = function () { CT_.atualizar().then(function () { toast('Status atualizado'); viewMinhaConta(); }); };
+    ligarCodigoBox(function (m) { viewMinhaConta(m, true); });
+    document.getElementById('ct-atual').onclick = function () { CT_.atualizar().then(function () { toast('Status atualizado'); viewMinhaConta('', true); }); };
     document.getElementById('ct-sair').onclick = function () { CT_.sair().then(function () { toast('Você saiu da conta'); location.hash = '#/'; }); };
     document.getElementById('ct-excluir').onclick = function () {
       ask({ titulo: 'Excluir conta', msg: 'Isto apaga sua conta e seus dados de cadastro. Assinaturas ativas na Hotmart/Kiwify/Asaas devem ser canceladas na própria plataforma. Digite sua senha para confirmar.', input: true, tipo: 'password', ok: 'Excluir', perigo: true })
@@ -1798,24 +1809,282 @@
   }
   function viewAssinar() {
     setHeader('Assinar', true);
-    var s = CT_.servidor() || {}, preco = s.precoMensal ? 'R$ ' + fmt(s.precoMensal, 2) : '';
-    $app.innerHTML = '<section class="pw"><div class="pw-ic">⭐</div><span class="ci-tag">EnfCalc PREMIUM</span><h2>' + (preco ? preco + ' por mês' : 'Assinatura mensal') + '</h2><ul class="pw-lista">' + CT_.BENEFICIOS.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul></section>' +
+    var s = CT_.servidor() || {}, c = CT_.conta() || {}, preco = s.precoMensal ? brl(s.precoMensal) : '';
+    var comDesc = s.precoMensal && c.desconto > 0 ? brl(Math.round(s.precoMensal * (100 - c.desconto)) / 100) : '';
+    $app.innerHTML = '<section class="pw"><div class="pw-ic">⭐</div><span class="ci-tag">EnfCalc PREMIUM</span><h2>' + (comDesc ? '<s class="pw-de">' + preco + '</s> ' + comDesc + ' por mês' : preco ? preco + ' por mês' : 'Assinatura mensal') + '</h2>' +
+      (comDesc ? '<p class="pw-nota">Desconto de ' + esc(fmt(c.desconto, 0)) + '% pelo código ' + esc(c.indicacao) + '</p>' : '') + '<ul class="pw-lista">' + CT_.BENEFICIOS.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul></section>' +
       (s.assinaturaDireta ? '<div class="ct-box"><h3>Pagar aqui (Pix, cartão ou boleto)</h3><form id="ct-f" class="form" onsubmit="return false">' +
           campo('ct-cpf', 'CPF (para emitir a cobrança)', 'text', 'inputmode="numeric" autocomplete="off" maxlength="14"') +
           '<div class="field"><label for="ct-forma">Forma de pagamento</label><select id="ct-forma"><option value="UNDEFINED">Escolher na página de pagamento</option><option value="PIX">Pix</option><option value="CREDIT_CARD">Cartão de crédito</option><option value="BOLETO">Boleto</option></select></div>' +
+          (c.indicacao ? '' : campo('ct-cod', 'Código de indicação (opcional)', 'text', 'maxlength="20" autocomplete="off" autocapitalize="characters" value="' + esc(CT_.refPendente()) + '"') + '<div id="ct-cod-info" class="note" aria-live="polite"></div>') +
           '<div id="ct-msg" aria-live="polite"></div><button class="btn" id="ct-ok" type="submit">Ir para o pagamento</button></form><p class="note">Pagamento processado pelo Asaas. O acesso é liberado assim que o pagamento é confirmado.</p></div>' : '') +
       ((s.linkHotmart || s.linkKiwify) ? '<div class="ct-box"><h3>Ou assine pela plataforma</h3><div class="ref-btns">' + (s.linkHotmart ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(s.linkHotmart) + '">Hotmart ↗</a>' : '') + (s.linkKiwify ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(s.linkKiwify) + '">Kiwify ↗</a>' : '') + '</div><p class="note">Use o mesmo e-mail desta conta na compra.</p></div>' : '') +
       (!s.assinaturaDireta && !s.linkHotmart && !s.linkKiwify ? '<div class="alert warn">As vendas ainda não foram abertas. Volte em breve.</div>' : '');
     var f = document.getElementById('ct-f');
+    ligarCodigoAssinar();
     if (f) f.onsubmit = function (e) {
       e.preventDefault(); var btn = document.getElementById('ct-ok'); ocupado(btn, true); msgConta('');
-      CT_.api('assinar', { cpf: document.getElementById('ct-cpf').value, forma: document.getElementById('ct-forma').value }).then(function (r) {
+      var cod = document.getElementById('ct-cod');
+      CT_.api('assinar', { cpf: document.getElementById('ct-cpf').value, forma: document.getElementById('ct-forma').value, codigo: cod ? cod.value.trim() || null : null }).then(function (r) {
         ocupado(btn, false);
-        if (r.ok && r.json && r.json.url && /^https:\/\//.test(r.json.url)) { location.href = r.json.url; return; }
+        if (r.ok && r.json && r.json.url && /^https:\/\//.test(r.json.url)) { CT_.limparRef(); location.href = r.json.url; return; }
         msgConta(CT_.erroDe(r), true);
       }).catch(function () { ocupado(btn, false); msgConta('Sem conexão com o servidor.', true); });
       return false;
     };
+  }
+
+  // mostra o preço com desconto ao digitar um código de parceiro na tela Assinar
+  function ligarCodigoAssinar() {
+    var cod = document.getElementById('ct-cod'), info = document.getElementById('ct-cod-info'); if (!cod || !info) return;
+    function conferir() {
+      var v = cod.value.trim().toUpperCase(); if (!v) { info.textContent = ''; return; }
+      CT_.api('indicacao/' + encodeURIComponent(v)).then(function (r) {
+        if (cod.value.trim().toUpperCase() !== v) return;
+        info.innerHTML = r.ok ? '✅ Código de ' + esc(r.json.parceiro) + (r.json.desconto > 0 ? ': você paga <b>' + brl(r.json.precoComDesconto) + '</b> por mês (' + esc(fmt(r.json.desconto, 0)) + '% de desconto).' : '.') : '⚠️ ' + esc(CT_.erroDe(r));
+      }).catch(function () { info.textContent = ''; });
+    }
+    cod.onchange = conferir; if (cod.value) conferir();
+  }
+
+  // ---------------- Programa de indicação (parceiro) e painel do administrador ----------------
+  function brl(v) { return (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+  function dataBR(d) { return d ? new Date(d).toLocaleDateString('pt-BR') : '—'; }
+  var ST_COM = { pendente: ['warn', 'A liberar'], liberada: ['ok', 'Disponível'], paga: ['info', 'Paga'], estornada: ['bad', 'Estornada'], split: ['info', 'Via Asaas'] };
+  function stCom(s) { var x = ST_COM[s] || ['info', s]; return '<span class="ind-st ' + x[0] + '">' + esc(x[1]) + '</span>'; }
+  function copiar(txt, msg) {
+    var ok = function () { toast(msg || 'Copiado!'); }, falha = function () { toast('Não foi possível copiar. Selecione e copie manualmente.', true); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, falha); else falha();
+  }
+  function linkIndicacao(codigo) { return location.origin + location.pathname + '?ref=' + encodeURIComponent(codigo); }
+  function exigeServidor(titulo) {
+    setHeader(titulo, true);
+    if (CT_.modoDemo()) { $app.innerHTML = '<div class="sec"><h3>Versão de demonstração</h3><p>Esta área funciona na versão oficial do EnfCalc (com servidor de contas).</p></div>'; return false; }
+    if (!CT_.conta()) { store.set('contaDepois', location.hash); viewEntrar('entrar'); return false; }
+    return true;
+  }
+  function aindaEm(prefixo) { return location.hash.indexOf(prefixo) === 0; }
+  function statsHtml(itens) { return '<div class="ind-stats">' + itens.map(function (i) { return '<div class="ind-num' + (i[2] ? ' ' + i[2] : '') + '"><b>' + esc(String(i[1])) + '</b><small>' + esc(i[0]) + '</small></div>'; }).join('') + '</div>'; }
+
+  // código de parceiro ou de acesso, em Minha conta e na tela Assinar
+  function codigoBoxHtml(c) {
+    return '<div class="ct-box"><h3>Tenho um código</h3>' +
+      (c.indicacao ? '<p class="note">Indicação: <b>' + esc(c.indicacao) + '</b>' + (c.desconto > 0 ? ' · ' + esc(fmt(c.desconto, 0)) + '% de desconto na assinatura' : '') + '</p>' : '') +
+      '<form id="cd-f" class="form cd-f" onsubmit="return false"><input class="txt" id="cd-cod" placeholder="Digite o código" autocomplete="off" autocapitalize="characters" maxlength="20" value="' + esc(c.indicacao ? '' : CT_.refPendente()) + '">' +
+      '<button class="btn" id="cd-ok" type="submit">Aplicar</button></form><div id="cd-msg" aria-live="polite"></div>' +
+      '<p class="note">Códigos <b>ENF-XXXX-XXXX</b> liberam o Premium por alguns dias. Códigos de parceiro dão desconto na assinatura.</p></div>';
+  }
+  function ligarCodigoBox(depois) {
+    var f = document.getElementById('cd-f'); if (!f) return;
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      var btn = document.getElementById('cd-ok'), cod = document.getElementById('cd-cod').value.trim(), msg = document.getElementById('cd-msg');
+      if (!cod) return false;
+      ocupado(btn, true);
+      CT_.aplicarCodigo(cod).then(function (r) {
+        ocupado(btn, false);
+        if (r.ok) { CT_.limparRef(); toast(r.json.mensagem); depois(r.json.mensagem); return; }
+        msg.innerHTML = '<div class="alert bad">' + esc(CT_.erroDe(r)) + '</div>';
+      }).catch(function () { ocupado(btn, false); msg.innerHTML = '<div class="alert bad">Sem conexão com o servidor.</div>'; });
+      return false;
+    };
+  }
+
+  function viewIndicacao() {
+    if (!exigeServidor('Programa de indicação')) return;
+    $app.innerHTML = '<p class="note">Carregando…</p>';
+    CT_.api('parceiro').then(function (r) {
+      if (!aindaEm('#/indicacao')) return;
+      if (!r.ok) {
+        $app.innerHTML = '<section class="pw"><div class="pw-ic">🤝</div><span class="ci-tag">PROGRAMA DE INDICAÇÃO</span><h2>Indique o EnfCalc e ganhe por assinatura</h2>' +
+          '<ul class="pw-lista"><li>Você recebe um código personalizado e um link para divulgar.</li><li>Quem assina pelo seu código ganha desconto.</li><li>Você ganha um percentual de cada mensalidade paga.</li></ul>' +
+          '<p class="pw-nota">' + esc(r.status === 404 ? 'Sua conta ainda não participa. Fale com a equipe do EnfCalc para receber o seu código.' : CT_.erroDe(r)) + '</p></section>';
+        return;
+      }
+      var p = r.json, link = linkIndicacao(p.codigo), s = p.saldo;
+      var txtZap = 'Uso o EnfCalc no plantão: calculadoras, bulário, protocolos e simulação. Com o meu código ' + p.codigo + (p.desconto > 0 ? ' você ganha ' + fmt(p.desconto, 0) + '% de desconto' : '') + ': ' + link;
+      $app.innerHTML =
+        '<section class="ind-hero"><small>Seu código</small><div class="ind-cod">' + esc(p.codigo) + '</div>' +
+          (p.ativo ? '' : '<div class="alert warn">Código pausado pela equipe do EnfCalc.</div>') +
+          '<div class="ind-link"><input class="txt" id="in-link" readonly value="' + esc(link) + '" aria-label="Seu link de indicação"></div>' +
+          '<div class="ref-btns"><button type="button" class="btn" id="in-cp-link">🔗 Copiar link</button><button type="button" class="btn ghost" id="in-cp-cod">Copiar código</button>' +
+          '<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(txtZap) + '">WhatsApp ↗</a></div></section>' +
+        statsHtml([['Indicados', p.indicados], ['Assinantes ativos', p.assinantes], ['A liberar', brl(s.aLiberar), 'warn'], ['Disponível', brl(s.disponivel), 'ok'], ['Já recebido', brl(s.pago)]].concat(s.viaSplit > 0 ? [['Recebido via Asaas', brl(s.viaSplit)]] : [])) +
+        '<div class="sec"><h3>Como funciona</h3><ul class="pw-lista ind-regras">' +
+          '<li>Você ganha <b>' + esc(fmt(p.comissao, 0)) + '%</b> de cada mensalidade paga pelos seus indicados' + (p.meses > 0 ? ', nas primeiras <b>' + p.meses + '</b> mensalidades' : ', enquanto eles continuarem assinando') + '.</li>' +
+          (p.desconto > 0 ? '<li>Quem assina pelo seu código paga <b>' + brl(p.precoComDesconto) + '</b> por mês em vez de ' + brl(p.precoMensal) + ' (' + esc(fmt(p.desconto, 0)) + '% de desconto).</li>' : '') +
+          '<li>A comissão fica disponível <b>' + p.diasLiberacao + ' dias</b> após o pagamento (prazo de reembolso). ' + (p.split ? 'Ela cai automaticamente na sua carteira Asaas.' : 'O pagamento é feito por Pix pela equipe do EnfCalc.') + '</li>' +
+          '<li>Reembolsos e chargebacks cancelam a comissão daquela mensalidade.</li><li>Vale para assinaturas feitas no app (Asaas). Indicações pelo link valem por 60 dias.</li></ul></div>' +
+        '<h2>Comissões</h2>' + (p.comissoes.length ? '<div class="ind-tab">' + p.comissoes.map(function (c) {
+          return '<div class="ind-row"><div><b>' + esc(c.cliente) + '</b><small>' + esc(dataBR(c.em)) + ' · ' + esc(c.descricao) + (c.status === 'pendente' ? ' · libera em ' + esc(dataBR(c.liberaEm)) : c.pagaEm ? ' · paga em ' + esc(dataBR(c.pagaEm)) : '') + '</small></div><div class="ind-v"><b>' + brl(c.valor) + '</b>' + stCom(c.status) + '</div></div>';
+        }).join('') + '</div>' : '<p class="note">Ainda não há comissões. Compartilhe seu link!</p>') +
+        '<h2>Últimos indicados</h2>' + (p.ultimosIndicados.length ? '<div class="ind-tab">' + p.ultimosIndicados.map(function (i) {
+          return '<div class="ind-row"><div><b>' + esc(i.cliente) + '</b><small>cadastro em ' + esc(dataBR(i.em)) + '</small></div><div class="ind-v">' + (i.assinante ? '<span class="ind-st ok">Assinante</span>' : '<span class="ind-st">Gratuito</span>') + '</div></div>';
+        }).join('') + '</div>' : '<p class="note">Ninguém se cadastrou com seu código ainda.</p>') +
+        '<p class="note">Os e-mails aparecem mascarados para proteger os dados dos clientes (LGPD).</p>';
+      document.getElementById('in-cp-link').onclick = function () { copiar(link, 'Link copiado!'); };
+      document.getElementById('in-cp-cod').onclick = function () { copiar(p.codigo, 'Código copiado!'); };
+    }).catch(function () { if (aindaEm('#/indicacao')) $app.innerHTML = '<div class="alert bad">Sem conexão com o servidor.</div>'; });
+  }
+
+  // ---------- painel do administrador ----------
+  var ADM_ABAS = [['resumo', '📊 Resumo'], ['parceiros', '🤝 Parceiros'], ['comissoes', '💸 Comissões'], ['acessos', '🎟️ Acessos']];
+  function viewAdmin(aba) {
+    if (!exigeServidor('Administração')) return;
+    aba = ADM_ABAS.some(function (a) { return a[0] === aba; }) ? aba : 'resumo';
+    var c = CT_.conta();
+    if (!c.admin) { $app.innerHTML = '<div class="alert bad">Acesso restrito ao administrador do EnfCalc.</div>'; return; }
+    $app.innerHTML = '<nav class="adm-tabs" aria-label="Seções da administração">' + ADM_ABAS.map(function (a) { return '<a href="#/admin/' + a[0] + '"' + (a[0] === aba ? ' class="on" aria-current="page"' : '') + '>' + a[1] + '</a>'; }).join('') + '</nav><div id="adm"><p class="note">Carregando…</p></div>';
+    ({ resumo: admResumo, parceiros: admParceiros, comissoes: admComissoes, acessos: admAcessos })[aba]();
+  }
+  function admEl() { return aindaEm('#/admin') ? document.getElementById('adm') : null; }
+  function admFalha(r) { var el = admEl(); if (el) el.innerHTML = '<div class="alert bad">' + esc(r ? CT_.erroDe(r) : 'Sem conexão com o servidor.') + '</div>'; }
+  function admMsg(id, r, okTxt) { var el = document.getElementById(id); if (el) el.innerHTML = '<div class="alert ' + (r.ok ? 'ok' : 'bad') + '">' + esc(r.ok ? okTxt : CT_.erroDe(r)) + '</div>'; }
+
+  function admResumo() {
+    CT_.admin('resumo').then(function (r) {
+      var el = admEl(); if (!el) return; if (!r.ok) return admFalha(r);
+      var d = r.json, prov = Object.keys(d.porProvedor || {}).map(function (k) { return esc(k) + ': ' + d.porProvedor[k]; }).join(' · ');
+      el.innerHTML = statsHtml([['Contas', d.contas], ['Premium ativos', d.premium, 'ok'], ['Contas indicadas', d.indicados], ['Parceiros ativos', d.parceiros], ['Comissões a liberar', brl(d.comissoes.aLiberar), 'warn'], ['A pagar agora', brl(d.comissoes.disponivel), 'ok'], ['Comissões pagas', brl(d.comissoes.pago)], ['Códigos de acesso ativos', d.vouchersAtivos]]) +
+        (prov ? '<p class="note">Premium por origem: ' + prov + '</p>' : '') +
+        '<div class="sec"><h3>Rotina sugerida</h3><ul class="pw-lista ind-regras"><li>Uma vez por mês, abra <b>Comissões</b>, exporte a planilha e pague por Pix o valor “Disponível” de cada parceiro.</li><li>Depois do Pix, toque em <b>Marcar como pago</b> no parceiro.</li><li>Para dar acesso a alguém (influenciador, banca, cortesia), use <b>Acessos</b>.</li></ul></div>';
+    }).catch(function () { admFalha(); });
+  }
+
+  function admParceiros() {
+    var el = admEl(); if (!el) return;
+    el.innerHTML = '<div class="ct-box adm-box"><h3 id="pa-tit">Novo parceiro</h3><form id="pa-f" class="form" onsubmit="return false">' +
+      campo('pa-cod', 'Código (ex.: JULIA10)', 'text', 'maxlength="20" autocapitalize="characters" required') +
+      campo('pa-email', 'E-mail da conta do parceiro no EnfCalc', 'email', 'required') +
+      '<div class="adm-3">' + campo('pa-com', 'Comissão (%)', 'number', 'min="0" max="90" step="0.5" value="30"') + campo('pa-desc', 'Desconto ao cliente (%)', 'number', 'min="0" max="90" step="0.5" value="10"') + campo('pa-meses', 'Meses (0 = sempre)', 'number', 'min="0" max="120" value="0"') + '</div>' +
+      campo('pa-pix', 'Chave Pix (pagamento manual)', 'text', 'maxlength="140"') + campo('pa-wallet', 'Wallet ID do Asaas (split automático, opcional)', 'text', 'maxlength="60"') +
+      campo('pa-obs', 'Observação', 'text', 'maxlength="300"') +
+      '<label class="ct-aceite"><input type="checkbox" id="pa-ativo" checked> Código ativo</label><div id="pa-msg" aria-live="polite"></div>' +
+      '<div class="ref-btns"><button class="btn" id="pa-ok" type="submit">Salvar parceiro</button><button class="btn ghost" id="pa-novo" type="button">Limpar</button></div></form>' +
+      '<p class="note">O parceiro precisa ter uma conta no EnfCalc com este e-mail. Para editar, toque em “Editar” na lista (o código não muda).</p></div><h2>Parceiros</h2><div id="pa-lista"><p class="note">Carregando…</p></div>';
+    var lista = [];
+    function preencher(p) {
+      document.getElementById('pa-tit').textContent = p ? 'Editar ' + p.codigo : 'Novo parceiro';
+      [['pa-cod', p ? p.codigo : ''], ['pa-email', p ? p.email || '' : ''], ['pa-com', p ? p.comissao : 30], ['pa-desc', p ? p.desconto : 10], ['pa-meses', p ? p.meses : 0], ['pa-pix', p ? p.chavePix || '' : ''], ['pa-wallet', p ? p.walletId || '' : ''], ['pa-obs', p ? p.observacao || '' : '']]
+        .forEach(function (x) { document.getElementById(x[0]).value = x[1]; });
+      document.getElementById('pa-cod').readOnly = !!p; document.getElementById('pa-email').readOnly = !!p;
+      document.getElementById('pa-ativo').checked = p ? p.ativo : true;
+      document.getElementById('pa-msg').innerHTML = '';
+    }
+    function carregar() {
+      CT_.admin('parceiros').then(function (r) {
+        var box = document.getElementById('pa-lista'); if (!box || !aindaEm('#/admin')) return; if (!r.ok) { box.innerHTML = '<div class="alert bad">' + esc(CT_.erroDe(r)) + '</div>'; return; }
+        lista = r.json;
+        box.innerHTML = lista.length ? lista.map(function (p, i) {
+          return '<div class="adm-par' + (p.ativo ? '' : ' off') + '"><div class="adm-par-h"><b class="ind-cod sm">' + esc(p.codigo) + '</b><span>' + esc(p.nome) + '<small>' + esc(p.email || '') + '</small></span>' + (p.ativo ? '' : '<span class="ind-st bad">Pausado</span>') + '</div>' +
+            '<p class="note">' + esc(fmt(p.comissao, 1)) + '% de comissão · ' + esc(fmt(p.desconto, 1)) + '% de desconto · ' + (p.meses > 0 ? p.meses + ' meses' : 'recorrente') + (p.walletId ? ' · split Asaas' : '') + (p.chavePix ? ' · Pix: ' + esc(p.chavePix) : '') + '</p>' +
+            statsHtml([['Indicados', p.indicados], ['Assinantes', p.assinantes], ['A liberar', brl(p.saldo.aLiberar), 'warn'], ['Disponível', brl(p.saldo.disponivel), 'ok'], ['Pago', brl(p.saldo.pago)]]) +
+            '<div class="ref-btns"><button type="button" class="btn ghost" data-ed="' + i + '">✏️ Editar</button><button type="button" class="btn ghost" data-lk="' + i + '">🔗 Link</button>' +
+            (p.saldo.disponivel > 0 ? '<button type="button" class="btn" data-pg="' + i + '">💸 Marcar ' + brl(p.saldo.disponivel) + ' como pago</button>' : '') + '</div></div>';
+        }).join('') : '<p class="note">Nenhum parceiro ainda. Cadastre o primeiro acima.</p>';
+      }).catch(function () { var box = document.getElementById('pa-lista'); if (box) box.innerHTML = '<div class="alert bad">Sem conexão com o servidor.</div>'; });
+    }
+    document.getElementById('pa-novo').onclick = function () { preencher(null); };
+    document.getElementById('pa-lista').onclick = function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.ed) { preencher(lista[+b.dataset.ed]); document.getElementById('pa-tit').scrollIntoView({ behavior: 'smooth' }); }
+      if (b.dataset.lk) copiar(linkIndicacao(lista[+b.dataset.lk].codigo), 'Link do parceiro copiado!');
+      if (b.dataset.pg) {
+        var p = lista[+b.dataset.pg];
+        ask({ titulo: 'Confirmar pagamento', msg: 'Você já fez o Pix de ' + brl(p.saldo.disponivel) + ' para ' + p.nome + (p.chavePix ? ' (chave ' + p.chavePix + ')' : '') + '? As comissões disponíveis serão marcadas como pagas.', ok: 'Marcar como pago' })
+          .then(function (sim) { if (!sim) return; CT_.admin('comissoes/pagar', { id: p.id }).then(function (r) { toast(r.ok ? 'Pagamento de ' + brl(r.json.total) + ' registrado' : CT_.erroDe(r), !r.ok); carregar(); }); });
+      }
+    };
+    document.getElementById('pa-f').onsubmit = function (e) {
+      e.preventDefault();
+      var v = function (id) { return document.getElementById(id).value.trim(); }, btn = document.getElementById('pa-ok');
+      ocupado(btn, true);
+      CT_.admin('parceiros', { codigo: v('pa-cod'), email: v('pa-email'), comissao: num(v('pa-com')), desconto: num(v('pa-desc')), meses: parseInt(v('pa-meses'), 10) || 0, chavePix: v('pa-pix'), walletId: v('pa-wallet'), observacao: v('pa-obs'), ativo: document.getElementById('pa-ativo').checked })
+        .then(function (r) { ocupado(btn, false); admMsg('pa-msg', r, 'Parceiro ' + (r.json && r.json.codigo) + ' salvo.'); if (r.ok) { carregar(); } })
+        .catch(function () { ocupado(btn, false); toast('Sem conexão com o servidor.', true); });
+      return false;
+    };
+    carregar();
+  }
+
+  function admComissoes() {
+    var el = admEl(); if (!el) return;
+    el.innerHTML = '<div class="adm-filtro"><label for="cm-st">Mostrar</label><select id="cm-st"><option value="">Todas</option><option value="liberada">Disponíveis para pagar</option><option value="pendente">A liberar</option><option value="paga">Pagas</option><option value="estornada">Estornadas</option><option value="split">Via Asaas</option></select>' +
+      '<a class="btn ghost" href="/api/admin/comissoes.csv" download>⬇️ Planilha (CSV)</a></div><div id="cm-lista"><p class="note">Carregando…</p></div>';
+    function carregar() {
+      var st = document.getElementById('cm-st').value;
+      CT_.admin('comissoes' + (st ? '?status=' + encodeURIComponent(st) : '')).then(function (r) {
+        var box = document.getElementById('cm-lista'); if (!box || !aindaEm('#/admin')) return; if (!r.ok) { box.innerHTML = '<div class="alert bad">' + esc(CT_.erroDe(r)) + '</div>'; return; }
+        var tot = r.json.reduce(function (s, c) { return s + c.valor; }, 0);
+        box.innerHTML = r.json.length ? '<p class="note">' + r.json.length + ' lançamento(s) · total ' + brl(tot) + '</p><div class="ind-tab">' + r.json.map(function (c) {
+          return '<div class="ind-row"><div><b>' + esc(c.parceiro || '?') + ' · ' + esc(c.cliente) + '</b><small>' + esc(dataBR(c.em)) + ' · ' + esc(c.descricao) + ' · pagamento ' + brl(c.valorPagamento) + ' × ' + esc(fmt(c.percentual, 1)) + '%' + (c.status === 'pendente' ? ' · libera em ' + esc(dataBR(c.liberaEm)) : '') + '</small></div><div class="ind-v"><b>' + brl(c.valor) + '</b>' + stCom(c.status) + '</div></div>';
+        }).join('') + '</div>' : '<p class="note">Nenhuma comissão neste filtro.</p>';
+      }).catch(function () { admFalha(); });
+    }
+    document.getElementById('cm-st').onchange = carregar;
+    carregar();
+  }
+
+  function admAcessos() {
+    var el = admEl(); if (!el) return;
+    el.innerHTML = '<div class="ct-box adm-box"><h3>Liberar acesso Premium</h3><form id="lb-f" class="form" onsubmit="return false">' + campo('lb-email', 'E-mail da pessoa', 'email', 'required') +
+      '<div class="adm-3">' + campo('lb-dias', 'Dias (0 = sem prazo)', 'number', 'min="0" max="3650" value="30"') + campo('lb-mot', 'Motivo', 'text', 'maxlength="60" placeholder="cortesia, parceria, banca…"') + '</div>' +
+      '<div id="lb-msg" aria-live="polite"></div><div class="ref-btns"><button class="btn" id="lb-ok" type="submit">Liberar</button><button class="btn ghost dangerb" id="lb-rev" type="button">Revogar acesso deste e-mail</button></div></form>' +
+      '<p class="note">Vale para a conta criada com este e-mail, antes ou depois do cadastro. Revogar só remove acessos liberados aqui ou por código.</p></div>' +
+      '<div class="ct-box adm-box"><h3>Gerar códigos de acesso</h3><form id="vc-f" class="form" onsubmit="return false"><div class="adm-3">' +
+      campo('vc-qtd', 'Quantidade', 'number', 'min="1" max="200" value="10"') + campo('vc-dias', 'Dias de Premium', 'number', 'min="1" max="3650" value="30"') + campo('vc-usos', 'Usos por código', 'number', 'min="1" max="10000" value="1"') + '</div>' +
+      '<div class="adm-3">' + campo('vc-exp', 'Resgatar até (opcional)', 'date', '') + campo('vc-desc', 'Descrição', 'text', 'maxlength="120" placeholder="Ex.: Congresso de Enfermagem 2027"') + '</div>' +
+      '<div id="vc-msg" aria-live="polite"></div><button class="btn" id="vc-ok" type="submit">Gerar códigos</button></form><div id="vc-novos"></div></div>' +
+      '<h2>Acessos liberados</h2><div id="lb-lista"><p class="note">Carregando…</p></div><h2>Códigos de acesso</h2><div id="vc-lista"><p class="note">Carregando…</p></div>';
+    function carregar() {
+      CT_.admin('acessos').then(function (r) {
+        var box = document.getElementById('lb-lista'); if (!box || !r.ok) return;
+        box.innerHTML = r.json.length ? '<div class="ind-tab">' + r.json.map(function (a) {
+          return '<div class="ind-row"><div><b>' + esc(a.email) + '</b><small>' + esc(a.provedor === 'voucher' ? 'código de acesso' : a.provedor) + ' · ' + esc(a.motivo) + ' · ' + (a.validoAte ? 'até ' + esc(dataBR(a.validoAte)) : 'sem prazo') + '</small></div><div class="ind-v">' + (a.ativo ? '<span class="ind-st ok">Ativo</span>' : '<span class="ind-st bad">Encerrado</span>') + '</div></div>';
+        }).join('') + '</div>' : '<p class="note">Nenhum acesso liberado manualmente.</p>';
+      });
+      CT_.admin('vouchers').then(function (r) {
+        var box = document.getElementById('vc-lista'); if (!box || !r.ok) return;
+        box.innerHTML = r.json.length ? '<div class="ind-tab">' + r.json.map(function (v) {
+          var esgotado = v.usos >= v.maxUsos, venc = v.expiraEm && new Date(v.expiraEm) < new Date();
+          return '<div class="ind-row"><div><b class="mono">' + esc(v.codigo) + '</b><small>' + v.dias + ' dias · ' + v.usos + '/' + v.maxUsos + ' usos' + (v.expiraEm ? ' · até ' + esc(dataBR(v.expiraEm)) : '') + (v.descricao ? ' · ' + esc(v.descricao) : '') + '</small></div><div class="ind-v">' +
+            (!v.ativo ? '<span class="ind-st bad">Desativado</span>' : esgotado ? '<span class="ind-st">Esgotado</span>' : venc ? '<span class="ind-st">Vencido</span>' : '<button type="button" class="btn ghost mini" data-cp="' + esc(v.codigo) + '">Copiar</button><button type="button" class="btn ghost mini dangerb" data-off="' + esc(v.codigo) + '">Desativar</button>') + '</div></div>';
+        }).join('') + '</div>' : '<p class="note">Nenhum código gerado ainda.</p>';
+      });
+    }
+    document.getElementById('vc-lista').onclick = function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.cp) copiar(b.dataset.cp, 'Código copiado!');
+      if (b.dataset.off) ask({ titulo: 'Desativar código', msg: 'O código ' + b.dataset.off + ' deixa de funcionar para novos resgates. Quem já usou mantém o acesso.', ok: 'Desativar', perigo: true })
+        .then(function (sim) { if (sim) CT_.admin('vouchers/desativar', { codigo: b.dataset.off }).then(function (r) { toast(r.ok ? 'Código desativado' : CT_.erroDe(r), !r.ok); carregar(); }); });
+    };
+    var v = function (id) { return document.getElementById(id).value.trim(); };
+    document.getElementById('lb-f').onsubmit = function (e) {
+      e.preventDefault(); var btn = document.getElementById('lb-ok'); ocupado(btn, true);
+      CT_.admin('acessos/liberar', { email: v('lb-email'), dias: parseInt(v('lb-dias'), 10) || 0, motivo: v('lb-mot') }).then(function (r) {
+        ocupado(btn, false); admMsg('lb-msg', r, 'Acesso liberado para ' + v('lb-email') + (r.json && r.json.validoAte ? ' até ' + dataBR(r.json.validoAte) : ' sem prazo') + '.'); if (r.ok) carregar();
+      }).catch(function () { ocupado(btn, false); toast('Sem conexão com o servidor.', true); });
+      return false;
+    };
+    document.getElementById('lb-rev').onclick = function () {
+      var email = v('lb-email'); if (!email) { admMsg('lb-msg', { ok: false, json: { erros: ['Informe o e-mail.'] } }); return; }
+      ask({ titulo: 'Revogar acesso', msg: 'Remover o Premium liberado manualmente (ou por código) para ' + email + '? Assinaturas pagas não são afetadas.', ok: 'Revogar', perigo: true })
+        .then(function (sim) { if (sim) CT_.admin('acessos/revogar', { email: email }).then(function (r) { admMsg('lb-msg', r, 'Acesso revogado.'); carregar(); }); });
+    };
+    document.getElementById('vc-f').onsubmit = function (e) {
+      e.preventDefault(); var btn = document.getElementById('vc-ok'); ocupado(btn, true);
+      CT_.admin('vouchers', { quantidade: parseInt(v('vc-qtd'), 10) || 0, dias: parseInt(v('vc-dias'), 10) || 0, maxUsos: parseInt(v('vc-usos'), 10) || 0, expiraEm: v('vc-exp') || null, descricao: v('vc-desc') }).then(function (r) {
+        ocupado(btn, false);
+        if (!r.ok) { admMsg('vc-msg', r); return; }
+        document.getElementById('vc-msg').innerHTML = '';
+        var txt = r.json.codigos.join('\n');
+        document.getElementById('vc-novos').innerHTML = '<div class="alert ok">' + r.json.codigos.length + ' código(s) gerado(s). Cada pessoa resgata em <b>Minha conta → Tenho um código</b>.</div><textarea class="txt mono" id="vc-txt" rows="' + Math.min(8, r.json.codigos.length) + '" readonly>' + esc(txt) + '</textarea><button type="button" class="btn ghost" id="vc-cp">Copiar todos</button>';
+        document.getElementById('vc-cp').onclick = function () { copiar(txt, 'Códigos copiados!'); };
+        carregar();
+      }).catch(function () { ocupado(btn, false); toast('Sem conexão com o servidor.', true); });
+      return false;
+    };
+    carregar();
   }
 
   // ---------------- Central de aplicação de medicamentos ----------------
@@ -5581,6 +5850,8 @@
     if (bloqueado) viewPaywall(parts[0]); else switch (parts[0]) {
       case '': viewHome(); break;
       case 'conta': viewConta(parts.slice(1).join('/')); break;
+      case 'indicacao': viewIndicacao(); break;
+      case 'admin': viewAdmin(parts[1]); break;
       case 'calculadoras': viewCalcList(); break;
       case 'favoritos': viewFavoritos(); break;
       case 'botao-emergencia': viewBotaoEmergencia(); break;
@@ -5682,7 +5953,7 @@
 
   window.addEventListener('hashchange', route);
   route();
-  window.Conta.iniciar().then(function () { var h = location.hash || '#/'; if (window.Conta.rotaPremium(h) || h === '#/' || h === '#' || /^#\/conta/.test(h)) route(); });
+  window.Conta.iniciar().then(function () { var h = location.hash || '#/'; if (window.Conta.rotaPremium(h) || h === '#/' || h === '#' || /^#\/(conta|indicacao|admin)/.test(h)) route(); });
 
   if (!EMBED && 'serviceWorker' in navigator && location.protocol !== 'file:') {
     var tinhaSW = !!navigator.serviceWorker.controller;

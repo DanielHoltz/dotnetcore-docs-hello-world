@@ -103,6 +103,23 @@ public static class Webhooks
         return (cliente, ev);
     }
 
+    /// <summary>Dados do pagamento para a comissão: id, valor base (líquido, se disponível e configurado) e se é confirmação ou estorno.</summary>
+    public static (string tipo, string pagamentoId, decimal valorBase) AsaasPagamento(JsonElement raiz, bool usarLiquido)
+    {
+        var tipo = Str(raiz, "event") ?? "";
+        var id = Str(raiz, "payment", "id") ?? "";
+        static decimal? Dec(string? s) => decimal.TryParse(s, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : null;
+        var bruto = Dec(Str(raiz, "payment", "value")) ?? 0m;
+        var liquido = Dec(Str(raiz, "payment", "netValue"));
+        var categoria = tipo switch
+        {
+            "PAYMENT_CONFIRMED" or "PAYMENT_RECEIVED" => "pago",
+            "PAYMENT_REFUNDED" or "PAYMENT_CHARGEBACK_REQUESTED" => "estorno",
+            _ => ""
+        };
+        return (categoria, id, usarLiquido && liquido is > 0 ? liquido.Value : bruto);
+    }
+
     // ---------------- Importação de clientes existentes (CSV) ----------------
     // Cabeçalho: email,nome,provedor,referencia,validoAte (AAAA-MM-DD; vazio = sem prazo)
     public static (List<EventoAcesso> eventos, List<string> erros) ImportarCsv(string csv)
@@ -160,7 +177,7 @@ public static class Webhooks
             return Results.Ok(new { ok = true });
         });
 
-        g.MapPost("/asaas", async (HttpRequest req, IConfiguration cfg, ServicoAcesso acesso, BancoEnfCalc db, ILoggerFactory lf) =>
+        g.MapPost("/asaas", async (HttpRequest req, IConfiguration cfg, ServicoAcesso acesso, ServicoIndicacao ind, BancoEnfCalc db, ILoggerFactory lf) =>
         {
             var log = lf.CreateLogger("Webhook.Asaas");
             if (!IgualSeguro(req.Headers["asaas-access-token"].FirstOrDefault(), cfg["Asaas:WebhookToken"])) { log.LogWarning("Asaas: token inválido"); return Results.Unauthorized(); }
@@ -170,17 +187,15 @@ public static class Webhooks
                 id => clientes.FirstOrDefault(c => c.AsaasClienteId == id)?.Email);
             if (ev is null) { if (cliente is not null) log.LogInformation("Asaas: evento sem efeito (cliente {Cliente})", cliente); return Results.Ok(new { ignorado = true }); }
             await acesso.RegistrarAsync(ev);
+            // programa de indicação: comissão no pagamento confirmado; estorno no reembolso/chargeback
+            var (cat, pagId, valor) = AsaasPagamento(doc.RootElement, !string.Equals(cfg["Indicacao:BaseComissao"], "bruto", StringComparison.OrdinalIgnoreCase));
+            if (cat == "pago")
+            {
+                var u = await db.Users.FirstOrDefaultAsync(x => x.AsaasClienteId == cliente);
+                if (u is not null) await ind.RegistrarPagamentoAsync(u, pagId, valor);
+            }
+            else if (cat == "estorno" && pagId.Length > 0) await ind.EstornarAsync(pagId);
             return Results.Ok(new { ok = true });
-        });
-
-        // importação de clientes que já compraram fora (planilha exportada da Hotmart/Kiwify/Eduzz)
-        app.MapPost("/api/admin/importar", async (HttpRequest req, IConfiguration cfg, ServicoAcesso acesso) =>
-        {
-            if (!IgualSeguro(req.Headers["X-Admin-Chave"].FirstOrDefault(), cfg["Admin:Chave"])) return Results.Unauthorized();
-            using var leitor = new StreamReader(req.Body);
-            var (eventos, erros) = ImportarCsv(await leitor.ReadToEndAsync());
-            foreach (var ev in eventos) await acesso.RegistrarAsync(ev);
-            return Results.Ok(new { importados = eventos.Count, erros });
         });
     }
 }
