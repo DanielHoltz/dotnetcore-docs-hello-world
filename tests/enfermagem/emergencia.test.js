@@ -69,6 +69,9 @@ test('SRI: doses por peso e volume', () => {
   assert.equal(by('rocuronio').dose, 84); assert.equal(by('rocuronio').ml, 8.4);
   assert.equal(by('succinilcolina').dose, 105);
   assert.equal(by('fentanil').dose, 140); assert.equal(by('fentanil').ml, 2.8);
+  // lidocaína: 1,5 mg/kg (pré-tratamento opcional), lidocaína 2% = 20 mg/mL
+  assert.equal(by('lidocaina').dose, 105); assert.equal(by('lidocaina').ml, 5.25); assert.equal(by('lidocaina').limitado, false);
+  assert.match(by('lidocaina').obs, /não é rotina/);
   assert.equal(E.sriDoses(150, false).find(x => x.id === 'etomidato').dose, 40);   // teto
   assert.equal(E.sriDoses(8, true).find(x => x.id === 'succinilcolina').porKg, 2); // lactente
   assert.equal(E.sriDoses(0), null);

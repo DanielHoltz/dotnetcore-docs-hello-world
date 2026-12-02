@@ -4317,11 +4317,12 @@
   function viewSRI() {
     setHeader('Intubação (SRI)', true);
     var E = window.Emergencia, pac = loadPaciente();
-    var sel = store.get('sri', { pre: 'fentanil', ind: 'etomidato', bnm: 'rocuronio' });
+    var sel = store.get('sri', { pre: 'fentanil', lido: '', ind: 'etomidato', bnm: 'rocuronio' }); if (!('lido' in sel)) sel.lido = '';
     var concSel = store.get('sriConc', {});
     var seq = store.get('sriSeq', null);
     var GR = [
       { k: 'pre', titulo: 'Pré-tratamento', ops: [['fentanil', 'Fentanil'], ['', 'Nenhum']], dica: 'Atenua a resposta simpática; omitir em hipotensão/choque.' },
+      { k: 'lido', titulo: 'Lidocaína (pré-tratamento opcional)', ops: [['', 'Não usar'], ['lidocaina', 'Lidocaína']], dica: 'Pode ser considerada no TCE com suspeita de hipertensão intracraniana e no broncoespasmo; evidência fraca — não é rotina.' },
       { k: 'ind', titulo: 'Indutor', ops: [['etomidato', 'Etomidato'], ['cetamina', 'Cetamina'], ['propofol', 'Propofol'], ['midazolam', 'Midazolam']], dica: 'Instável/choque: cetamina ou etomidato. Broncoespasmo: cetamina. Estável: propofol.' },
       { k: 'bnm', titulo: 'Bloqueador neuromuscular', ops: [['rocuronio', 'Rocurônio'], ['succinilcolina', 'Succinilcolina']], dica: 'Hipercalemia, queimado/esmagamento > 24 h, doença neuromuscular: usar rocurônio.' }
     ];
@@ -4345,7 +4346,7 @@
         '<li>Confirmar com capnografia (onda contínua) e ausculta; observar expansão torácica.</li><li>Fixar a cânula e anotar a marca na rima labial.</li>' +
         '<li>Iniciar sedoanalgesia contínua (o bloqueador dura mais que o indutor).</li><li>Raio X de tórax; gasometria em 30–60 min; ajustar o ventilador.</li></ul>' +
         '<a class="btn ghost" href="#/infusao/fentanil">🫀 Sedação contínua (fentanil, midazolam, propofol)</a></div>' +
-      '<p class="note">Fontes: MSD Manuals (medicamentos para intubação); protocolo de via aérea HCFMUSP; WikEM; Diretrizes Brasileiras de Ventilação Mecânica AMIB/SBPT 2013 (atualização em andamento desde 2023); protocolo ARDSNet. Doses de referência — siga o protocolo do serviço e a decisão da equipe médica.</p>';
+      '<p class="note">Fontes: MSD Manuals (medicamentos para intubação); Brown CA, Sakles JC, Mick NW — The Walls Manual of Emergency Airway Management (pré-tratamento com lidocaína); Robinson N, Clancy M. Emerg Med J 2001;18:453-7 (lidocaína no TCE: evidência insuficiente); protocolo de via aérea HCFMUSP; WikEM; Diretrizes Brasileiras de Ventilação Mecânica AMIB/SBPT 2013 (atualização em andamento desde 2023); protocolo ARDSNet. Doses de referência — siga o protocolo do serviço e a decisão da equipe médica.</p>';
 
     function pesoAtual() { return num(document.getElementById('sri-p').value); }
     function ped() { return document.querySelector('input[name=sri-m]:checked').value === 'p'; }
@@ -4393,6 +4394,7 @@
       var p = [], d;
       p.push({ t: 0, txt: 'Pré-oxigenar com O₂ a 100% por 3 min; posicionar; checar o material' });
       if (sel.pre && (d = doseDe(sel.pre))) p.push({ t: 0, txt: 'Fentanil ' + fmt(d.dose, 0) + ' mcg (' + fmt(d.dose / concDe(sel.pre), 1) + ' mL) EV lento' });
+      if (sel.lido && (d = doseDe(sel.lido))) p.push({ t: 0, txt: 'Lidocaína ' + fmt(d.dose, 0) + ' mg (' + fmt(d.dose / concDe(sel.lido), 1) + ' mL) EV — 2 a 3 min antes da laringoscopia' });
       if (sel.ind && (d = doseDe(sel.ind))) p.push({ t: 180, txt: d.nome + ' ' + fmt(d.dose, 1) + ' mg (' + fmt(d.dose / concDe(sel.ind), 1) + ' mL) EV' });
       if (sel.bnm && (d = doseDe(sel.bnm))) p.push({ t: 180, txt: d.nome + ' ' + fmt(d.dose, 0) + ' mg (' + fmt(d.dose / concDe(sel.bnm), 1) + ' mL) EV logo após o indutor' });
       p.push({ t: sel.bnm === 'succinilcolina' ? 225 : 240, txt: 'Aguardar relaxamento (' + (sel.bnm === 'succinilcolina' ? '45 s; fasciculações cessam' : '60 s') + ') → laringoscopia e intubação' });

@@ -269,6 +269,8 @@
       alertas: ['Bradicardia e hipotensão.', 'Sem efeito amnésico: inadequada para sedação profunda ou com bloqueador neuromuscular.'] },
     cetamina: { nome: 'Cetamina', papel: 'Analgesia e sedação dissociativa; broncodilatadora', sri: 'cetamina', sed: true,
       alertas: ['Taquicardia e aumento da PA; reações ao despertar (alucinações).', 'Escetamina (S+) tem cerca do dobro da potência da racêmica: conferir a apresentação.'] },
+    lidocaina: { nome: 'Lidocaína', papel: 'Pré-tratamento opcional da intubação (TCE, broncoespasmo)', sri: 'lidocaina', bolus: true,
+      alertas: ['Não é sedativo nem analgésico de manutenção: dose única 2–3 min antes da laringoscopia.', 'Benefício em desfechos não comprovado — uso por decisão da equipe.', 'Usar sem vasoconstritor; evitar em bloqueio AV avançado sem marca-passo e alergia a amidas.'] },
     etomidato: { nome: 'Etomidato', papel: 'Indutor da intubação (estável hemodinamicamente)', sri: 'etomidato', bolus: true,
       alertas: ['Dose única: causa supressão adrenal transitória; não usar em infusão.', 'Mioclonias na indução.'] },
     succinilcolina: { nome: 'Succinilcolina', papel: 'Bloqueador neuromuscular despolarizante (intubação)', sri: 'succinilcolina', bolus: true, bnm: true, curto: true,

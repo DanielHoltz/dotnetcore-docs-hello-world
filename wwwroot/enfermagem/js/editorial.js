@@ -7,8 +7,8 @@
 (function (root) {
   'use strict';
   var EDITORIAL = {
-    versao: '2026.12.14',
-    data: '2026-12-01',
+    versao: '2026.12.15',
+    data: '2026-12-02',
     contato: '',
     conselho: [
       // { nome: 'Nome completo', funcao: 'Farmacêutico clínico', registro: 'CRF-UF 00000', area: 'Fichas de medicamentos', desde: 'AAAA-MM-DD' }
@@ -19,6 +19,7 @@
       'Correções são registradas no histórico com data e versão do conteúdo.', 'Relatos de erro enviados pelo app são triados pelo conselho; erros de dose têm prioridade máxima e são corrigidos e comunicados.',
       'Revisão completa periódica (sugestão: anual) e sempre que uma diretriz de referência for atualizada.'],
     historico: [
+      ['2026-12-02', '2026.12.15', 'Intubação (SRI) e assistente de ventilação: lidocaína como pré-tratamento opcional (1,5 mg/kg), com indicação, alerta de evidência fraca e contraindicações.'],
       ['2026-12-01', '2026.12.14', 'Fichas: bloco de conservação após o preparo (luz, refrigeração, uso imediato e prazos) e lista de estabilidade na Central de aplicação. Conferência com as bulas da Anvisa ainda pendente.'],
       ['2026-12-01', '2026.12.13', 'Prática: central de aplicação de medicamentos (10 vias, 9 certos, “Posso triturar?” pelas apresentações da Anvisa, agulhas, cateteres e conversões), aba “Como aplicar” em todas as fichas e 18 POPs novos (32 no total). Pendente de revisão do conselho editorial.'],
       ['2026-12-01', '2026.12.12', 'Modo prova com tempo e nota por área, calendário de estudo, baralhos de medicamentos, escalas e protocolos, resumo de trilha para PDF e backup completo do estudo.'],
