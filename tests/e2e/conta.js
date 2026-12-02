@@ -20,6 +20,18 @@ const path = require('path');
   await shot('v25-paywall');
   await p.goto(base + '#/pcr'); await p.waitForTimeout(400);
   ok('Modo PCR continua livre', !(await p.$('.pw')));
+  await p.goto(base + '#/codigo/sepse'); await p.waitForTimeout(400);
+  ok('Códigos de emergência continuam livres', !(await p.$('.pw')));
+  await p.goto(base + '#/calc/gotejamento'); await p.waitForTimeout(400);
+  ok('Calculadora básica (gotejamento) livre', !(await p.$('.pw')));
+  for (const h of ['#/droga/noradrenalina', '#/calc/pam', '#/sri', '#/uti', '#/aplicacao', '#/protocolo/sepse', '#/infusao/noradrenalina']) {
+    await p.goto(base + h); await p.waitForTimeout(350);
+    ok('Premium bloqueado: ' + h, !!(await p.$('.pw')));
+  }
+  await p.goto(base + '#/calculadoras'); await p.waitForTimeout(500);
+  const trav = await p.$$('.card.travado, .tile.travado'), livres = await p.$$('#app a.card:not(.travado)');
+  ok('Lista de calculadoras como vitrine, com cadeado nas pagas', trav.length > 20 && livres.length >= 3, trav.length + ' travadas / ' + livres.length + ' livres');
+  await shot('v26-vitrine');
 
   // cadastro
   await p.goto(base + '#/conta/criar'); await p.waitForTimeout(400);

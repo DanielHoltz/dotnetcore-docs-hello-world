@@ -10,8 +10,8 @@ Este guia explica como o login e as assinaturas funcionam e o que configurar par
   - Há bloqueio após 5 tentativas erradas e limite de requisições por IP.
 - **O acesso premium fica ligado ao e-mail da compra.** Quando um aviso de venda (webhook) chega, o servidor registra a assinatura para aquele e-mail. Quem cria a conta com o mesmo e-mail recebe o acesso, antes ou depois da compra.
   - Assim funciona a "migração" de quem comprou na Hotmart, Kiwify ou Eduzz: não há senha antiga para levar. A pessoa cria a conta (ou usa "Esqueci a senha") com o e-mail da compra.
-- **Grátis:** cálculos, PCR, códigos, intubação, UTI, bulário, protocolos, escalas, aplicação de medicamentos e POPs.
-- **Premium:** Base técnico-científica e toda a área de Simulação e treino (casos, quiz, prova, flashcards, simuladores).
+- **Grátis (plano bem básico, para estimular a assinatura):** Modo PCR, PCR pediátrica, códigos de emergência (Sepse, AVC, IAM, Trauma), 3 calculadoras (gotejamento, regra de três, conversão) e a Escala de Glasgow. As listas (calculadoras, bulário, protocolos, escalas, POPs) continuam visíveis como vitrine, com cadeado nos itens pagos.
+- **Premium:** todo o resto — bulário completo com fichas, todas as calculadoras e infusões, intubação, UTI e ventilação, protocolos, escalas, POPs, aplicação de medicamentos, plantão (agenda, SBAR, atendimento, maletas), Base técnico-científica e Simulação e treino. A lista fica em `wwwroot/enfermagem/js/conta.js` (`GRATIS` e `GRATIS_ITENS`) e pode ser ajustada em um só lugar.
 - **Sem servidor de contas** (GitHub Pages, demonstração, testes), o app roda em **modo demonstração**, com tudo liberado.
 - **Offline:** vale o último status verificado por até 14 dias, dentro da validade da assinatura mais 3 dias de carência.
 
