@@ -1692,7 +1692,7 @@
   }
 
   // ---------------- Conta e assinatura ----------------
-  var CT_ = window.Conta;
+  var CT_ = window.Conta, LJ = window.Loja || { nativo: function () { return false; }, disponivel: function () { return false; }, linkGerenciar: function () { return ''; } };
   function contaChip() {
     if (CT_.modoDemo()) return '';
     var c = CT_.conta();
@@ -1709,7 +1709,7 @@
     $app.innerHTML = '<section class="pw"><div class="pw-ic">🔒</div><span class="ci-tag">EnfCalc PREMIUM</span><h2>' + esc(nomeArea) + ' é do plano Premium</h2>' +
       '<ul class="pw-lista">' + CT_.BENEFICIOS.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' +
       (c ? '<a class="btn pw-cta" href="#/conta/assinar">⭐ Assinar agora</a>' : '<a class="btn pw-cta" href="#/conta/criar">Criar conta e assinar</a><a class="btn ghost" href="#/conta/entrar">Já tenho conta — entrar</a>') +
-      '<p class="pw-nota">Comprou na <b>Hotmart, Kiwify ou Eduzz</b>? Crie a conta com o <b>mesmo e-mail da compra</b>: o acesso é liberado automaticamente.</p></section>' +
+      (LJ.nativo() ? '' : '<p class="pw-nota">Comprou na <b>Hotmart, Kiwify ou Eduzz</b>? Crie a conta com o <b>mesmo e-mail da compra</b>: o acesso é liberado automaticamente.</p>') + '</section>' +
       '<div class="sec"><h3>Grátis para sempre</h3><p>' + esc(CT_.GRATIS_TXT) + '</p></div>';
   }
 
@@ -1741,7 +1741,8 @@
         (criar && CT_.refPendente() ? '<p class="ind-chip">🤝 Indicação: <b>' + esc(CT_.refPendente()) + '</b> — o desconto é aplicado na assinatura.</p>' : '') +
         (criar ? '<label class="ct-aceite"><input type="checkbox" id="ct-aceite"> Li e aceito os <a href="#/sobre">termos de uso e a política de privacidade</a>.</label>' : '') +
         '<div id="ct-msg" aria-live="polite"></div><button class="btn" id="ct-ok" type="submit">' + (criar ? 'Criar conta' : 'Entrar') + '</button></form>' +
-      (criar ? '<p class="note">Comprou na Hotmart, Kiwify ou Eduzz? Use o <b>mesmo e-mail da compra</b> para liberar o acesso.</p>' : '<p class="note"><a href="#/conta/esqueci">Esqueci a senha</a> · Primeiro acesso de quem comprou na Hotmart/Kiwify/Eduzz: <a href="#/conta/criar">crie sua conta</a> com o e-mail da compra.</p>') + '</div>';
+      (LJ.nativo() ? (criar ? '' : '<p class="note"><a href="#/conta/esqueci">Esqueci a senha</a></p>') :
+        criar ? '<p class="note">Comprou na Hotmart, Kiwify ou Eduzz? Use o <b>mesmo e-mail da compra</b> para liberar o acesso.</p>' : '<p class="note"><a href="#/conta/esqueci">Esqueci a senha</a> · Primeiro acesso de quem comprou na Hotmart/Kiwify/Eduzz: <a href="#/conta/criar">crie sua conta</a> com o e-mail da compra.</p>') + '</div>';
     document.getElementById('ct-f').onsubmit = function (e) {
       e.preventDefault();
       var btn = document.getElementById('ct-ok'), email = document.getElementById('ct-email').value.trim(), senha = document.getElementById('ct-senha').value;
@@ -1789,26 +1790,65 @@
         if (n && location.hash.indexOf('#/conta') === 0 && !document.querySelector('#app input:focus') && JSON.stringify(Object.assign({}, n, { verificadoEm: 0 })) !== antes) viewMinhaConta(aviso, true);
       });
     }
-    var c = CT_.conta() || {}, prem = CT_.premiumDe(c), prov = { hotmart: 'Hotmart', kiwify: 'Kiwify', eduzz: 'Eduzz', asaas: 'Asaas', manual: 'liberação manual', cortesia: 'cortesia', voucher: 'código de acesso' }[c.provedor] || '';
+    var c = CT_.conta() || {}, prem = CT_.premiumDe(c), prov = { hotmart: 'Hotmart', kiwify: 'Kiwify', eduzz: 'Eduzz', asaas: 'Asaas', manual: 'liberação manual', cortesia: 'cortesia', voucher: 'código de acesso', appstore: 'App Store', googleplay: 'Google Play' }[c.provedor] || '', gerenciar = LJ.linkGerenciar(c.provedor);
     $app.innerHTML = '<div class="ct-card' + (prem ? ' prem' : '') + '"><div class="ct-av">' + esc(String(c.nome || '?').charAt(0).toUpperCase()) + '</div><div><b>' + esc(c.nome || '') + '</b><small>' + esc(c.email || '') + '</small></div>' +
         '<span class="ct-plano">' + (prem ? '⭐ Premium' : 'Gratuito') + '</span></div>' +
-      (prem ? '<div class="sec"><h3>Assinatura</h3><p>' + (c.validoAte ? 'Acesso até <b>' + esc(new Date(c.validoAte).toLocaleDateString('pt-BR')) + '</b>' : 'Acesso sem prazo') + (prov ? ' · via ' + esc(prov) : '') + (c.status === 'encerrando' ? ' · renovação cancelada' : c.status === 'atrasada' ? ' · pagamento em atraso' : '') + '</p></div>'
+      (prem ? '<div class="sec"><h3>Assinatura</h3><p>' + (c.validoAte ? 'Acesso até <b>' + esc(new Date(c.validoAte).toLocaleDateString('pt-BR')) + '</b>' : 'Acesso sem prazo') + (prov ? ' · via ' + esc(prov) : '') + (c.status === 'encerrando' ? ' · renovação cancelada' : c.status === 'atrasada' ? ' · pagamento em atraso' : '') + '</p>' + (gerenciar ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + gerenciar + '">Gerenciar assinatura na ' + esc(prov) + ' ↗</a>' : '') + '</div>'
         : '<div class="sec"><h3>Plano gratuito</h3><p>O plano gratuito inclui só o essencial de emergência. Assine para liberar o bulário completo, todas as calculadoras, UTI, protocolos, plantão, Base científica e Simulação.</p><a class="btn" href="#/conta/assinar">⭐ Assinar</a></div>') +
       (c.admin ? card('#/admin', '🛠️', 'Administração', 'Parceiros, comissões, liberar acesso e códigos') : '') +
       (c.parceiro ? card('#/indicacao', '🤝', 'Programa de indicação', 'Seu código ' + c.parceiro + ', link e comissões') : '') +
-      (aviso ? '<div class="alert ok">' + esc(aviso) + '</div>' : '') + codigoBoxHtml(c) +
+      (aviso ? '<div class="alert ok">' + esc(aviso) + '</div>' : '') + (LJ.nativo() ? '' : codigoBoxHtml(c)) +
       '<div class="ref-btns"><button type="button" class="btn ghost" id="ct-atual">↻ Atualizar status</button><button type="button" class="btn ghost" id="ct-sair">Sair</button></div>' +
       '<div class="sec"><h3>Privacidade (LGPD)</h3><p>Guardamos nome, e-mail, data do aceite dos termos e o status da assinatura. A senha é armazenada só como hash. Você pode excluir a conta quando quiser.</p><button type="button" class="btn ghost dangerb" id="ct-excluir">Excluir minha conta</button></div>';
     ligarCodigoBox(function (m) { viewMinhaConta(m, true); });
     document.getElementById('ct-atual').onclick = function () { CT_.atualizar().then(function () { toast('Status atualizado'); viewMinhaConta('', true); }); };
     document.getElementById('ct-sair').onclick = function () { CT_.sair().then(function () { toast('Você saiu da conta'); location.hash = '#/'; }); };
     document.getElementById('ct-excluir').onclick = function () {
-      ask({ titulo: 'Excluir conta', msg: 'Isto apaga sua conta e seus dados de cadastro. Assinaturas ativas na Hotmart/Kiwify/Asaas devem ser canceladas na própria plataforma. Digite sua senha para confirmar.', input: true, tipo: 'password', ok: 'Excluir', perigo: true })
+      ask({ titulo: 'Excluir conta', msg: 'Isto apaga sua conta e seus dados de cadastro. Assinaturas ativas (Google Play, App Store, Hotmart, Kiwify ou Asaas) devem ser canceladas na própria loja ou plataforma. Digite sua senha para confirmar.', input: true, tipo: 'password', ok: 'Excluir', perigo: true })
         .then(function (senha) { if (!senha) return; CT_.excluir(senha).then(function (r) { if (r.ok) { toast('Conta excluída'); location.hash = '#/'; } else toast(CT_.erroDe(r), true); }); });
     };
   }
+  // espera o servidor confirmar o Premium depois de uma compra na loja (o webhook pode levar alguns segundos)
+  function aguardarPremium(tentativas) {
+    return CT_.atualizar().then(function (c) {
+      if (CT_.premiumDe(c) || tentativas <= 0) return CT_.premiumDe(c);
+      return new Promise(function (ok) { setTimeout(ok, 2000); }).then(function () { return aguardarPremium(tentativas - 1); });
+    });
+  }
+  function confirmarCompraLoja() {
+    return CT_.api('loja/sincronizar', {}).catch(function () { return null; }).then(function () { return aguardarPremium(8); });
+  }
+  // assinatura dentro do app (Google Play / App Store): as lojas exigem a compra pelo próprio sistema delas
+  function viewAssinarLoja() {
+    var c = CT_.conta() || {}, loja = LJ.nomeLoja();
+    $app.innerHTML = '<section class="pw"><div class="pw-ic">⭐</div><span class="ci-tag">EnfCalc PREMIUM</span><h2>Assine o Premium</h2><ul class="pw-lista">' + CT_.BENEFICIOS.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' +
+      '<div id="lj-prod" class="lj-prod"><p class="pw-nota">Carregando os planos da ' + esc(loja) + '…</p></div>' +
+      '<button type="button" class="btn ghost" id="lj-rest">Restaurar compras</button>' +
+      '<p class="pw-nota lj-legal">Assinatura com renovação automática, cobrada na sua conta da ' + esc(loja) + ' ao confirmar a compra. Renova sozinha, a menos que seja cancelada até 24 horas antes do fim do período. Gerencie ou cancele nas configurações da ' + esc(loja) + '. <a href="#/sobre">Termos de uso e política de privacidade</a>.</p></section><div id="ct-msg" aria-live="polite"></div>';
+    var box = document.getElementById('lj-prod'), itens = [];
+    function finalizar(btn, p) {
+      ocupado(btn, true); msgConta('Confirmando com a ' + loja + '…');
+      p.then(function () { return confirmarCompraLoja(); }).then(function (prem) {
+        ocupado(btn, false);
+        if (prem) { msgConta(''); toast('Premium ativo! Obrigado por assinar.'); location.hash = '#/conta'; }
+        else msgConta('Não encontramos uma assinatura ativa nesta conta da ' + loja + '. Se você acabou de pagar, toque em “Restaurar compras” em alguns instantes.', true);
+      }).catch(function (e) { ocupado(btn, false); msgConta(LJ.cancelado(e) ? '' : 'A compra não foi concluída: ' + ((e && e.message) || 'erro da loja') + '.', !LJ.cancelado(e)); });
+    }
+    if (!LJ.disponivel()) { box.innerHTML = '<div class="alert warn">A assinatura pelo app estará disponível em breve.</div>'; }
+    else LJ.produtos(c.id).then(function (l) {
+      if (!aindaEm('#/conta/assinar')) return;
+      itens = l;
+      box.innerHTML = l.length ? l.map(function (it, i) {
+        return '<button type="button" class="btn pw-cta lj-btn" data-i="' + i + '"><b>' + esc(it.preco) + '</b> ' + esc(it.periodo) + '<small>' + esc(it.titulo || '') + '</small></button>';
+      }).join('') : '<div class="alert warn">Nenhum plano disponível na ' + esc(loja) + ' no momento.</div>';
+    }).catch(function (e) { box.innerHTML = '<div class="alert bad">Não foi possível carregar os planos: ' + esc((e && e.message) || 'erro da loja') + '</div>'; });
+    box.onclick = function (e) { var b = e.target.closest('[data-i]'); if (b) finalizar(b, LJ.comprar(c.id, itens[+b.dataset.i])); };
+    document.getElementById('lj-rest').onclick = function () { finalizar(this, LJ.disponivel() ? LJ.restaurar(c.id) : Promise.reject(new Error('indisponível'))); };
+  }
+
   function viewAssinar() {
     setHeader('Assinar', true);
+    if (LJ.nativo()) return viewAssinarLoja();
     var s = CT_.servidor() || {}, c = CT_.conta() || {}, preco = s.precoMensal ? brl(s.precoMensal) : '';
     var comDesc = s.precoMensal && c.desconto > 0 ? brl(Math.round(s.precoMensal * (100 - c.desconto)) / 100) : '';
     $app.innerHTML = '<section class="pw"><div class="pw-ic">⭐</div><span class="ci-tag">EnfCalc PREMIUM</span><h2>' + (comDesc ? '<s class="pw-de">' + preco + '</s> ' + comDesc + ' por mês' : preco ? preco + ' por mês' : 'Assinatura mensal') + '</h2>' +
@@ -5955,7 +5995,7 @@
   route();
   window.Conta.iniciar().then(function () { var h = location.hash || '#/'; if (window.Conta.rotaPremium(h) || h === '#/' || h === '#' || /^#\/(conta|indicacao|admin)/.test(h)) route(); });
 
-  if (!EMBED && 'serviceWorker' in navigator && location.protocol !== 'file:') {
+  if (!EMBED && !LJ.nativo() && 'serviceWorker' in navigator && location.protocol !== 'file:') { // no app nativo os arquivos já vêm no pacote
     var tinhaSW = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', function () {
       if (!tinhaSW || document.getElementById('upd-bar')) return;
