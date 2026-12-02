@@ -790,8 +790,9 @@
     });
   }
 
+  function travado(href) { return !!(window.Conta && href && href.charAt(0) === '#' && !window.Conta.liberado(href)); }
   function card(href, icon, title, desc, favKey) {
-    return '<a class="card" href="' + href + '"><span class="card-ic">' + icon + '</span><span class="card-t"><b>' + esc(title) + '</b><small>' + esc(desc) + '</small></span>' +
+    return '<a class="card' + (travado(href) ? ' travado' : '') + '" href="' + href + '"><span class="card-ic">' + icon + '</span><span class="card-t"><b>' + esc(title) + '</b><small>' + esc(desc) + '</small></span>' +
       (favKey && isFav(favKey) ? '<span class="star">★</span>' : '') + '<span class="chev">›</span></a>';
   }
 
@@ -1049,7 +1050,7 @@
   }
   function saudacao() { var h = new Date().getHours(); return h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; }
   function qa(href, ic, t, cls) { return '<a class="qa-b ' + (cls || '') + '" href="' + href + '"><span class="qa-ic">' + ic + '</span>' + esc(t) + '</a>'; }
-  function tileG(href, ic, t, d, cor) { return '<a class="tile" href="' + href + '" style="--c:' + cor + '"><span class="tile-ic">' + ic + '</span><b>' + esc(t) + '</b><small>' + esc(d) + '</small></a>'; }
+  function tileG(href, ic, t, d, cor) { return '<a class="tile' + (travado(href) ? ' travado' : '') + '" href="' + href + '" style="--c:' + cor + '"><span class="tile-ic">' + ic + '</span><b>' + esc(t) + '</b><small>' + esc(d) + '</small></a>'; }
   function secT(t, extra) { return '<div class="sec-t"><h2>' + esc(t) + '</h2>' + (extra || '') + '</div>'; }
   function painelTurno(semMaletas) {
     var pl = loadPlantao(), dia = hojeISO(), ds = dosesDoDia(pl, dia), r = resumoPlantao();
@@ -1704,12 +1705,12 @@
 
   function viewPaywall(area) {
     setHeader('Conteúdo premium', true);
-    var c = CT_.conta(), nomeArea = { ciencia: 'Base técnico-científica', simuladores: 'Simulação e treino', sim: 'Simulação e treino', ventilador: 'Simulador de ventilação', monitor: 'Simulador de monitor', treino: 'Treino' }[area] || 'Esta área';
-    $app.innerHTML = '<section class="pw"><div class="pw-ic">🔒</div><span class="ci-tag">EnfCalc PREMIUM</span><h2>' + esc(nomeArea) + ' faz parte da assinatura</h2>' +
+    var c = CT_.conta(), nomeArea = { ciencia: 'A Base técnico-científica', simuladores: 'A Simulação e treino', sim: 'A Simulação e treino', ventilador: 'O simulador de ventilação', monitor: 'O simulador de monitor', treino: 'O treino', droga: 'A ficha completa do medicamento', calc: 'Esta calculadora', escala: 'Esta escala', protocolo: 'Este protocolo', infusao: 'A infusão contínua', uti: 'A área de UTI', sri: 'A sequência rápida de intubação', aplicacao: 'A aplicação de medicamentos', pop: 'Este POP', turno: 'O painel do plantão', plantao: 'A agenda do plantão', sbar: 'A passagem de plantão', 'assistente-vm': 'O assistente de ventilação' }[area] || 'Esta área';
+    $app.innerHTML = '<section class="pw"><div class="pw-ic">🔒</div><span class="ci-tag">EnfCalc PREMIUM</span><h2>' + esc(nomeArea) + ' é do plano Premium</h2>' +
       '<ul class="pw-lista">' + CT_.BENEFICIOS.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' +
       (c ? '<a class="btn pw-cta" href="#/conta/assinar">⭐ Assinar agora</a>' : '<a class="btn pw-cta" href="#/conta/criar">Criar conta e assinar</a><a class="btn ghost" href="#/conta/entrar">Já tenho conta — entrar</a>') +
       '<p class="pw-nota">Comprou na <b>Hotmart, Kiwify ou Eduzz</b>? Crie a conta com o <b>mesmo e-mail da compra</b>: o acesso é liberado automaticamente.</p></section>' +
-      '<div class="sec"><h3>Continua grátis</h3><p>Cálculos, Modo PCR, códigos de emergência, intubação, UTI, bulário, protocolos, escalas, aplicação de medicamentos e POPs — tudo o que é essencial à segurança do paciente.</p></div>';
+      '<div class="sec"><h3>Grátis para sempre</h3><p>' + esc(CT_.GRATIS_TXT) + '</p></div>';
   }
 
   function viewConta(sub) {
@@ -1785,7 +1786,7 @@
     $app.innerHTML = '<div class="ct-card' + (prem ? ' prem' : '') + '"><div class="ct-av">' + esc(String(c.nome || '?').charAt(0).toUpperCase()) + '</div><div><b>' + esc(c.nome || '') + '</b><small>' + esc(c.email || '') + '</small></div>' +
         '<span class="ct-plano">' + (prem ? '⭐ Premium' : 'Gratuito') + '</span></div>' +
       (prem ? '<div class="sec"><h3>Assinatura</h3><p>' + (c.validoAte ? 'Acesso até <b>' + esc(new Date(c.validoAte).toLocaleDateString('pt-BR')) + '</b>' : 'Acesso sem prazo') + (prov ? ' · via ' + esc(prov) : '') + (c.status === 'encerrando' ? ' · renovação cancelada' : c.status === 'atrasada' ? ' · pagamento em atraso' : '') + '</p></div>'
-        : '<div class="sec"><h3>Plano gratuito</h3><p>Assine para liberar a Base científica, a Simulação e treino, flashcards, provas e trilhas.</p><a class="btn" href="#/conta/assinar">⭐ Assinar</a></div>') +
+        : '<div class="sec"><h3>Plano gratuito</h3><p>O plano gratuito inclui só o essencial de emergência. Assine para liberar o bulário completo, todas as calculadoras, UTI, protocolos, plantão, Base científica e Simulação.</p><a class="btn" href="#/conta/assinar">⭐ Assinar</a></div>') +
       '<div class="ref-btns"><button type="button" class="btn ghost" id="ct-atual">↻ Atualizar status</button><button type="button" class="btn ghost" id="ct-sair">Sair</button></div>' +
       '<div class="sec"><h3>Privacidade (LGPD)</h3><p>Guardamos nome, e-mail, data do aceite dos termos e o status da assinatura. A senha é armazenada só como hash. Você pode excluir a conta quando quiser.</p><button type="button" class="btn ghost dangerb" id="ct-excluir">Excluir minha conta</button></div>';
     document.getElementById('ct-atual').onclick = function () { CT_.atualizar().then(function () { toast('Status atualizado'); viewMinhaConta(); }); };

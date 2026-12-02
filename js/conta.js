@@ -8,10 +8,16 @@
 (function (root) {
   'use strict';
   var CARENCIA_MS = 3 * 864e5, VERIFICACAO_DIAS = 14;
-  // rotas pagas (primeiro segmento do hash)
-  var PREMIUM = ['ciencia', 'simuladores', 'sim', 'ventilador', 'monitor', 'treino'];
-  var BENEFICIOS = ['Base técnico-científica: 36 temas, 49 fórmulas interativas, glossário, trilhas e caderno', 'Simulação e treino: simuladores, 26 casos clínicos, quiz, modo prova e flashcards',
-    'Progresso, calendário de estudo e backup do estudo', 'Novos conteúdos a cada atualização'];
+  // Plano gratuito bem básico: só o que é emergência (PCR, PCR pediátrica, códigos) e uma amostra.
+  // Tudo o que não está nesta lista é premium. As listas e o catálogo continuam visíveis (vitrine), com cadeado.
+  var GRATIS = ['', 'conta', 'sobre', 'conteudo', 'favoritos', 'botao-emergencia', 'sair-simulacao',
+    'pcr', 'emergencia', 'emergencia-ped', 'codigos', 'codigo', 'calculadoras', 'drogas', 'protocolos', 'escalas', 'pops'];
+  var GRATIS_ITENS = { calc: ['gotejamento', 'dose', 'conversao'], escala: ['glasgow'], protocolo: ['pcr-adulto', 'pcr-ped'] };
+  var PREMIUM = ['ciencia', 'simuladores', 'sim', 'ventilador', 'monitor', 'treino']; // mantido por compatibilidade
+  var BENEFICIOS = ['Bulário completo: 2.400+ medicamentos com preparo, diluição, conservação e “Como aplicar”', 'Todas as calculadoras, infusões contínuas e drogas vasoativas',
+    'Intubação (SRI), UTI, assistente de ventilação, VNI e alto fluxo', 'Protocolos, escalas, POPs, aplicação de medicamentos e “Posso triturar?”',
+    'Plantão: agenda de medicações, SBAR, atendimento por paciente e maletas', 'Base técnico-científica e Simulação e treino (casos, quiz, prova, flashcards)'];
+  var GRATIS_TXT = 'Modo PCR, PCR pediátrica, códigos de emergência (Sepse, AVC, IAM, Trauma), 3 calculadoras básicas (gotejamento, regra de três, conversão) e a Escala de Glasgow.';
 
   function premiumDe(conta, agora) {
     if (!conta || conta.plano !== 'premium') return false;
@@ -20,7 +26,11 @@
     if (conta.validoAte && Date.parse(conta.validoAte) + CARENCIA_MS < t) return false;
     return true;
   }
-  function rotaPremium(hash) { var p = String(hash || '').replace(/^#\/?/, '').split('/')[0]; return PREMIUM.indexOf(p) >= 0; }
+  function rotaPremium(hash) {
+    var partes = String(hash || '').replace(/^#\/?/, '').split('?')[0].split('/'), p = partes[0];
+    if (GRATIS_ITENS[p]) return GRATIS_ITENS[p].indexOf(partes[1] || '') < 0;
+    return GRATIS.indexOf(p) < 0;
+  }
 
   // ---------- estado no navegador ----------
   function ler(k) { try { return JSON.parse(localStorage.getItem('enfcalc.' + k)); } catch (e) { return null; } }
@@ -60,7 +70,7 @@
   function sair() { return api('sair', {}).catch(function () { return null; }).then(function () { gravar('conta', null); }); }
   function excluir(senha) { return api('excluir', { senha: senha }).then(function (r) { if (r.ok) gravar('conta', null); return r; }); }
 
-  var api2 = { PREMIUM: PREMIUM, BENEFICIOS: BENEFICIOS, premiumDe: premiumDe, rotaPremium: rotaPremium, conta: conta, servidor: function () { return servidor; }, modoDemo: modoDemo, liberado: liberado,
+  var api2 = { PREMIUM: PREMIUM, GRATIS: GRATIS, GRATIS_ITENS: GRATIS_ITENS, GRATIS_TXT: GRATIS_TXT, BENEFICIOS: BENEFICIOS, premiumDe: premiumDe, rotaPremium: rotaPremium, conta: conta, servidor: function () { return servidor; }, modoDemo: modoDemo, liberado: liberado,
     iniciar: iniciar, atualizar: atualizar, entrar: entrar, cadastrar: cadastrar, sair: sair, excluir: excluir, api: api, erroDe: erroDe };
   if (typeof module !== 'undefined' && module.exports) module.exports = api2;
   else root.Conta = api2;

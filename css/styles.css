@@ -1661,3 +1661,10 @@ body { background: radial-gradient(900px 420px at 110% -10%, rgba(6, 182, 212, .
 .ct-plano { padding: 4px 10px; border-radius: 999px; font-size: .76rem; font-weight: 800; background: var(--surface-2); }
 .ct-card.prem .ct-plano { background: linear-gradient(135deg, #eab308, #f59e0b); color: #1f2937; }
 .btn.carregando { opacity: .7; pointer-events: none; }
+
+/* cadeado na vitrine do plano gratuito */
+.card.travado, .tile.travado { position: relative; }
+.card.travado::after, .tile.travado::after { content: "🔒"; position: absolute; right: 34px; top: 50%; transform: translateY(-50%); font-size: .85rem; opacity: .75; }
+.tile.travado::after { right: 10px; top: 10px; transform: none; }
+.card.travado .card-t b, .tile.travado b { opacity: .8; }
+.card.travado .card-t { padding-right: 20px; }
