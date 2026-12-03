@@ -1753,3 +1753,12 @@ body { background: radial-gradient(900px 420px at 110% -10%, rgba(6, 182, 212, .
 .pf-troca a { flex: 0 0 auto; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); text-decoration: none; font-size: .85rem; font-weight: 600; }
 .pf-troca a.on { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
 #pf-usar { margin: 8px 0 4px; }
+
+/* ---- texto pronto para copiar ---- */
+.tp { margin: 18px 0 8px; padding: 14px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.tp-cab { display: flex; flex-direction: column; gap: 2px; }
+.tp-cab small { color: var(--muted); font-size: .8rem; }
+.tp-fmt { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.tp-fmt button { font: inherit; font-size: .82rem; font-weight: 600; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); cursor: pointer; }
+.tp-fmt button.on { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+.tp-txt { margin: 0 0 10px; padding: 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .8rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; color: var(--text); }

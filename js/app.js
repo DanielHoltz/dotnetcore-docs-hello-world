@@ -3423,6 +3423,16 @@
     function l(t, arr, cls) { return '<div class="sri-ind ' + cls + '"><b>' + t + '</b><ul>' + arr.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'; }
     return '<details class="inf-ind" open><summary>📋 Indicações e cuidados</summary><div class="sri-info">' + l('✅ Indicações', i.ind, 'ok') + l('⛔ Evitar / cautela', i.evitar, 'bad') + l('🩺 Enfermagem', i.enf, 'info') + '</div><p class="note">Resumo de apoio; a indicação e a dose são definidas pela prescrição e pelo protocolo do serviço.</p></details>';
   }
+  // ---- texto pronto (formato conforme a área do perfil; dá para trocar na hora) ----
+  var RS = window.Resumo, formatoSessao = null;
+  function formatoTexto() { var pf = profissao(); return formatoSessao || (pf && RS.FORMATOS.some(function (f) { return f.id === pf.id; }) ? pf.id : 'enfermagem'); }
+  function textoProntoHtml(txt) {
+    var at = formatoTexto();
+    return '<section class="tp" aria-label="Texto pronto"><div class="tp-cab"><b>📋 ' + esc(RS.formato(at).titulo) + '</b><small>Texto pronto para copiar no prontuário ou na prescrição</small></div>' +
+      '<div class="tp-fmt" role="group" aria-label="Formato do texto">' + RS.FORMATOS.map(function (f) { return '<button type="button" data-tp-fmt="' + f.id + '"' + (f.id === at ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + f.icon + ' ' + esc(f.nome) + '</button>'; }).join('') + '</div>' +
+      '<pre class="tp-txt" id="tp-txt">' + esc(txt) + '</pre><button type="button" class="btn" id="tp-copiar">📋 Copiar texto</button>' +
+      '<p class="note">Não inclui dados que identifiquem o paciente. Confira antes de usar.</p></section>';
+  }
   function viewInfusao(presetId) {
     setHeader('Infusão contínua', true);
     var presets = D.INFUSIONS;
@@ -3503,8 +3513,8 @@
       if (pw > 0) store.set('peso', pw);
       var out = $('inf-out');
 
-      if (!C.sameClass(qu, duInfo.mass)) { out.innerHTML = resultsHtml({ error: 'A quantidade está em ' + qu + ', mas a dose está em ' + du + '. Escolha unidades compatíveis.' }); return; }
-      if (!(qtd > 0) || !(vol > 0) || !(val >= 0) || (duInfo.perKg && !(pw > 0))) { out.innerHTML = resultsHtml(null); return; }
+      if (!C.sameClass(qu, duInfo.mass)) { ultimoHtml = ''; out.innerHTML = resultsHtml({ error: 'A quantidade está em ' + qu + ', mas a dose está em ' + du + '. Escolha unidades compatíveis.' }); return; }
+      if (!(qtd > 0) || !(vol > 0) || !(val >= 0) || (duInfo.perKg && !(pw > 0))) { ultimoHtml = ''; out.innerHTML = resultsHtml(null); return; }
 
       var conc = C.concNaUnidadeDose(qtd, qu, vol, du);
       var res = [], warns = [], dose;
@@ -3534,8 +3544,25 @@
         h += '<h3>Tabela de titulação (' + esc(cur.nome) + ')</h3><table class="tbl"><thead><tr><th>' + esc(du) + '</th><th>mL/h</th></tr></thead><tbody>' + rows + '</tbody></table>';
       }
       h += '<p class="note">mL/h = dose' + (duInfo.perKg ? ' × peso' : '') + (duInfo.per === 'min' ? ' × 60' : '') + ' ÷ concentração (' + duInfo.mass + '/mL).</p>';
-      out.innerHTML = h;
+      // texto pronto para copiar, no formato da área de quem usa
+      var bate = cur && Math.abs(cur.qtd - qtd) < 1e-9 && cur.u === qu && Math.abs(cur.vol - vol) < 1e-9, sol = bate ? RS.lerSolucao(cur.solucao) : { diluente: '', obs: '' };
+      var preparo = null, av = $('i-ap').value;
+      if (av !== 'm' && aps[+av]) {
+        var ap0 = aps[+av], n0 = +$('i-n').value;
+        if (ap0.u === qu && Math.abs(ap0.qtd * n0 - qtd) < 1e-9) preparo = { n: n0, apresentacao: ap0.rot.replace(/^(Ampola|Frasco\/ampola|Frasco)\s+/i, ''), aspirar: ap0.vol * n0, diluenteMl: vol - ap0.vol * n0, diluente: sol.diluente };
+        if (preparo && preparo.diluenteMl < 0) preparo = null;
+      }
+      ultimoTexto = RS.infusao({ nome: cur ? cur.nome : 'Infusão contínua', qtd: qtd, u: qu, vol: vol, conc: conc, concU: duInfo.mass, dose: dose, doseU: du, perKg: duInfo.perKg, peso: pw,
+        mlh: mlhAtual, duracaoMin: mlhAtual > 0 ? vol / mlhAtual * 60 : 0, preparo: preparo, obs: sol.obs, faixa: cur && cur.doseUnit === du ? cur.faixa : null }, formatoTexto());
+      h += textoProntoHtml(ultimoTexto);
+      if (h !== ultimoHtml) { ultimoHtml = h; out.innerHTML = h; } // não redesenha à toa (o "change" ao sair do campo apagaria o clique em andamento)
     }
+    var ultimoTexto = '', ultimoHtml = '';
+    $('inf-out').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-tp-fmt]');
+      if (b) { formatoSessao = b.getAttribute('data-tp-fmt'); run(); return; }
+      if (e.target.closest('#tp-copiar')) copiarTexto(ultimoTexto);
+    });
 
     $('i-preset').addEventListener('change', function (e) {
       var x = presets.filter(function (y) { return y.id === e.target.value; })[0];

@@ -212,7 +212,7 @@
       id: 'estudante', nome: 'Estudante da saúde', curto: 'Estudante', icon: '🎓', cor: '#0284c7',
       desc: 'Base científica, trilhas de estudo, casos clínicos, quiz, flashcards e treinos de cálculo.',
       sub: 'Teoria, casos, quiz e treino de cálculo para o estágio e as provas — em um só lugar.',
-      rotuloTexto: 'Resumo do preparo e da administração',
+      rotuloTexto: 'Resumo do cálculo',
       legal: [
         ['Lei nº 11.788/2008', 'Estágio de estudantes: atividades acompanhadas por professor orientador e supervisor da parte concedente.'],
         ['No estágio', 'Procedimentos e administração de medicamentos só com a supervisão do preceptor ou professor.']
