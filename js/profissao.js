@@ -1,5 +1,5 @@
 /*
- * Plantonista — perfis por área profissional (Enfermagem, Medicina, Farmácia e Estudante).
+ * Plantonista — perfis por área profissional (Enfermagem, Medicina, Farmácia, Fisioterapia e Estudante).
  * Escolhido no primeiro acesso e trocável a qualquer momento; fica só no aparelho.
  * Cada perfil reorganiza a tela inicial e tem uma página "Para você" com o conteúdo
  * do app mais usado por aquela profissão. Os textos são próprios do Plantonista;
@@ -227,6 +227,77 @@
       trilhas: ['farmaco', 'metabolico', 'critico'], quiz: ['farmaco', 'infeccao', 'seguranca']
     },
     {
+      id: 'fisioterapia', nome: 'Fisioterapia', curto: 'Fisioterapia', icon: '🏃', cor: '#15803d',
+      desc: 'Ventilação mecânica e desmame, oxigenoterapia, força e mobilidade na UTI, funcionalidade, quedas, reabilitação cardiopulmonar e atendimento domiciliar.',
+      sub: 'Ventilação, desmame, mobilização precoce e avaliação funcional — em um só lugar.',
+      rotuloTexto: 'Resumo da avaliação',
+      legal: [
+        ['Decreto-Lei nº 938/1969', 'Reconhece a profissão de fisioterapeuta e define como atividade privativa executar métodos e técnicas fisioterápicos.'],
+        ['Lei nº 6.316/1975', 'Cria o COFFITO e os CREFITOs, que fiscalizam o exercício profissional.'],
+        ['Resolução COFFITO nº 424/2013', 'Código de Ética e Deontologia da Fisioterapia.'],
+        ['Resolução COFFITO nº 402/2011', 'Especialidade de Fisioterapia em Terapia Intensiva e suas competências, incluindo o manejo da ventilação mecânica.'],
+        ['RDC Anvisa nº 7/2010', 'Requisitos mínimos de UTI, com fisioterapeuta na equipe multiprofissional.']
+      ],
+      qa: [['#/assistente-vm', '🫁', 'Ventilação'], ['#/calc/tobin', '⏱️', 'Desmame'], ['#/escala/mrc', '💪', 'Força (MRC)'], ['#/escala/ims', '🚶', 'Mobilidade']],
+      grupos: [
+        { t: 'Ventilação mecânica e desmame', ic: '🫁', itens: [
+          ['#/assistente-vm', '🫁', 'Assistente de ventilação', 'Parâmetros iniciais de VM, VNI e alto fluxo'],
+          ['#/calc/peso-predito', '📐', 'Peso predito', 'Volume corrente protetor (6–8 mL/kg)'],
+          ['#/calc/mecanica-resp', '📈', 'Mecânica respiratória', 'Complacência, pressão de distensão e resistência'],
+          ['#/calc/tobin', '⏱️', 'Índice de Tobin', 'Preditor de sucesso no desmame'],
+          ['#/calc/pimax', '💨', 'PImáx e PEmáx previstas', 'Força muscular respiratória'],
+          ['#/gasometria', '🧪', 'Gasometria', 'Distúrbio primário e compensação'],
+          ['#/calc/relacao-pf', '🫁', 'Relação PaO₂/FiO₂', 'Oxigenação e SDRA'],
+          ['#/protocolo/pav', '🦠', 'Prevenção de pneumonia associada à VM', 'Pacote de medidas'],
+          ['#/ventilador', '🖥️', 'Simulador de ventilador', 'Treine modos e alarmes']] },
+        { t: 'Oxigenoterapia e vias aéreas', ic: '💨', itens: [
+          ['#/calc/oxigenio', '💨', 'Duração do cilindro de O₂', 'Autonomia para transporte'],
+          ['#/protocolo/irpa', '🫁', 'Insuficiência respiratória aguda', 'Reconhecimento e suporte inicial'],
+          ['#/protocolo/dpoc', '🫁', 'DPOC exacerbada', 'Broncodilatador, O₂ controlado e VNI'],
+          ['#/protocolo/asma', '🫁', 'Crise asmática', 'Gravidade e tratamento'],
+          ['#/pop/aspiracao', '🧴', 'Aspiração de vias aéreas', 'Passo a passo'],
+          ['#/pop/tqt', '🩺', 'Cuidados com traqueostomia', 'Passo a passo'],
+          ['#/pop/inal', '🌬️', 'Inalação e nebulização', 'Passo a passo']] },
+        { t: 'Força e mobilidade na UTI', ic: '💪', itens: [
+          ['#/escala/mrc', '💪', 'MRC — força muscular', 'Fraqueza adquirida na UTI (soma < 48)'],
+          ['#/escala/ims', '🚶', 'IMS — mobilidade na UTI', 'Maior nível de mobilidade do dia'],
+          ['#/escala/rass', '📋', 'RASS', 'Sedação antes de mobilizar'],
+          ['#/escala/cam-icu', '🧠', 'CAM-ICU', 'Delirium'],
+          ['#/pop/decubito', '🛏️', 'Mudança de decúbito', 'Posicionamento e prevenção de lesões'],
+          ['#/escala/braden', '🩹', 'Braden', 'Risco de lesão por pressão']] },
+        { t: 'Funcionalidade, equilíbrio e quedas', ic: '🧍', itens: [
+          ['#/calc/tug', '🪑', 'Timed Up and Go', 'Mobilidade e risco de quedas'],
+          ['#/escala/barthel', '🧍', 'Índice de Barthel', 'Independência nas atividades diárias'],
+          ['#/escala/katz', '🧍', 'Katz', 'Atividades básicas de vida diária'],
+          ['#/escala/morse', '⚠️', 'Escala de Morse', 'Risco de quedas no hospital'],
+          ['#/escala/downton', '⚠️', 'Downton', 'Risco de quedas'],
+          ['#/protocolo/quedas', '🛡️', 'Prevenção de quedas', 'Medidas por nível de risco'],
+          ['#/escala/rankin', '🧠', 'Rankin modificada', 'Incapacidade após AVC']] },
+        { t: 'Reabilitação cardiopulmonar', ic: '❤️', itens: [
+          ['#/calc/tc6', '🚶', 'Teste de caminhada de 6 minutos', 'Distância prevista e % atingida'],
+          ['#/calc/karvonen', '❤️', 'Frequência cardíaca de treino', 'Fórmula de Karvonen'],
+          ['#/escala/news2', '📋', 'NEWS2', 'Sinais de piora antes e depois do exercício'],
+          ['#/calc/imc', '⚖️', 'IMC', 'Índice de massa corporal'],
+          ['#/protocolo/tev-profilaxia', '🦵', 'Profilaxia de TEV', 'Risco e medidas mecânicas']] },
+        { t: 'Atendimento domiciliar', ic: '🏠', itens: [
+          ['#/modulo/domiciliar', '🏠', 'Módulo domiciliar', 'Conteúdo organizado para o domicílio'],
+          ['#/escala/karnofsky', '📋', 'Karnofsky', 'Capacidade funcional'],
+          ['#/pop/o2', '💨', 'Oxigenoterapia', 'Passo a passo'],
+          ['#/protocolo/paliativo-sintomas', '🤲', 'Cuidados paliativos — sintomas', 'Dispneia, dor e conforto']] }
+      ],
+      rotina: [
+        'Receber a passagem de plantão: quem está em ventilação, em desmame, em VNI ou com piora respiratória.',
+        'Checar sedação (RASS), delirium e estabilidade hemodinâmica antes de mobilizar.',
+        'Ajustar a ventilação em conjunto com a equipe: volume protetor, platô, pressão de distensão e PEEP.',
+        'Avaliar quem está apto ao teste de respiração espontânea e registrar o resultado.',
+        'Progredir a mobilização precoce e registrar o maior nível de mobilidade do dia (IMS).',
+        'Conferir pressão do balonete, posicionamento e cabeceira elevada (prevenção de PAV).',
+        'Registrar evolução, metas e pendências para a próxima equipe.'
+      ],
+      modulos: ['uti', 'domiciliar', 'clinica', 'emergencia', 'pediatria', 'ubs', 'feridas', 'obstetricia'],
+      trilhas: ['critico', 'integral', 'neuro'], quiz: ['uti', 'neuro', 'seguranca']
+    },
+    {
       id: 'estudante', nome: 'Estudante da saúde', curto: 'Estudante', icon: '🎓', cor: '#0284c7',
       desc: 'Base científica, trilhas de estudo, casos clínicos, quiz, flashcards e treinos de cálculo.',
       sub: 'Teoria, casos, quiz e treino de cálculo para o estágio e as provas — em um só lugar.',
@@ -278,12 +349,13 @@
     'Resolução COFEN nº 736/2024 — Processo de Enfermagem.',
     'Lei nº 12.842/2013 — exercício da Medicina.',
     'Lei nº 13.021/2014 e Resolução CFF nº 585/2013 — atividades e atribuições clínicas do farmacêutico.',
+    'Decreto-Lei nº 938/1969, Lei nº 6.316/1975 e Resolução COFFITO nº 424/2013 — exercício profissional e ética da Fisioterapia.',
     'Lei nº 11.788/2008 — estágio de estudantes.',
     'Programa Nacional de Segurança do Paciente (Portaria MS nº 529/2013) e RDC Anvisa nº 36/2013.'
   ];
 
   // perfis antigos (por cargo) → área atual
-  var ANTIGOS = { enfermeiro: 'enfermagem', tecnico: 'enfermagem', auxiliar: 'enfermagem', medico: 'medicina', farmaceutico: 'farmacia' };
+  var ANTIGOS = { enfermeiro: 'enfermagem', tecnico: 'enfermagem', auxiliar: 'enfermagem', medico: 'medicina', farmaceutico: 'farmacia', fisioterapeuta: 'fisioterapia' };
   function normalizar(id) { return ANTIGOS[id] || id; }
   function porId(id) { id = normalizar(id); for (var i = 0; i < PERFIS.length; i++) if (PERFIS[i].id === id) return PERFIS[i]; return null; }
   function valido(id) { return !!porId(id); }

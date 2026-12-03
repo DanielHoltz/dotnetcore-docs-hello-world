@@ -7,8 +7,8 @@
 (function (root) {
   'use strict';
   var EDITORIAL = {
-    versao: '2026.12.26',
-    data: '2026-12-02',
+    versao: '2026.12.27',
+    data: '2026-12-03',
     contato: '',
     conselho: [
       // { nome: 'Nome completo', funcao: 'Farmacêutico clínico', registro: 'CRF-UF 00000', area: 'Fichas de medicamentos', desde: 'AAAA-MM-DD' }
@@ -19,6 +19,7 @@
       'Correções são registradas no histórico com data e versão do conteúdo.', 'Relatos de erro enviados pelo app são triados pelo conselho; erros de dose têm prioridade máxima e são corrigidos e comunicados.',
       'Revisão completa periódica (sugestão: anual) e sempre que uma diretriz de referência for atualizada.'],
     historico: [
+      ['2026-12-03', '2026.12.27', 'Nova área Fisioterapia: página própria com base legal (Decreto-Lei 938/1969, COFFITO), atalhos de ventilação, desmame, oxigenoterapia, mobilidade na UTI, funcionalidade, quedas, reabilitação cardiopulmonar e domicílio. Novas escalas MRC (força muscular) e IMS (mobilidade na UTI) e novas calculadoras: mecânica respiratória, índice de Tobin, PImáx/PEmáx previstas (Neder 1999), teste de caminhada de 6 minutos (Enright & Sherrill 1998), Timed Up and Go e frequência cardíaca de treino (Karvonen).'],
       ['2026-12-03', '2026.12.26', 'Documentos do prescritor: solicitação de exames (65 exames por grupo, outros digitados, indicação clínica, CID só com autorização, modelos), atestado de afastamento e declarações de comparecimento e de acompanhante, todos com cabeçalho do prescritor e PDF. Histórico opcional por paciente, só no aparelho e com consentimento (LGPD): repetir receitas e reabrir exames e atestados; apagar tudo a qualquer momento.'],
       ['2026-12-03', '2026.12.25', 'Receituário para consultório, pronto atendimento e alta: 70 medicamentos de uso ambulatorial (nome, concentração e forma, sem posologia sugerida), posologia montada por campos com quantidade total calculada, separação automática em receita simples, de antimicrobiano (RDC 471/2021) e de controle especial (Portaria 344/1998), aviso para Notificação de Receita A/B, impressão em PDF com cabeçalho do prescritor, modelos de prescrição, medicamentos usados recentemente e texto para enviar ao paciente. Medicamentos também agrupados por classe terapêutica.'],
       ['2026-12-03', '2026.12.24', 'Medicina e Farmácia: prescrição e validação (montar a prescrição e conferir alergia, duplicidade, interações, incompatibilidades, função renal, via exclusiva, alta vigilância e antídotos, com texto pronto por área); ajuste renal de doses com Cockcroft-Gault e estágio KDIGO; lista de alta vigilância com antídotos; novos escores HEART, TIMI, PERC, ABCD² e Centor-McIsaac; botão “Adicionar à prescrição” no preparo e na infusão contínua.'],
