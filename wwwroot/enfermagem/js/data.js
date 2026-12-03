@@ -776,6 +776,7 @@
   ];
 
   // Escalas — cada item: { label, opts: [[pontos, texto], ...] }
+  var MRC_OPTS = [[0, '0 — sem contração visível'], [1, '1 — contração visível, sem movimento'], [2, '2 — movimento sem vencer a gravidade'], [3, '3 — vence a gravidade, sem resistência'], [4, '4 — vence alguma resistência'], [5, '5 — força normal']];
   var SCALES = [
     { id: 'glasgow', nome: 'Escala de Coma de Glasgow', desc: 'Nível de consciência (com reatividade pupilar — GCS-P)',
       items: [
@@ -1409,6 +1410,40 @@
       ],
       interp: function (s) {
         return s <= 2 ? { score: s, txt: 'Baixo risco (0–2)', level: 'ok' } : s <= 4 ? { score: s, txt: 'Risco intermediário (3–4)', level: 'warn' } : { score: s, txt: 'Alto risco (5–7)', level: 'bad' };
+      } }
+,
+
+    { id: 'mrc', cat: 'funcional', nome: 'MRC — escore de força muscular', desc: 'Soma da força de 6 grupos musculares nos dois lados (0–60); fraqueza adquirida na UTI',
+      fonte: 'Medical Research Council, 1976; Kleyweg et al., 1991; De Jonghe et al., JAMA 2002; Hermans et al., 2012',
+      items: [
+        { label: 'Abdução do ombro — lado direito', opts: MRC_OPTS },
+        { label: 'Abdução do ombro — lado esquerdo', opts: MRC_OPTS },
+        { label: 'Flexão do cotovelo — lado direito', opts: MRC_OPTS },
+        { label: 'Flexão do cotovelo — lado esquerdo', opts: MRC_OPTS },
+        { label: 'Extensão do punho — lado direito', opts: MRC_OPTS },
+        { label: 'Extensão do punho — lado esquerdo', opts: MRC_OPTS },
+        { label: 'Flexão do quadril — lado direito', opts: MRC_OPTS },
+        { label: 'Flexão do quadril — lado esquerdo', opts: MRC_OPTS },
+        { label: 'Extensão do joelho — lado direito', opts: MRC_OPTS },
+        { label: 'Extensão do joelho — lado esquerdo', opts: MRC_OPTS },
+        { label: 'Dorsiflexão do tornozelo — lado direito', opts: MRC_OPTS },
+        { label: 'Dorsiflexão do tornozelo — lado esquerdo', opts: MRC_OPTS }
+      ],
+      interp: function (s) {
+        return s >= 48 ? { score: s, txt: 'Sem fraqueza significativa pelo escore (≥ 48)', level: 'ok' } :
+          s >= 36 ? { score: s, txt: 'Fraqueza muscular — compatível com fraqueza adquirida na UTI (< 48)', level: 'warn' } :
+          { score: s, txt: 'Fraqueza grave (< 36)', level: 'bad' };
+      } },
+
+    { id: 'ims', cat: 'funcional', nome: 'IMS — escala de mobilidade na UTI', desc: 'Maior nível de mobilidade alcançado no dia (0–10)',
+      fonte: 'Hodgson C et al., Heart & Lung 2014 (ICU Mobility Scale); versão brasileira: Kawaguchi YMF et al., 2016',
+      items: [{ label: 'Maior nível de mobilidade alcançado', opts: [
+        [0, 'Nada — deitado no leito, mobilizado passivamente'], [1, 'Sentado no leito ou exercícios no leito'], [2, 'Transferido passivamente para a poltrona, sem ficar em pé'],
+        [3, 'Sentado à beira do leito'], [4, 'Em pé (com ou sem ajuda)'], [5, 'Transferência do leito para a poltrona (passando pela posição em pé)'],
+        [6, 'Marcha estacionária (no lugar)'], [7, 'Caminha com ajuda de 2 ou mais pessoas'], [8, 'Caminha com ajuda de 1 pessoa'],
+        [9, 'Caminha sozinho com dispositivo de auxílio'], [10, 'Caminha sozinho sem dispositivo de auxílio']] }],
+      interp: function (s) {
+        return s >= 7 ? { score: s, txt: 'Deambula', level: 'ok' } : s >= 3 ? { score: s, txt: 'Fora do leito ou em ortostatismo, sem deambular', level: 'warn' } : { score: s, txt: 'Restrito ao leito', level: 'bad' };
       } }
   ];
 

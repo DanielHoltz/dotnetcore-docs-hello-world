@@ -55,6 +55,7 @@
     { id: 'solucoes', nome: 'Soluções e eletrólitos', icon: '🧪' },
     { id: 'pediatria', nome: 'Pediatria', icon: '👶' },
     { id: 'clinico', nome: 'Avaliação clínica', icon: '🩺' },
+    { id: 'reabilitacao', nome: 'Fisioterapia e reabilitação', icon: '🏃' },
     { id: 'conversoes', nome: 'Conversões', icon: '🔁' }
   ];
 
@@ -539,6 +540,94 @@
         return { results: [{ label: 'Peso predito', value: fmt(pp, 1), unit: 'kg', main: true },
           { label: 'Volume corrente 6 mL/kg', value: fmt(pp * 6, 0), unit: 'mL' }, { label: '7 mL/kg', value: fmt(pp * 7, 0), unit: 'mL' }, { label: '8 mL/kg', value: fmt(pp * 8, 0), unit: 'mL' }],
           notes: ['Fórmula ARDSNet: homem 50 + 0,91 × (altura − 152,4); mulher 45,5 + 0,91 × (altura − 152,4). Use a altura, não o peso real.'] };
+      } },
+
+    { id: 'mecanica-resp', cat: 'reabilitacao', icon: '📈', title: 'Mecânica respiratória', desc: 'Complacência estática, pressão de distensão e resistência (volume controlado)',
+      fields: [{ id: 'vt', label: 'Volume corrente', unit: 'mL', def: 420 }, { id: 'ppico', label: 'Pressão de pico', unit: 'cmH₂O', def: 28 },
+        { id: 'pplat', label: 'Pressão de platô (pausa inspiratória)', unit: 'cmH₂O', def: 22 }, { id: 'peep', label: 'PEEP', unit: 'cmH₂O', def: 8 },
+        { id: 'fluxo', label: 'Fluxo inspiratório (onda quadrada)', unit: 'L/min', def: 50, optional: true, hint: 'Necessário só para a resistência' }],
+      compute: function (v) {
+        if (!(v.vt > 0) || !(v.pplat > 0) || !(v.peep >= 0)) return { error: 'Informe volume corrente, platô e PEEP.' };
+        if (v.pplat <= v.peep) return { error: 'O platô precisa ser maior que a PEEP.' };
+        if (v.ppico > 0 && v.ppico < v.pplat) return { error: 'A pressão de pico não pode ser menor que o platô.' };
+        var dp = v.pplat - v.peep, cst = v.vt / dp, out = [
+          { label: 'Complacência estática', value: fmt(cst, 1), unit: 'mL/cmH₂O', main: true },
+          { label: 'Pressão de distensão (driving pressure)', value: fmt(dp, 0), unit: 'cmH₂O', sub: dp > 15 ? 'Acima de 15' : 'Até 15' }], w = [];
+        if (v.ppico > 0 && v.fluxo > 0) out.push({ label: 'Resistência das vias aéreas', value: fmt((v.ppico - v.pplat) / (v.fluxo / 60), 1), unit: 'cmH₂O/L/s' });
+        if (dp > 15) w.push('Pressão de distensão acima de 15 cmH₂O: associada a maior mortalidade na SDRA — rever volume corrente e PEEP com a equipe.');
+        if (v.pplat > 30) w.push('Platô acima de 30 cmH₂O: acima do limite da ventilação protetora.');
+        return { results: out, warns: w,
+          notes: ['Complacência estática = VC ÷ (platô − PEEP). Resistência = (pico − platô) ÷ fluxo em L/s — válida só com fluxo constante (onda quadrada) e paciente sem esforço inspiratório.',
+            'Referências: ARDSNet, NEJM 2000 (platô ≤ 30); Amato MBP et al., NEJM 2015 (pressão de distensão); Diretrizes Brasileiras de Ventilação Mecânica, AMIB/SBPT 2013.'] };
+      } },
+
+    { id: 'tobin', cat: 'reabilitacao', icon: '⏱️', title: 'Índice de Tobin (desmame)', desc: 'Respiração rápida e superficial: FR ÷ VC em litros',
+      fields: [{ id: 'fr', label: 'Frequência respiratória', unit: 'irpm', def: 24 }, { id: 'vt', label: 'Volume corrente espontâneo', unit: 'mL', def: 350 }],
+      compute: function (v) {
+        if (!(v.fr > 0) || !(v.vt > 0)) return { error: 'Informe a frequência respiratória e o volume corrente.' };
+        var ix = v.fr / (v.vt / 1000);
+        return { results: [{ label: 'Índice de respiração rápida e superficial', value: fmt(ix, 0), unit: 'irpm/L', main: true, sub: ix < 105 ? 'Abaixo de 105: favorável ao desmame' : '105 ou mais: maior chance de falha' }],
+          warns: ix >= 105 ? ['Índice ≥ 105: reavaliar a causa da respiração rápida e superficial antes de novo teste de respiração espontânea.'] : [],
+          notes: ['Medir com o paciente em respiração espontânea (ex.: tubo T ou PSV mínima), no 1º minuto. É um preditor: a decisão de extubar considera o teste de respiração espontânea, tosse, secreção e nível de consciência.',
+            'Referências: Yang KL & Tobin MJ, NEJM 1991; Diretrizes Brasileiras de Ventilação Mecânica, AMIB/SBPT 2013.'] };
+      } },
+
+    { id: 'pimax', cat: 'reabilitacao', icon: '💨', title: 'PImáx e PEmáx previstas', desc: 'Força muscular respiratória (valores de referência brasileiros)',
+      fields: [{ id: 'idade', label: 'Idade', unit: 'anos', def: 50 }, { id: 'sexo', label: 'Sexo', type: 'seg', options: [['m', 'Masculino'], ['f', 'Feminino']], def: 'm' },
+        { id: 'pi', label: 'PImáx medida (em módulo)', unit: 'cmH₂O', optional: true, hint: 'Ex.: −60 → digite 60' },
+        { id: 'pe', label: 'PEmáx medida', unit: 'cmH₂O', optional: true }],
+      compute: function (v) {
+        if (!(v.idade >= 20 && v.idade <= 80)) return { error: 'As equações foram feitas com adultos de 20 a 80 anos.' };
+        var m = v.sexo !== 'f', pi = m ? 155.3 - 0.80 * v.idade : 110.4 - 0.49 * v.idade, pe = m ? 165.3 - 0.81 * v.idade : 115.6 - 0.61 * v.idade;
+        var out = [{ label: 'PImáx prevista', value: '−' + fmt(pi, 0), unit: 'cmH₂O', main: true }, { label: 'PEmáx prevista', value: fmt(pe, 0), unit: 'cmH₂O' }];
+        if (v.pi > 0) out.push({ label: 'PImáx medida', value: fmt(v.pi / pi * 100, 0), unit: '% do previsto' });
+        if (v.pe > 0) out.push({ label: 'PEmáx medida', value: fmt(v.pe / pe * 100, 0), unit: '% do previsto' });
+        return { results: out,
+          notes: ['Equações de Neder JA et al., Braz J Med Biol Res 1999 (adultos brasileiros saudáveis, 20–80 anos). A medida depende da técnica: ao menos 3 manobras aceitáveis, considerar a maior.',
+            'Na desconexão da ventilação, PImáx mais negativa que −30 cmH₂O foi associada a sucesso (Sahn & Lakshminarayan, 1973) — usar junto com outros critérios.'] };
+      } },
+
+    { id: 'tc6', cat: 'reabilitacao', icon: '🚶', title: 'Teste de caminhada de 6 minutos', desc: 'Distância prevista e porcentagem atingida',
+      fields: [{ id: 'idade', label: 'Idade', unit: 'anos', def: 60 }, { id: 'sexo', label: 'Sexo', type: 'seg', options: [['m', 'Masculino'], ['f', 'Feminino']], def: 'm' },
+        { id: 'alt', label: 'Altura', unit: 'cm', def: 170 }, { id: 'peso', label: 'Peso', unit: 'kg', def: 75 }, { id: 'dist', label: 'Distância percorrida', unit: 'm', optional: true }],
+      compute: function (v) {
+        if (!(v.idade >= 40 && v.idade <= 80)) return { error: 'A equação foi feita com adultos de 40 a 80 anos.' };
+        if (!(v.alt >= 120 && v.alt <= 220) || !(v.peso > 20)) return { error: 'Informe altura (cm) e peso (kg).' };
+        var m = v.sexo !== 'f', prev = m ? 7.57 * v.alt - 5.02 * v.idade - 1.76 * v.peso - 309 : 2.11 * v.alt - 2.29 * v.peso - 5.78 * v.idade + 667, lin = prev - (m ? 153 : 139);
+        var out = [{ label: 'Distância prevista', value: fmt(prev, 0), unit: 'm', main: true }, { label: 'Limite inferior da normalidade', value: fmt(lin, 0), unit: 'm' }], w = [];
+        if (v.dist > 0) {
+          out.push({ label: 'Distância atingida', value: fmt(v.dist / prev * 100, 0), unit: '% do previsto' });
+          if (v.dist < lin) w.push('Distância abaixo do limite inferior da normalidade.');
+        }
+        return { results: out, warns: w,
+          notes: ['Equações de Enright PL & Sherrill DL, Am J Respir Crit Care Med 1998. Há equações para a população brasileira (ex.: Britto RR et al., 2013), que podem ser mais adequadas.',
+            'Siga o protocolo padronizado: corredor de 30 m, frases de incentivo padronizadas, SpO₂, FC e dispneia antes e depois; interrompa se dor torácica, dispneia intolerável ou dessaturação importante (ATS 2002; ERS/ATS 2014).'] };
+      } },
+
+    { id: 'tug', cat: 'reabilitacao', icon: '🪑', title: 'Timed Up and Go (TUG)', desc: 'Mobilidade funcional e risco de quedas em idosos',
+      fields: [{ id: 't', label: 'Tempo para levantar, andar 3 m, voltar e sentar', unit: 's', def: 12 }],
+      compute: function (v) {
+        if (!(v.t > 0)) return { error: 'Informe o tempo em segundos.' };
+        var alto = v.t >= 13.5;
+        return { results: [{ label: 'Tempo', value: fmt(v.t, 1), unit: 's', main: true, sub: alto ? '13,5 s ou mais: maior risco de quedas' : 'Abaixo de 13,5 s' }],
+          warns: alto ? ['TUG ≥ 13,5 s: maior risco de quedas em idosos da comunidade — avaliar equilíbrio, marcha, medicamentos e ambiente.'] : [],
+          notes: ['Cadeira com braços, calçado habitual e dispositivo de marcha habitual; cronometrar do “já” até sentar de novo, em ritmo seguro e confortável.',
+            'Referências: Podsiadlo D & Richardson S, J Am Geriatr Soc 1991; Shumway-Cook A et al., Phys Ther 2000 (ponto de corte de 13,5 s).'] };
+      } },
+
+    { id: 'karvonen', cat: 'reabilitacao', icon: '❤️', title: 'Frequência cardíaca de treino', desc: 'Fórmula de Karvonen (FC de reserva)',
+      fields: [{ id: 'idade', label: 'Idade', unit: 'anos', def: 55 }, { id: 'fcr', label: 'FC de repouso', unit: 'bpm', def: 75 },
+        { id: 'int', label: 'Intensidade', unit: '%', def: 60, chips: [40, 50, 60, 70, 80] },
+        { id: 'fcmax', label: 'FC máxima medida (teste de esforço)', unit: 'bpm', optional: true, hint: 'Se não houver, usa 220 − idade' }],
+      compute: function (v) {
+        if (!(v.idade > 0) || !(v.fcr > 0) || !(v.int > 0 && v.int <= 100)) return { error: 'Informe idade, FC de repouso e intensidade (1–100%).' };
+        var max = v.fcmax > 0 ? v.fcmax : 220 - v.idade;
+        if (max <= v.fcr) return { error: 'A FC máxima precisa ser maior que a de repouso.' };
+        var alvo = v.fcr + (v.int / 100) * (max - v.fcr);
+        return { results: [{ label: 'FC de treino', value: fmt(alvo, 0), unit: 'bpm', main: true, sub: v.int + '% da FC de reserva' },
+          { label: 'FC máxima usada', value: fmt(max, 0), unit: 'bpm', sub: v.fcmax > 0 ? 'Medida' : 'Estimada (220 − idade)' }, { label: 'FC de reserva', value: fmt(max - v.fcr, 0), unit: 'bpm' }],
+          warns: v.fcmax > 0 ? [] : ['FC máxima estimada pela idade tem erro grande; com betabloqueador ou cardiopatia, prefira a FC do teste de esforço e a percepção de esforço.'],
+          notes: ['FC de treino = FC repouso + intensidade × (FC máxima − FC repouso). Karvonen MJ et al., 1957; Diretriz Brasileira de Reabilitação Cardiovascular, SBC 2020.'] };
       } },
 
     { id: 'balanco', cat: 'clinico', icon: '📊', title: 'Balanço hídrico', desc: 'Entradas − saídas',

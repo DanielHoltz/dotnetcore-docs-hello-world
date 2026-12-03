@@ -85,6 +85,17 @@ App de apoio ao plantão para profissionais de saúde, com foco na enfermagem (P
 
 > ⚠️ Ferramenta de apoio. Não substitui prescrição, bula, protocolos institucionais ou julgamento clínico. Os dados de diluição precisam de revisão periódica por farmacêutico/enfermeiro responsável.
 
+## Fisioterapia
+
+Área própria (`profissao.js`, id `fisioterapia`), com:
+- **Ventilação e desmame:** assistente de VM, peso predito, mecânica respiratória (complacência estática, pressão de distensão e resistência), índice de Tobin, PImáx/PEmáx previstas (Neder 1999), gasometria e P/F.
+- **UTI:** escalas MRC (força, fraqueza adquirida na UTI) e IMS (mobilidade), RASS e CAM-ICU.
+- **Funcionalidade e quedas:** Timed Up and Go, Barthel, Katz, Morse, Downton e Rankin.
+- **Reabilitação cardiopulmonar:** teste de caminhada de 6 minutos (Enright & Sherrill 1998) e FC de treino (Karvonen).
+- **Domicílio:** módulo domiciliar, Karnofsky, oxigenoterapia e cuidados paliativos.
+
+As calculadoras novas ficam na categoria **Fisioterapia e reabilitação**. Todo o conteúdo novo aguarda revisão do conselho editorial (um fisioterapeuta).
+
 ## Publicar o servidor
 
 Veja [`docs/publicar-servidor.md`](docs/publicar-servidor.md): hospedagem (Render + PostgreSQL), custos, e-mail, domínio e o passo a passo. A configuração está em `render.yaml`; segredos só em variáveis de ambiente.

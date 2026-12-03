@@ -26,8 +26,8 @@ function confere(href) {
   if (sub) { assert.ok(ids[rota], 'sem validação para ' + href); assert.ok(ids[rota].has(sub), 'conteúdo inexistente: ' + href); }
 }
 
-test('quatro áreas com ids únicos e campos completos', () => {
-  assert.deepStrictEqual(PF.PERFIS.map(p => p.id), ['enfermagem', 'medicina', 'farmacia', 'estudante']);
+test('áreas com ids únicos e campos completos', () => {
+  assert.deepStrictEqual(PF.PERFIS.map(p => p.id), ['enfermagem', 'medicina', 'farmacia', 'fisioterapia', 'estudante']);
   PF.PERFIS.forEach(p => {
     ['nome', 'curto', 'icon', 'cor', 'desc', 'sub', 'rotuloTexto'].forEach(k => assert.ok(p[k], p.id + ' sem ' + k));
     assert.strictEqual(p.qa.length, 4, p.id + ': 4 atalhos rápidos');
@@ -42,6 +42,7 @@ test('quatro áreas com ids únicos e campos completos', () => {
   assert.strictEqual(PF.porId('tecnico').id, 'enfermagem');
   assert.strictEqual(PF.porId('medico').id, 'medicina');
   assert.strictEqual(PF.porId('farmaceutico').id, 'farmacia');
+  assert.strictEqual(PF.porId('fisioterapeuta').id, 'fisioterapia');
   assert.ok(!PF.valido(null) && PF.valido('estudante'));
 });
 
