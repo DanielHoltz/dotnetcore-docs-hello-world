@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
   var EDITORIAL = {
-    versao: '2026.12.28',
+    versao: '2026.12.29',
     data: '2026-12-03',
     contato: '',
     conselho: [
@@ -19,6 +19,7 @@
       'Correções são registradas no histórico com data e versão do conteúdo.', 'Relatos de erro enviados pelo app são triados pelo conselho; erros de dose têm prioridade máxima e são corrigidos e comunicados.',
       'Revisão completa periódica (sugestão: anual) e sempre que uma diretriz de referência for atualizada.'],
     historico: [
+      ['2026-12-03', '2026.12.29', 'Novas páginas Por profissão: Nutrição (Lei 8.234/1991, CFN) e Atendimento pré-hospitalar (Portarias 2.048/2002 e 1.010/2012, CFM 2.110/2014). Nova escala NRS-2002 (risco nutricional) e novas calculadoras: gasto energético e proteína (Mifflin-St Jeor, Harris-Benedict, ASPEN/SCCM 2016), dieta enteral (volume e vazão), peso ideal e ajustado, perda de peso não intencional (Blackburn 1977), triagem START de múltiplas vítimas e escore de trauma revisado (RTS).'],
       ['2026-12-03', '2026.12.28', 'Um usuário só: o app não pergunta mais a área e todo o conteúdo fica aberto a qualquer profissional. A tela inicial é a mesma para todos, com a seção Por profissão (Enfermagem, Medicina, Farmácia, Fisioterapia e Estudante). O formato do texto pronto passa a ser lembrado no aparelho.'],
       ['2026-12-03', '2026.12.27', 'Nova área Fisioterapia: página própria com base legal (Decreto-Lei 938/1969, COFFITO), atalhos de ventilação, desmame, oxigenoterapia, mobilidade na UTI, funcionalidade, quedas, reabilitação cardiopulmonar e domicílio. Novas escalas MRC (força muscular) e IMS (mobilidade na UTI) e novas calculadoras: mecânica respiratória, índice de Tobin, PImáx/PEmáx previstas (Neder 1999), teste de caminhada de 6 minutos (Enright & Sherrill 1998), Timed Up and Go e frequência cardíaca de treino (Karvonen).'],
       ['2026-12-03', '2026.12.26', 'Documentos do prescritor: solicitação de exames (65 exames por grupo, outros digitados, indicação clínica, CID só com autorização, modelos), atestado de afastamento e declarações de comparecimento e de acompanhante, todos com cabeçalho do prescritor e PDF. Histórico opcional por paciente, só no aparelho e com consentimento (LGPD): repetir receitas e reabrir exames e atestados; apagar tudo a qualquer momento.'],

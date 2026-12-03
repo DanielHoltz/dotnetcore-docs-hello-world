@@ -1445,6 +1445,24 @@
       interp: function (s) {
         return s >= 7 ? { score: s, txt: 'Deambula', level: 'ok' } : s >= 3 ? { score: s, txt: 'Fora do leito ou em ortostatismo, sem deambular', level: 'warn' } : { score: s, txt: 'Restrito ao leito', level: 'bad' };
       } }
+,
+
+    { id: 'nrs2002', cat: 'clinica', nome: 'NRS-2002 — risco nutricional', desc: 'Triagem de risco nutricional no paciente internado',
+      fonte: 'Kondrup J et al., Clin Nutr 2003 (ESPEN)',
+      items: [
+        { label: 'Prejuízo do estado nutricional (o pior item)', opts: [[0, 'Ausente — estado nutricional normal'],
+          [1, 'Leve — perda de peso > 5% em 3 meses OU ingestão de 50–75% da necessidade na última semana'],
+          [2, 'Moderado — perda > 5% em 2 meses OU IMC 18,5–20,5 com estado geral comprometido OU ingestão de 25–60% na última semana'],
+          [3, 'Grave — perda > 5% em 1 mês (> 15% em 3 meses) OU IMC < 18,5 com estado geral comprometido OU ingestão de 0–25% na última semana']] },
+        { label: 'Gravidade da doença (aumento da necessidade)', opts: [[0, 'Ausente — necessidade nutricional normal'],
+          [1, 'Leve — fratura de quadril, doença crônica com complicação aguda (cirrose, DPOC), hemodiálise, diabetes, câncer'],
+          [2, 'Moderada — cirurgia abdominal de grande porte, AVC, pneumonia grave, neoplasia hematológica'],
+          [3, 'Grave — trauma craniano, transplante de medula óssea, paciente de UTI (APACHE > 10)']] },
+        { label: 'Idade', opts: [[0, 'Menos de 70 anos'], [1, '70 anos ou mais']] }
+      ],
+      interp: function (s) {
+        return s >= 3 ? { score: s, txt: 'Em risco nutricional (≥ 3) — iniciar plano de cuidado nutricional', level: 'bad' } : { score: s, txt: 'Sem risco no momento (< 3) — repetir a triagem semanalmente', level: 'ok' };
+      } }
   ];
 
   // Modelos de maleta (ponto de partida; o usuário personaliza)

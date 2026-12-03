@@ -1,5 +1,5 @@
 /*
- * Plantonista — perfis por área profissional (Enfermagem, Medicina, Farmácia, Fisioterapia e Estudante).
+ * Plantonista — perfis por área profissional (Enfermagem, Medicina, Farmácia, Fisioterapia, Nutrição, Atendimento pré-hospitalar e Estudante).
  * O app tem um usuário só e todo o conteúdo é aberto a qualquer profissional: cada área é
  * uma página de atalhos (#/perfil/<id>) com o conteúdo do app mais usado por aquela profissão. Os textos são próprios do Plantonista;
  * os atalhos apontam para conteúdos que já têm fonte e revisão própria.
@@ -297,6 +297,112 @@
       trilhas: ['critico', 'integral', 'neuro'], quiz: ['uti', 'neuro', 'seguranca']
     },
     {
+      id: 'nutricao', nome: 'Nutrição', curto: 'Nutrição', icon: '🥗', cor: '#65a30d',
+      desc: 'Triagem de risco nutricional, gasto energético e proteína, terapia enteral e parenteral, peso de referência e condições clínicas.',
+      sub: 'Triagem, necessidades, dieta enteral e parenteral — em um só lugar.',
+      rotuloTexto: 'Resumo do cálculo nutricional',
+      legal: [
+        ['Lei nº 8.234/1991', 'Regulamenta a profissão de nutricionista e define as atividades privativas, como a assistência dietoterápica hospitalar e a prescrição dietética.'],
+        ['Resolução CFN nº 599/2018', 'Código de Ética e de Conduta do Nutricionista.'],
+        ['Resolução CFN nº 600/2018', 'Áreas de atuação do nutricionista e parâmetros numéricos de referência por área.'],
+        ['RDC Anvisa nº 503/2021', 'Requisitos mínimos da Terapia de Nutrição Enteral, com equipe multiprofissional de terapia nutricional.']
+      ],
+      qa: [['#/escala/nrs2002', '📋', 'NRS-2002'], ['#/calc/gasto-energetico', '🔥', 'Gasto energético'], ['#/calc/dieta-enteral', '🧃', 'Dieta enteral'], ['#/calc/imc', '📏', 'IMC']],
+      grupos: [
+        { t: 'Triagem e avaliação', ic: '📋', itens: [
+          ['#/escala/nrs2002', '📋', 'NRS-2002', 'Risco nutricional no paciente internado'],
+          ['#/calc/perda-peso', '📉', 'Perda de peso não intencional', 'Percentual e gravidade pelo período'],
+          ['#/calc/imc', '📏', 'IMC e superfície corporal', 'Classificação do estado nutricional'],
+          ['#/calc/peso-ajustado', '⚖️', 'Peso ideal e ajustado', 'Peso de referência para os cálculos'],
+          ['#/laboratorio', '🧪', 'Valores laboratoriais', 'Albumina, eletrólitos e função renal']] },
+        { t: 'Necessidades', ic: '🔥', itens: [
+          ['#/calc/gasto-energetico', '🔥', 'Gasto energético e proteína', 'Mifflin-St Jeor, Harris-Benedict e kcal/kg'],
+          ['#/calc/kcal-np', '💧', 'Calorias da nutrição parenteral', 'Glicose, aminoácidos e lipídios'],
+          ['#/calc/holliday', '🍼', 'Hidratação de manutenção', 'Holliday-Segar (pediatria)']] },
+        { t: 'Terapia nutricional enteral', ic: '🧃', itens: [
+          ['#/calc/dieta-enteral', '🧃', 'Dieta enteral: volume e vazão', 'Da meta calórica ao mL/h'],
+          ['#/protocolo/nutricao-enteral', '📑', 'Nutrição enteral', 'Cuidados, complicações e segurança'],
+          ['#/pop/sne', '🧷', 'Sonda nasoenteral', 'Passagem e confirmação da posição'],
+          ['#/pop/med-sonda', '💊', 'Medicamentos por sonda', 'Preparo e administração'],
+          ['#/aplicacao/sonda', '🧷', 'Posso triturar?', 'Formas que não podem ser trituradas']] },
+        { t: 'Condições clínicas', ic: '🩺', itens: [
+          ['#/protocolo/hiperglicemia-hosp', '🩸', 'Hiperglicemia hospitalar', 'Metas e manejo'],
+          ['#/protocolo/hipoglicemia', '🍬', 'Hipoglicemia', 'Reconhecimento e correção'],
+          ['#/calc/clearance', '🫘', 'Clearance de creatinina', 'Função renal'],
+          ['#/calc/calcio-corrigido', '🦴', 'Cálcio corrigido', 'Pela albumina'],
+          ['#/protocolo/desidratacao-ped', '👶', 'Desidratação na criança', 'Avaliação e reidratação']] }
+      ],
+      rotina: [
+        'Fazer a triagem nutricional dos pacientes admitidos nas últimas 24–48 h (NRS-2002).',
+        'Rever quem está em jejum, com dieta suspensa ou abaixo da meta, e o motivo.',
+        'Conferir a terapia enteral: fórmula, volume, vazão, pausas e tolerância (distensão, vômitos, diarreia).',
+        'Acompanhar glicemia, eletrólitos e função renal de quem está em terapia nutricional.',
+        'Registrar peso, ingestão e evolução; ajustar a meta com a equipe multiprofissional.',
+        'Orientar o paciente e a família, especialmente na alta com dieta enteral domiciliar.'
+      ],
+      modulos: ['clinica', 'uti', 'domiciliar', 'pediatria', 'obstetricia', 'ubs', 'feridas', 'emergencia'],
+      trilhas: ['metabolico', 'critico', 'integral'], quiz: ['clinica', 'uti', 'pediatria']
+    },
+    {
+      id: 'aph', nome: 'Atendimento pré-hospitalar', curto: 'Pré-hospitalar', icon: '🚑', cor: '#dc2626',
+      desc: 'Socorristas, SAMU e resgate: avaliação primária, PCR, trauma, múltiplas vítimas, emergências clínicas, obstétricas e pediátricas e transporte.',
+      sub: 'Avaliação primária, trauma, PCR e múltiplas vítimas — em um só lugar.',
+      rotuloTexto: 'Resumo do atendimento',
+      legal: [
+        ['Portaria GM/MS nº 2.048/2002', 'Regulamento técnico dos sistemas de urgência e emergência, incluindo o atendimento pré-hospitalar móvel e as atribuições das equipes.'],
+        ['Portaria GM/MS nº 1.010/2012', 'Diretrizes do SAMU 192 e de suas centrais de regulação.'],
+        ['Resolução CFM nº 2.110/2014', 'Funcionamento dos serviços pré-hospitalares móveis de urgência e emergência e regulação médica.'],
+        ['Na prática', 'Cada profissional atua dentro das atribuições da sua formação e do protocolo do serviço, sob regulação médica.']
+      ],
+      qa: [['#/pcr', '🚨', 'PCR', 'qa-red'], ['#/protocolo/trauma-xabcde', '🚑', 'XABCDE'], ['#/calc/start', '🏷️', 'START'], ['#/escala/glasgow', '🧠', 'Glasgow']],
+      grupos: [
+        { t: 'Avaliação primária e PCR', ic: '🚨', itens: [
+          ['#/protocolo/trauma-xabcde', '🚑', 'Avaliação primária XABCDE', 'Hemorragia, via aérea, respiração, circulação e neurológico'],
+          ['#/pcr', '🚨', 'Modo PCR', 'Ciclos, ritmos e medicações cronometrados'],
+          ['#/protocolo/pcr-ped', '👶', 'PCR pediátrica', 'Doses por peso'],
+          ['#/escala/glasgow', '🧠', 'Escala de Glasgow', 'Nível de consciência'],
+          ['#/codigos', '⏱️', 'Códigos de emergência', 'Sepse, AVC, IAM e Trauma cronometrados']] },
+        { t: 'Trauma', ic: '🩹', itens: [
+          ['#/calc/rts', '🩹', 'Escore de trauma revisado', 'Gravidade e destino'],
+          ['#/protocolo/tce', '🧠', 'Traumatismo cranioencefálico', 'Avaliação e cuidados'],
+          ['#/choque', '🩸', 'Choque — checklist rápido', 'Tipo provável e metas'],
+          ['#/calc/indice-choque', '🩸', 'Índice de choque', 'FC ÷ PAS'],
+          ['#/queimados', '🔥', 'Queimados', 'Regra dos nove e Parkland'],
+          ['#/protocolo/afogamento', '🌊', 'Afogamento', 'Classificação e conduta'],
+          ['#/protocolo/peconhentos', '🐍', 'Animais peçonhentos', 'Primeiros cuidados e soro']] },
+        { t: 'Múltiplas vítimas', ic: '🏷️', itens: [
+          ['#/calc/start', '🏷️', 'Triagem START', 'Prioridade por cores em menos de 1 minuto']] },
+        { t: 'Emergências clínicas', ic: '❤️', itens: [
+          ['#/protocolo/sca', '❤️', 'Síndrome coronariana aguda', 'Conduta inicial'],
+          ['#/escala/cincinnati', '🧠', 'Escala de Cincinnati', 'Reconhecer AVC'],
+          ['#/protocolo/avc', '🧠', 'AVC agudo', 'Janela e destino'],
+          ['#/protocolo/convulsao', '⚡', 'Crise convulsiva', 'Proteção e tratamento'],
+          ['#/protocolo/hipoglicemia', '🍬', 'Hipoglicemia', 'Correção'],
+          ['#/protocolo/anafilaxia', '⚠️', 'Anafilaxia', 'Adrenalina IM'],
+          ['#/protocolo/intox', '☠️', 'Intoxicação', 'Abordagem inicial']] },
+        { t: 'Obstetrícia e pediatria', ic: '🤰', itens: [
+          ['#/emergencia-ped', '👶', 'Emergência pediátrica', 'Doses e materiais por peso'],
+          ['#/protocolo/reanimacao-neonatal', '👶', 'Reanimação neonatal', 'Primeiros minutos'],
+          ['#/protocolo/hpp', '🩸', 'Hemorragia pós-parto', 'Medidas imediatas'],
+          ['#/protocolo/pre-eclampsia', '🤰', 'Pré-eclâmpsia e eclâmpsia', 'Sulfato de magnésio']] },
+        { t: 'Via aérea, oxigênio e transporte', ic: '🫁', itens: [
+          ['#/sri', '💉', 'Intubação — sequência rápida', 'Passo a passo e medicamentos'],
+          ['#/assistente-vm', '🫁', 'Ventilação inicial', 'Parâmetros para o transporte'],
+          ['#/calc/oxigenio', '💨', 'Duração do cilindro de O₂', 'Autonomia para o transporte'],
+          ['#/pop/o2', '💨', 'Oxigenoterapia', 'Dispositivos e cuidados']] }
+      ],
+      rotina: [
+        'Conferir a viatura: oxigênio (autonomia dos cilindros), aspirador, monitor/DEA, bolsa-válvula-máscara e materiais de via aérea.',
+        'Conferir medicamentos, validade e lacres conforme o protocolo do serviço.',
+        'Revisar o protocolo de segurança da cena e os EPIs.',
+        'Testar rádio/telefone e a comunicação com a regulação.',
+        'Combinar as funções da equipe para PCR e trauma.',
+        'Ao fim de cada atendimento: registrar, repor material e limpar a viatura.'
+      ],
+      modulos: ['emergencia', 'pediatria', 'obstetricia', 'uti', 'clinica', 'ubs', 'domiciliar', 'feridas'],
+      trilhas: ['emergencia', 'critico'], quiz: ['emergencia', 'pediatria', 'obstetricia']
+    },
+    {
       id: 'estudante', nome: 'Estudante da saúde', curto: 'Estudante', icon: '🎓', cor: '#0284c7',
       desc: 'Base científica, trilhas de estudo, casos clínicos, quiz, flashcards e treinos de cálculo.',
       sub: 'Teoria, casos, quiz e treino de cálculo para o estágio e as provas — em um só lugar.',
@@ -349,12 +455,14 @@
     'Lei nº 12.842/2013 — exercício da Medicina.',
     'Lei nº 13.021/2014 e Resolução CFF nº 585/2013 — atividades e atribuições clínicas do farmacêutico.',
     'Decreto-Lei nº 938/1969, Lei nº 6.316/1975 e Resolução COFFITO nº 424/2013 — exercício profissional e ética da Fisioterapia.',
+    'Lei nº 8.234/1991 e Resoluções CFN nº 599/2018 e 600/2018 — exercício profissional e ética da Nutrição.',
+    'Portarias GM/MS nº 2.048/2002 e 1.010/2012 e Resolução CFM nº 2.110/2014 — atendimento pré-hospitalar e SAMU 192.',
     'Lei nº 11.788/2008 — estágio de estudantes.',
     'Programa Nacional de Segurança do Paciente (Portaria MS nº 529/2013) e RDC Anvisa nº 36/2013.'
   ];
 
   // perfis antigos (por cargo) → área atual
-  var ANTIGOS = { enfermeiro: 'enfermagem', tecnico: 'enfermagem', auxiliar: 'enfermagem', medico: 'medicina', farmaceutico: 'farmacia', fisioterapeuta: 'fisioterapia' };
+  var ANTIGOS = { enfermeiro: 'enfermagem', tecnico: 'enfermagem', auxiliar: 'enfermagem', medico: 'medicina', farmaceutico: 'farmacia', fisioterapeuta: 'fisioterapia', nutricionista: 'nutricao', socorrista: 'aph' };
   function normalizar(id) { return ANTIGOS[id] || id; }
   function porId(id) { id = normalizar(id); for (var i = 0; i < PERFIS.length; i++) if (PERFIS[i].id === id) return PERFIS[i]; return null; }
   function valido(id) { return !!porId(id); }

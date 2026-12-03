@@ -56,6 +56,8 @@
     { id: 'pediatria', nome: 'Pediatria', icon: '👶' },
     { id: 'clinico', nome: 'Avaliação clínica', icon: '🩺' },
     { id: 'reabilitacao', nome: 'Fisioterapia e reabilitação', icon: '🏃' },
+    { id: 'nutricao', nome: 'Nutrição', icon: '🥗' },
+    { id: 'trauma', nome: 'Trauma e pré-hospitalar', icon: '🚑' },
     { id: 'conversoes', nome: 'Conversões', icon: '🔁' }
   ];
 
@@ -628,6 +630,96 @@
           { label: 'FC máxima usada', value: fmt(max, 0), unit: 'bpm', sub: v.fcmax > 0 ? 'Medida' : 'Estimada (220 − idade)' }, { label: 'FC de reserva', value: fmt(max - v.fcr, 0), unit: 'bpm' }],
           warns: v.fcmax > 0 ? [] : ['FC máxima estimada pela idade tem erro grande; com betabloqueador ou cardiopatia, prefira a FC do teste de esforço e a percepção de esforço.'],
           notes: ['FC de treino = FC repouso + intensidade × (FC máxima − FC repouso). Karvonen MJ et al., 1957; Diretriz Brasileira de Reabilitação Cardiovascular, SBC 2020.'] };
+      } },
+
+    { id: 'gasto-energetico', cat: 'nutricao', icon: '🔥', title: 'Gasto energético e proteína', desc: 'Mifflin-St Jeor, Harris-Benedict e kcal/kg',
+      fields: [{ id: 'peso', label: 'Peso atual', unit: 'kg', def: 70 }, { id: 'alt', label: 'Altura', unit: 'cm', def: 170 }, { id: 'idade', label: 'Idade', unit: 'anos', def: 50 },
+        { id: 'sexo', label: 'Sexo', type: 'seg', options: [['m', 'Masculino'], ['f', 'Feminino']], def: 'm' }],
+      compute: function (v) {
+        if (!(v.peso > 20 && v.peso < 400) || !(v.alt >= 120 && v.alt <= 230) || !(v.idade >= 18 && v.idade <= 110)) return { error: 'Para adultos: informe peso (kg), altura (cm) e idade (18 anos ou mais).' };
+        var m = v.sexo !== 'f', imc = v.peso / Math.pow(v.alt / 100, 2);
+        var mif = 10 * v.peso + 6.25 * v.alt - 5 * v.idade + (m ? 5 : -161);
+        var hb = m ? 66.473 + 13.7516 * v.peso + 5.0033 * v.alt - 6.755 * v.idade : 655.0955 + 9.5634 * v.peso + 1.8496 * v.alt - 4.6756 * v.idade;
+        var w = imc >= 30 ? ['IMC ' + fmt(imc, 1) + ' kg/m²: na obesidade, as diretrizes usam outros pesos de referência e metas diferentes (ASPEN/SCCM 2016) — não aplique kcal/kg ao peso atual.'] : [];
+        return { results: [{ label: 'Gasto energético de repouso (Mifflin-St Jeor)', value: fmt(mif, 0), unit: 'kcal/dia', main: true },
+          { label: 'Gasto energético basal (Harris-Benedict)', value: fmt(hb, 0), unit: 'kcal/dia' },
+          { label: 'Estimativa simplificada 25–30 kcal/kg', value: fmt(25 * v.peso, 0) + '–' + fmt(30 * v.peso, 0), unit: 'kcal/dia' },
+          { label: 'Proteína 1,2–2,0 g/kg (paciente crítico)', value: fmt(1.2 * v.peso, 0) + '–' + fmt(2 * v.peso, 0), unit: 'g/dia' }], warns: w,
+          notes: ['As equações estimam o gasto em repouso; a meta final considera fator de atividade/estresse, a fase da doença e a evolução. Na UTI, a calorimetria indireta é o padrão quando disponível.',
+            'Referências: Mifflin MD et al., Am J Clin Nutr 1990; Harris JA & Benedict FG, 1919; McClave SA et al., ASPEN/SCCM, JPEN 2016.'] };
+      } },
+
+    { id: 'dieta-enteral', cat: 'nutricao', icon: '🧃', title: 'Dieta enteral: volume e vazão', desc: 'Da meta calórica ao mL/h da bomba',
+      fields: [{ id: 'meta', label: 'Meta calórica', unit: 'kcal/dia', def: 1800 }, { id: 'dens', label: 'Densidade da fórmula', unit: 'kcal/mL', def: 1.5, chips: [1, 1.2, 1.5, 2] },
+        { id: 'h', label: 'Tempo de infusão', unit: 'h/dia', def: 22, chips: [24, 22, 20, 18] },
+        { id: 'ptn', label: 'Proteína da fórmula (rótulo)', unit: 'g/L', optional: true }, { id: 'agua', label: 'Água da fórmula (rótulo)', unit: '%', optional: true, hint: 'Ex.: 76' }],
+      compute: function (v) {
+        if (!(v.meta > 0) || !(v.dens > 0) || !(v.h > 0 && v.h <= 24)) return { error: 'Informe meta, densidade e horas de infusão (até 24).' };
+        var vol = v.meta / v.dens, out = [{ label: 'Vazão', value: fmt(vol / v.h, 0), unit: 'mL/h', main: true, sub: 'por ' + fmt(v.h, 0) + ' h' }, { label: 'Volume da dieta', value: fmt(vol, 0), unit: 'mL/dia' }];
+        if (v.ptn > 0) out.push({ label: 'Proteína oferecida', value: fmt(vol / 1000 * v.ptn, 0), unit: 'g/dia' });
+        if (v.agua > 0 && v.agua < 100) out.push({ label: 'Água livre da fórmula', value: fmt(vol * v.agua / 100, 0), unit: 'mL/dia', sub: 'some a água das lavagens e das diluições' });
+        return { results: out,
+          notes: ['Volume = meta ÷ densidade; vazão = volume ÷ horas. Confira a progressão, as pausas e a meta no protocolo da instituição e com a equipe de terapia nutricional.', 'Use os valores do rótulo da fórmula em uso.'] };
+      } },
+
+    { id: 'peso-ajustado', cat: 'nutricao', icon: '⚖️', title: 'Peso ideal e peso ajustado', desc: 'Peso de referência para cálculos nutricionais',
+      fields: [{ id: 'peso', label: 'Peso atual', unit: 'kg', def: 110 }, { id: 'alt', label: 'Altura', unit: 'cm', def: 170 }],
+      compute: function (v) {
+        if (!(v.peso > 20) || !(v.alt >= 120 && v.alt <= 230)) return { error: 'Informe peso (kg) e altura (cm).' };
+        var h2 = Math.pow(v.alt / 100, 2), pi = 22 * h2, imc = v.peso / h2, aj = (v.peso - pi) * 0.25 + pi;
+        var out = [{ label: 'IMC', value: fmt(imc, 1), unit: 'kg/m²' }, { label: 'Peso ideal (IMC 22)', value: fmt(pi, 1), unit: 'kg', main: true, sub: 'faixa de IMC 18,5–24,9: ' + fmt(18.5 * h2, 0) + '–' + fmt(24.9 * h2, 0) + ' kg' },
+          { label: 'Adequação do peso', value: fmt(v.peso / pi * 100, 0), unit: '% do ideal' }];
+        if (v.peso > pi) out.push({ label: 'Peso ajustado', value: fmt(aj, 1), unit: 'kg', sub: 'PI + 0,25 × (peso atual − PI)' });
+        return { results: out,
+          notes: ['O peso ajustado costuma ser usado quando o peso atual passa de cerca de 120% do ideal. O peso de referência e o IMC-alvo variam entre serviços e diretrizes — siga o protocolo local.',
+            'Referência: Mahan LK & Raymond JL, Krause — Alimentos, Nutrição e Dietoterapia.'] };
+      } },
+
+    { id: 'perda-peso', cat: 'nutricao', icon: '📉', title: 'Perda de peso não intencional', desc: 'Percentual e gravidade pelo período',
+      fields: [{ id: 'usual', label: 'Peso habitual', unit: 'kg', def: 70 }, { id: 'atual', label: 'Peso atual', unit: 'kg', def: 65 },
+        { id: 'per', label: 'Período', type: 'seg', options: [['s', '1 semana'], ['m1', '1 mês'], ['m3', '3 meses'], ['m6', '6 meses']], def: 'm1' }],
+      compute: function (v) {
+        if (!(v.usual > 0) || !(v.atual > 0)) return { error: 'Informe o peso habitual e o atual.' };
+        var pct = (v.usual - v.atual) / v.usual * 100, lim = { s: 2, m1: 5, m3: 7.5, m6: 10 }[v.per], baixo = v.per === 's' ? 1 : lim;
+        if (pct <= 0) return { results: [{ label: 'Perda de peso', value: '0', unit: '%', main: true, sub: 'Sem perda de peso' }] };
+        var cl = pct > lim ? 'Perda grave (acima de ' + fmt(lim, 1) + '% no período)' : pct >= baixo ? 'Perda significativa' : 'Abaixo do ponto de corte do período';
+        return { results: [{ label: 'Perda de peso', value: fmt(pct, 1), unit: '%', main: true, sub: cl }, { label: 'Perda em kg', value: fmt(v.usual - v.atual, 1), unit: 'kg' }],
+          warns: pct > lim ? ['Perda de peso grave para o período: risco nutricional — triagem completa (ex.: NRS-2002) e avaliação do nutricionista.'] : [],
+          notes: ['Pontos de corte (Blackburn & Bistrian, 1977): 1 semana — 1–2% significativa, > 2% grave; 1 mês — 5% significativa, > 5% grave; 3 meses — 7,5% significativa, > 7,5% grave; 6 meses — 10% significativa, > 10% grave.'] };
+      } },
+
+    { id: 'start', cat: 'trauma', icon: '🏷️', title: 'Triagem START (múltiplas vítimas)', desc: 'Cor de prioridade em menos de 1 minuto por vítima',
+      fields: [{ id: 'anda', label: 'Anda sozinho?', type: 'seg', options: [['s', 'Sim'], ['n', 'Não']], def: 'n' },
+        { id: 'resp', label: 'Respira?', type: 'seg', options: [['s', 'Sim'], ['va', 'Só após abrir via aérea'], ['n', 'Não, mesmo com via aérea aberta']], def: 's' },
+        { id: 'fr', label: 'Frequência respiratória acima de 30/min?', type: 'seg', options: [['n', 'Não'], ['s', 'Sim']], def: 'n' },
+        { id: 'perf', label: 'Enchimento capilar > 2 s ou sem pulso radial?', type: 'seg', options: [['n', 'Não'], ['s', 'Sim']], def: 'n' },
+        { id: 'cmd', label: 'Obedece a comandos simples?', type: 'seg', options: [['s', 'Sim'], ['n', 'Não']], def: 's' }],
+      compute: function (v) {
+        var c, d, por;
+        if (v.anda === 's') { c = '🟢 VERDE'; d = 'Pode aguardar'; por = 'Anda sozinho.'; }
+        else if (v.resp === 'n') { c = '⚫ PRETO'; d = 'Óbito ou sem chance de sobrevida'; por = 'Não respira mesmo após abrir a via aérea.'; }
+        else if (v.resp === 'va') { c = '🔴 VERMELHO'; d = 'Imediato'; por = 'Só respira após abrir a via aérea.'; }
+        else if (v.fr === 's') { c = '🔴 VERMELHO'; d = 'Imediato'; por = 'Frequência respiratória acima de 30/min.'; }
+        else if (v.perf === 's') { c = '🔴 VERMELHO'; d = 'Imediato'; por = 'Perfusão inadequada.'; }
+        else if (v.cmd === 'n') { c = '🔴 VERMELHO'; d = 'Imediato'; por = 'Não obedece a comandos.'; }
+        else { c = '🟡 AMARELO'; d = 'Urgente — pode aguardar pouco'; por = 'Respira < 30/min, perfusão adequada e obedece a comandos.'; }
+        return { results: [{ label: 'Prioridade', value: c, main: true, sub: d + '. ' + por }],
+          notes: ['Sequência: marcha → respiração (abrir via aérea) → frequência respiratória → perfusão (controle de hemorragia grave) → nível de consciência. Reavalie as vítimas com frequência.',
+            'Para crianças, existe a adaptação JumpSTART. Referências: Benson M, Koenig KL & Schultz CH, Prehosp Disaster Med 1996; Portaria GM/MS nº 2.048/2002.'] };
+      } },
+
+    { id: 'rts', cat: 'trauma', icon: '🩹', title: 'Escore de trauma revisado (RTS)', desc: 'Glasgow, pressão sistólica e frequência respiratória',
+      fields: [{ id: 'gcs', label: 'Glasgow', unit: 'pontos', def: 15 }, { id: 'pas', label: 'Pressão sistólica', unit: 'mmHg', def: 120 }, { id: 'fr', label: 'Frequência respiratória', unit: 'irpm', def: 18 }],
+      compute: function (v) {
+        if (!(v.gcs >= 3 && v.gcs <= 15) || !(v.pas >= 0) || !(v.fr >= 0)) return { error: 'Glasgow de 3 a 15; pressão e frequência a partir de 0.' };
+        var g = v.gcs >= 13 ? 4 : v.gcs >= 9 ? 3 : v.gcs >= 6 ? 2 : v.gcs >= 4 ? 1 : 0;
+        var p = v.pas > 89 ? 4 : v.pas >= 76 ? 3 : v.pas >= 50 ? 2 : v.pas >= 1 ? 1 : 0;
+        var r = v.fr > 29 ? 3 : v.fr >= 10 ? 4 : v.fr >= 6 ? 2 : v.fr >= 1 ? 1 : 0;
+        var t = g + p + r, rts = 0.9368 * g + 0.7326 * p + 0.2908 * r;
+        return { results: [{ label: 'RTS de triagem (T-RTS)', value: String(t), unit: 'de 12', main: true, sub: t < 12 ? 'Abaixo de 12: considerar centro de trauma' : '12: sem alteração dos parâmetros' },
+          { label: 'RTS ponderado', value: fmt(rts, 2), unit: 'de 7,84' }, { label: 'Valores codificados (Glasgow / PAS / FR)', value: g + ' / ' + p + ' / ' + r }],
+          notes: ['Codificação: Glasgow 13–15 = 4, 9–12 = 3, 6–8 = 2, 4–5 = 1, 3 = 0; PAS > 89 = 4, 76–89 = 3, 50–75 = 2, 1–49 = 1; FR 10–29 = 4, > 29 = 3, 6–9 = 2, 1–5 = 1. RTS = 0,9368 G + 0,7326 P + 0,2908 R.',
+            'Referência: Champion HR et al., J Trauma 1989. Siga também os critérios de acionamento e a regulação médica local.'] };
       } },
 
     { id: 'balanco', cat: 'clinico', icon: '📊', title: 'Balanço hídrico', desc: 'Entradas − saídas',
