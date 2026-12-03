@@ -103,7 +103,7 @@
         ['Lei nº 12.842/2013', 'Dispõe sobre o exercício da Medicina e as atividades privativas do médico, incluindo a prescrição.'],
         ['Código de Ética Médica (Res. CFM nº 2.217/2018)', 'A decisão terapêutica é do médico; ferramentas de apoio não substituem o julgamento clínico.']
       ],
-      qa: [['#/pcr', '🚨', 'PCR', 'qa-red'], ['#/infusao', '🫀', 'Vasoativos'], ['#/sri', '💉', 'Intubação'], ['#/escalas', '📋', 'Escores']],
+      qa: [['#/pcr', '🚨', 'PCR', 'qa-red'], ['#/infusao', '🫀', 'Vasoativos'], ['#/prescricao', '📝', 'Prescrição'], ['#/escalas', '📋', 'Escores']],
       grupos: [
         { t: 'Emergência e via aérea', ic: '🚨', itens: [
           ['#/choque', '🩸', 'Choque — checklist rápido', 'Tipo provável, metas e registro com horários'],
@@ -123,6 +123,11 @@
           ['#/escala/sofa', '📋', 'SOFA', 'Disfunção orgânica'],
           ['#/escala/rass', '📋', 'RASS', 'Nível de sedação']] },
         { t: 'Escores de decisão clínica', ic: '📋', itens: [
+          ['#/escala/heart', '📋', 'HEART', 'Dor torácica no pronto-socorro'],
+          ['#/escala/timi', '📋', 'TIMI (AI/IAMSSST)', 'Risco na síndrome coronariana sem supra'],
+          ['#/escala/perc', '📋', 'PERC', 'Afastar TEP na baixa probabilidade'],
+          ['#/escala/abcd2', '📋', 'ABCD²', 'Risco de AVC após AIT'],
+          ['#/escala/centor', '📋', 'Centor-McIsaac', 'Faringoamigdalite estreptocócica'],
           ['#/escala/curb65', '📋', 'CURB-65', 'Gravidade da pneumonia'],
           ['#/escala/wells-tep', '📋', 'Wells (TEP)', 'Probabilidade clínica de embolia pulmonar'],
           ['#/escala/wells-tvp', '📋', 'Wells (TVP)', 'Probabilidade clínica de trombose venosa'],
@@ -142,6 +147,8 @@
           ['#/protocolo/hiperk', '📑', 'Hipercalemia', 'Estabilização e tratamento'],
           ['#/protocolo/cad', '📑', 'Cetoacidose diabética', 'Hidratação, insulina e potássio']] },
         { t: 'Terapêutica e exames', ic: '💊', itens: [
+          ['#/prescricao', '📝', 'Prescrição e validação', 'Monte a prescrição e veja alergia, duplicidade, interações e rim'],
+          ['#/ajuste-renal', '🫘', 'Ajuste renal de doses', 'ClCr e medicamentos que pedem ajuste'],
           ['#/drogas', '💊', 'Bulário', 'Doses, apresentações, ajustes e interações'],
           ['#/antimicrobianos', '🦠', 'Antibióticos e resistência', 'Sítio + bactéria + antibiograma'],
           ['#/compatibilidade', '🔗', 'Interações e compatibilidade', 'Checar a prescrição em conjunto'],
@@ -169,9 +176,11 @@
         ['Lei nº 13.021/2014', 'Dispõe sobre o exercício e a fiscalização das atividades farmacêuticas.'],
         ['Resolução CFF nº 585/2013', 'Atribuições clínicas do farmacêutico, como a revisão da farmacoterapia e o acompanhamento do paciente.']
       ],
-      qa: [['#/drogas', '💊', 'Bulário'], ['#/compatibilidade', '🔗', 'Interações'], ['#/aplicacao/conserv', '🗓️', 'Estabilidade'], ['#/calc/clearance', '🫘', 'Clearance']],
+      qa: [['#/prescricao', '📝', 'Validar'], ['#/compatibilidade', '🔗', 'Interações'], ['#/ajuste-renal', '🫘', 'Ajuste renal'], ['#/alta-vigilancia', '🔴', 'Alta vigilância']],
       grupos: [
         { t: 'Validação da prescrição', ic: '✅', itens: [
+          ['#/prescricao', '📝', 'Validar uma prescrição', 'Triagem: alergia, duplicidade, interações, rim, via exclusiva'],
+          ['#/ajuste-renal', '🫘', 'Ajuste renal de doses', 'ClCr (Cockcroft-Gault) e lista de ajustes'],
           ['#/drogas', '💊', 'Bulário', 'Doses, apresentações, diluição e interações'],
           ['#/classes', '🧭', 'Classes terapêuticas', 'Mecanismo, efeitos adversos e alertas por classe'],
           ['#/compatibilidade', '🔗', 'Interações e compatibilidade em Y', 'Checar a prescrição inteira'],
@@ -195,6 +204,7 @@
           ['#/calc/osmolalidade', '🧪', 'Osmolalidade', 'Calculada e gap osmolar'],
           ['#/protocolo/nutricao-enteral', '📑', 'Nutrição enteral', 'Administração e cuidados']] },
         { t: 'Segurança e farmacovigilância', ic: '🛡️', itens: [
+          ['#/alta-vigilancia', '🔴', 'Medicamentos de alta vigilância', 'Lista, antídotos e barreiras de segurança'],
           ['#/protocolo/seguranca-paciente', '🛡️', 'Segurança do paciente', 'Metas, incluindo a segurança na medicação'],
           ['#/aplicacao/certos', '✅', 'Checklist dos certos', 'Barreiras contra erro de medicação'],
           ['#/protocolo/extravasamento', '⚠️', 'Extravasamento', 'Conduta e antídotos'],

@@ -17,7 +17,7 @@
       calcs: ['indice-choque', 'oxigenio', 'pam', 'parkland', 'peso-predito', 'dose'],
       drogas: ['adrenalina', 'amiodarona', 'atropina', 'adenosina', 'noradrenalina', 'naloxona', 'flumazenil', 'glicose-50', 'gluconato-calcio', 'cloreto-calcio', 'bicarbonato', 'sulfato-magnesio',
         'midazolam', 'diazepam', 'cetamina', 'etomidato', 'rocuronio', 'succinilcolina', 'sugamadex', 'tranexamico', 'carvao-ativado', 'azul-metileno', 'hidroxocobalamina', 'complexo-protrombinico', 'idarucizumabe', 'lidocaina', 'dopamina', 'diltiazem', 'hidrocortisona', 'metoprolol', 'manitol', 'olanzapina'],
-      escalas: ['glasgow', 'cincinnati', 'qsofa', 'news2', 'wells-tep', 'dor', 'nihss', 'glasgow-ped', 'poss', 'cha2ds2vasc'] },
+      escalas: ['glasgow', 'cincinnati', 'qsofa', 'news2', 'wells-tep', 'dor', 'nihss', 'glasgow-ped', 'poss', 'cha2ds2vasc', 'heart', 'perc', 'abcd2'] },
 
     { id: 'uti', nome: 'UTI e terapia intensiva', icon: '🏥', desc: 'Vasoativos, sedação, eletrólitos e antimicrobianos de reserva',
       atalhos: [['#/infusao', '🫀', 'Infusão contínua', 'Vasoativos, sedação, insulina, heparina'], ['#/sri', '🫁', 'Intubação e ventilação inicial', 'Doses e parâmetros do ventilador'],

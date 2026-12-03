@@ -917,6 +917,9 @@
     e.push({ key: 'view:compat', href: '#/compatibilidade', icon: '🔗', title: 'Interações e compatibilidade', desc: 'Checar medicamentos juntos', search: 'interacao compatibilidade y incompatibilidade' });
     MOD.MODULOS.forEach(function (m) { e.push({ key: 'mod:' + m.id, href: '#/modulo/' + m.id, icon: m.icon, title: 'Módulo ' + m.nome, desc: m.desc, search: 'modulo area ' + m.nome + ' ' + m.desc }); });
     PR.PROTOCOLOS.forEach(function (p) { e.push({ key: 'prot:' + p.id, href: '#/protocolo/' + p.id, icon: '📑', title: p.nome, desc: 'Protocolo · ' + p.resumo, search: textoProtocolo(p) + ' protocolo conduta' }); });
+    e.push({ key: 'view:prescricao', href: '#/prescricao', icon: '📝', title: 'Prescrição e validação', desc: 'Montar a prescrição e conferir alergia, duplicidade, interações e função renal', search: 'prescricao prescrever validacao farmaceutica triagem interacao duplicidade terapeutica alergia ajuste renal farmacia medico' });
+    e.push({ key: 'view:ajuste-renal', href: '#/ajuste-renal', icon: '🫘', title: 'Ajuste renal de doses', desc: 'Clearance de creatinina e medicamentos que pedem ajuste', search: 'ajuste renal clearance creatinina cockcroft gault insuficiencia renal dose kdigo farmacia' });
+    e.push({ key: 'view:alta-vigilancia', href: '#/alta-vigilancia', icon: '🔴', title: 'Medicamentos de alta vigilância', desc: 'Lista do app, antídotos e barreiras de segurança', search: 'alta vigilancia mpp potencialmente perigosos ismp dupla checagem antidoto farmacia' });
     e.push({ key: 'view:choque', href: '#/choque', icon: '🩸', title: 'Choque — checklist rápido', desc: 'Reconhecer, estabilizar, tipo, tratar e reavaliar', search: 'choque checklist hipotensao hipoperfusao septico hipovolemico cardiogenico obstrutivo anafilatico indice de choque lactato pam noradrenalina' });
     e.push({ key: 'view:sri', href: '#/sri', icon: '🫁', title: 'Intubação — sequência rápida', desc: 'Doses por peso em mg e mL', search: 'intubacao sri iot etomidato cetamina rocuronio succinilcolina via aerea' });
     e.push({ key: 'view:hipo', href: '#/hipodermoclise', icon: '💧', title: 'Hipodermóclise', desc: 'Via subcutânea: hidratação e medicamentos', search: 'hipodermoclise subcutanea sc paliativo domiciliar' });
@@ -1207,6 +1210,215 @@
       revisaoLinha('perfil:' + pf.id) +
       '<div class="ref-btns"><a class="btn sm ghost" href="#/perfil/escolher">🔁 Trocar de perfil</a>' + reportarHtml('Perfil: ' + pf.nome) + '</div>';
     var us = document.getElementById('pf-usar'); if (us) us.onclick = function () { escolherProfissao(pf.id); toast('Perfil: ' + pf.nome); viewPerfil(); };
+  }
+
+  // ---- Prescrição: montar (Medicina) e validar (Farmácia) ----
+  var PRX = window.Prescricao, rxAtual = null; // rxAtual: função que devolve o item que a tela atual oferece para a prescrição
+  function rxCarregar() {
+    var r = store.get('prescricao', null);
+    if (!r || !Array.isArray(r.itens)) {
+      var pac = loadPaciente();
+      r = { itens: [], idade: pac.idadeU !== 'meses' && pac.idade ? pac.idade : '', peso: pac.peso || '', creat: pac.creat || '', sexo: pac.sexo || '', clcr: '', alergias: Array.isArray(pac.alergias) ? pac.alergias.slice() : [] };
+    }
+    if (!Array.isArray(r.alergias)) r.alergias = [];
+    return r;
+  }
+  function rxSalvar(r) { store.set('prescricao', r); }
+  function rxAdicionar(item) { var r = rxCarregar(); r.itens.push(item); rxSalvar(r); return r.itens.length; }
+  function rxBotao(rot) { return '<button type="button" class="btn sm ghost" id="rx-add">➕ ' + esc(rot || 'Adicionar à prescrição') + '</button>'; }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#rx-add');
+    if (!b || !rxAtual) return;
+    var it = rxAtual();
+    if (!it) { toast('Complete a dose antes de adicionar.', true); return; }
+    var n = rxAdicionar(it);
+    var a = document.createElement('a'); a.className = 'btn sm'; a.href = '#/prescricao'; a.id = 'rx-ver';
+    a.textContent = '✓ Adicionado — abrir a prescrição (' + n + ')';
+    b.replaceWith(a);
+  });
+  function rxClcr(r) {
+    var direto = num(String(r.clcr || '')), cg = C.cockcroftGault(num(String(r.idade || '')), num(String(r.peso || '')), num(String(r.creat || '')), r.sexo === 'f');
+    if (direto > 0) return { v: direto, metodo: 'informado' };
+    if (cg > 0) return { v: cg, metodo: 'Cockcroft-Gault' };
+    return { v: null, metodo: '' };
+  }
+  function rxRenalHtml(r, pre) {
+    function campo(k, rot, un) { return '<div class="field"><label for="' + pre + k + '">' + rot + '</label><div class="input-wrap"><input id="' + pre + k + '" data-rk="' + k + '" type="text" inputmode="decimal" value="' + esc(String(r[k] || '').replace('.', ',')) + '"><span class="unit">' + un + '</span></div></div>'; }
+    return '<div class="row2">' + campo('idade', 'Idade', 'anos') + campo('peso', 'Peso', 'kg') + '</div><div class="row2">' + campo('creat', 'Creatinina', 'mg/dL') +
+      '<div class="field"><span class="lbl">Sexo</span><div class="seg" role="radiogroup" aria-label="Sexo">' + [['m', 'Masc.'], ['f', 'Fem.']].map(function (s) {
+        return '<label class="seg-opt"><input type="radio" name="' + pre + 'sexo" data-rk="sexo" value="' + s[0] + '"' + (r.sexo === s[0] ? ' checked' : '') + '><span>' + s[1] + '</span></label>';
+      }).join('') + '</div></div></div>' + campo('clcr', 'Ou ClCr já calculado', 'mL/min');
+  }
+  function rxLerRenal(r, raiz) {
+    raiz.querySelectorAll('[data-rk]').forEach(function (i) { if (i.type === 'radio') { if (i.checked) r.sexo = i.value; } else r[i.getAttribute('data-rk')] = i.value.trim(); });
+  }
+  function rxNome(id) { return NOMES[id] || id; }
+  function rxHV(id) { var d = D.DRUGS.filter(function (x) { return x.id === id; })[0]; return !!d && isHV(d); }
+
+  function viewPrescricao() {
+    setHeader('Prescrição e validação', true);
+    var r = rxCarregar(), area = (profissao() || {}).id, editando = -1;
+    var drugs = D.DRUGS.slice().sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); });
+    $app.innerHTML = '<div class="head-row"><p class="lead">' + (area === 'farmacia' ? 'Triagem da prescrição: alergia, duplicidade, interações, incompatibilidades, função renal, via exclusiva, alta vigilância e antídotos.' :
+        'Monte a prescrição item a item e veja na hora o que conferir: alergia, duplicidade, interações, função renal e alta vigilância.') + '</p>' + favButton('view:prescricao') + '</div>' +
+      '<div class="alert warn">⚕️ Apoio à conferência, com os dados cadastrados no app. Não substitui a avaliação do prescritor nem a validação farmacêutica. Nada sai do aparelho.</div>' +
+      '<details class="sec rx-pac"' + (r.itens.length ? '' : ' open') + '><summary><b>👤 Paciente (sem identificação)</b> <small id="rx-pac-res"></small></summary>' +
+        rxRenalHtml(r, 'rx-') +
+        '<span class="lbl">Alergias</span><div class="am-chips rx-al">' + DB.ALERGIAS.map(function (a) {
+          return '<button type="button" class="am-chip' + (r.alergias.indexOf(a.id) >= 0 ? ' on' : '') + '" data-rx-al="' + esc(a.id) + '" aria-pressed="' + (r.alergias.indexOf(a.id) >= 0) + '"><b>' + esc(a.nome) + '</b></button>';
+        }).join('') + '</div></details>' +
+      '<h2>Itens <small id="rx-n"></small></h2><div id="rx-itens"></div>' +
+      '<div class="sec rx-novo"><h3>➕ Adicionar medicamento</h3><div class="search"><input id="rx-q" type="search" placeholder="Buscar no bulário (ex.: ceftriaxona)…" autocomplete="off" aria-label="Buscar medicamento"></div><div class="list" id="rx-res"></div>' +
+        '<form class="form" id="rx-form" onsubmit="return false" hidden></form></div>' +
+      '<h2>' + (area === 'farmacia' ? '⚗️ Validação farmacêutica' : '🛡️ O que conferir') + '</h2><div id="rx-val" aria-live="polite"></div>' +
+      '<div id="rx-tp"></div>' +
+      '<div class="ref-btns"><a class="btn sm ghost" href="#/ajuste-renal">🫘 Ajuste renal</a><a class="btn sm ghost" href="#/alta-vigilancia">🔴 Alta vigilância</a><a class="btn sm ghost" href="#/compatibilidade">🔀 Interações</a><a class="btn sm ghost" href="#/antimicrobianos">🦠 Antimicrobianos</a></div>' +
+      '<button type="button" class="btn ghost dangerb" id="rx-limpar">Nova prescrição (apaga os itens)</button>' +
+      '<details class="sec"><summary><b>📚 De onde vêm os alertas</b></summary><ul class="fontes"><li>Interações, incompatibilidades, vias exclusivas e antídotos: os mesmos da tela de Interações e compatibilidade do app.</li>' +
+        '<li>Ajuste renal: limites de ClCr cadastrados nas doses de referência do app; ClCr por Cockcroft-Gault (Cockcroft & Gault, Nephron 1976).</li>' +
+        '<li>Alta vigilância: lista de medicamentos potencialmente perigosos do ISMP Brasil, conforme marcada no bulário do app.</li>' +
+        '<li>Etapas da triagem: Resolução CFF nº 585/2013 (atribuições clínicas do farmacêutico) e RDC Anvisa nº 36/2013 (segurança do paciente).</li></ul>' +
+        '<p class="note">“Nenhum alerta” não garante segurança: a checagem cobre só o que está cadastrado no app.</p></details>' +
+      revisaoLinha('prescricao') + '<div class="ref-btns">' + reportarHtml('Prescrição e validação') + '</div>';
+
+    var $res = document.getElementById('rx-res'), $q = document.getElementById('rx-q'), $form = document.getElementById('rx-form');
+    function ctx() { var c = rxClcr(r); return { clcr: c.v, clcrMetodo: c.metodo, alergias: r.alergias }; }
+    function render() {
+      rxSalvar(r);
+      var c = ctx(), al = r.alergias.map(function (id) { var a = DB.ALERGIAS.filter(function (x) { return x.id === id; })[0]; return a ? a.nome : id; });
+      document.getElementById('rx-pac-res').textContent = (c.clcr ? '· ClCr ≈ ' + Math.round(c.clcr) + ' mL/min' : '· ClCr não informado') + (al.length ? ' · alergia: ' + al.join(', ') : '');
+      document.getElementById('rx-n').textContent = r.itens.length ? '(' + r.itens.length + ')' : '';
+      var alertas = PRX.validar(r.itens, c, DB, { P: P, hv: rxHV, nome: rxNome });
+      document.getElementById('rx-itens').innerHTML = r.itens.length ? '<ol class="rx-l">' + r.itens.map(function (it, i) {
+        var marcas = alertas.filter(function (a) { return a.sev !== 'info' && it.id && a.ids.indexOf(it.id) >= 0; });
+        var pior = marcas.some(function (a) { return a.sev === 'grave'; }) ? 'bad' : marcas.length ? 'warn' : '';
+        return '<li class="rx-i ' + pior + '"><div class="rx-t"><b>' + esc(it.nome) + '</b>' + (it.id && rxHV(it.id) ? ' <span class="badge bad">Alta vigilância</span>' : '') +
+          (marcas.length ? ' <span class="badge ' + pior + '">' + marcas.length + (marcas.length > 1 ? ' alertas' : ' alerta') + '</span>' : '') +
+          '<small>' + esc(PRX.linhaItem(it, i).replace(/^\d+\. /, '').replace(it.nome, '').trim()) + '</small></div>' +
+          '<span class="rx-ac"><button type="button" class="icon-btn" data-rx-ed="' + i + '" aria-label="Editar ' + esc(it.nome) + '">✏️</button><button type="button" class="icon-btn" data-rx-rm="' + i + '" aria-label="Remover ' + esc(it.nome) + '">🗑️</button></span></li>';
+      }).join('') + '</ol>' : '<div class="empty-box">📝<p>Nenhum item ainda. Busque um medicamento abaixo ou use “Adicionar à prescrição” no preparo (Atender) e na infusão contínua.</p></div>';
+      var cont = PRX.contar(alertas);
+      document.getElementById('rx-val').innerHTML = r.itens.length ?
+        '<div class="rx-tri"><span class="badge bad">' + cont.grave + ' grave' + (cont.grave === 1 ? '' : 's') + '</span><span class="badge warn">' + cont.moderada + ' moderado' + (cont.moderada === 1 ? '' : 's') + '</span><span class="badge info">' + cont.info + ' informativo' + (cont.info === 1 ? '' : 's') + '</span></div>' +
+        (alertas.length ? alertas.map(function (a) { return '<div class="int-item ' + sevClass(a.sev) + '"><b>' + sevIcon(a.sev) + ' ' + esc(a.tipo) + '</b><p>' + esc(a.txt) + '</p></div>'; }).join('')
+          : '<div class="alert ok-box">✅ Nenhum alerta cadastrado para estes itens.</div>') : '';
+      porTexto(document.getElementById('rx-tp'), r.itens.length ? PRX.texto(r.itens, alertas, formatoTexto(), c, new Date(), al) : '');
+      $app.querySelectorAll('[data-rx-rm]').forEach(function (b) { b.onclick = function () { var i = +b.getAttribute('data-rx-rm'), it = r.itens[i]; r.itens.splice(i, 1); if (editando === i) fecharForm(); render(); toast(it.nome + ' removido'); }; });
+      $app.querySelectorAll('[data-rx-ed]').forEach(function (b) { b.onclick = function () { abrirForm(null, +b.getAttribute('data-rx-ed')); }; });
+    }
+    tpRerender = render;
+    function buscar() {
+      var t = norm($q.value.trim());
+      if (!t) { $res.innerHTML = ''; return; }
+      var ok = drugs.filter(function (d) { return norm(d.nome + ' ' + d.classe).indexOf(t) >= 0; }).slice(0, 8);
+      $res.innerHTML = ok.length ? ok.map(function (d) {
+        var dd = DB.DOSES[d.id];
+        return '<button type="button" class="card" data-rx-d="' + esc(d.id) + '"><span class="card-ic">' + (isHV(d) ? '🔴' : '💊') + '</span><span class="card-t"><b>' + esc(d.nome) + '</b><small>' + esc(d.classe) + (dd && dd.adulto && dd.adulto.txt ? ' · ' + esc(dd.adulto.txt) : '') + '</small></span><span class="chev">＋</span></button>';
+      }).join('') : '<p class="empty-msg">Nenhum medicamento. Você pode digitar um item livre:</p><button type="button" class="btn sm ghost" id="rx-livre">➕ Adicionar “' + esc($q.value.trim()) + '” como item livre</button>';
+      $res.querySelectorAll('[data-rx-d]').forEach(function (b) { b.onclick = function () { abrirForm(b.getAttribute('data-rx-d'), -1); }; });
+      var lv = document.getElementById('rx-livre'); if (lv) lv.onclick = function () { abrirForm('', -1, $q.value.trim()); };
+    }
+    function fecharForm() { editando = -1; $form.hidden = true; $form.innerHTML = ''; }
+    function abrirForm(id, idx, livre) {
+      editando = idx;
+      var it = idx >= 0 ? r.itens[idx] : null, dd = id ? DB.DOSES[id] : null, d = id ? D.DRUGS.filter(function (x) { return x.id === id; })[0] : null;
+      if (it) { id = it.id; dd = id ? DB.DOSES[id] : null; }
+      var nomeIt = it ? it.nome : d ? d.nome : livre;
+      var viaSug = it ? it.via : dd && dd.via === 'continua' ? 'EV contínuo' : dd && (dd.via === 'infusao' || dd.via === 'bolus') ? 'EV' : dd && /IM/.test(dd.viaTxt || '') ? 'IM' : '';
+      var dilSug = it ? it.diluicao || '' : dd && dd.diluente && dd.volDil ? 'em ' + dd.volDil + ' mL de ' + dd.diluente : '';
+      var tempoSug = it ? it.tempo || '' : dd && dd.tempo ? dd.tempo + ' min' : '';
+      function inp(k, rot, v, ph) { return '<div class="field"><label for="rx-' + k + '">' + rot + '</label><input id="rx-' + k + '" type="text" value="' + esc(v || '') + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '></div>'; }
+      $form.innerHTML = '<h3>' + (it ? '✏️ Editar' : '➕') + ' ' + esc(nomeIt) + '</h3>' +
+        (dd && dd.adulto && dd.adulto.txt ? '<p class="note">Referência do app (adulto): ' + esc(dd.adulto.txt) + (dd.freq ? ' · ' + esc(dd.freq) : '') + (dd.renal ? ' · ajuste se ClCr < ' + dd.renal.clcr + ' mL/min' : '') + '</p>' : '') +
+        inp('dose', 'Dose', it ? it.dose : '', 'ex.: 1 g') +
+        '<div class="field"><label for="rx-via">Via</label><select id="rx-via">' + ['', ].concat(PRX.VIAS).map(function (v) { return '<option' + (v === viaSug ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('') + '</select></div>' +
+        inp('intervalo', 'Intervalo', it ? it.intervalo : dd && dd.freq ? dd.freq : '', 'ex.: a cada 12 h') +
+        '<div class="row2">' + inp('diluicao', 'Diluição', dilSug, 'ex.: em 100 mL de SF 0,9%') + inp('tempo', 'Tempo de infusão', tempoSug, 'ex.: 30 min') + '</div>' +
+        inp('obs', 'Observação', it ? it.obs : '', 'ex.: se dor, se febre') +
+        '<div class="ref-btns"><button type="button" class="btn" id="rx-ok">' + (it ? 'Salvar alteração' : 'Adicionar') + '</button><button type="button" class="btn ghost" id="rx-cancel">Cancelar</button></div>';
+      $form.hidden = false;
+      document.getElementById('rx-dose').focus();
+      document.getElementById('rx-cancel').onclick = fecharForm;
+      document.getElementById('rx-ok').onclick = function () {
+        function v(k) { return document.getElementById('rx-' + k).value.trim(); }
+        var novo = { id: id || '', nome: nomeIt, dose: v('dose'), via: v('via'), intervalo: v('intervalo'), diluicao: /^EV/.test(v('via')) ? v('diluicao') : '', tempo: /^EV/.test(v('via')) ? v('tempo') : '', obs: v('obs') };
+        if (!novo.dose) { toast('Informe a dose.', true); document.getElementById('rx-dose').focus(); return; }
+        var era = editando;
+        if (era >= 0) r.itens[era] = novo; else r.itens.push(novo);
+        fecharForm(); $q.value = ''; buscar(); render();
+        toast(era >= 0 ? 'Item alterado' : novo.nome + ' adicionado');
+      };
+      $form.scrollIntoView({ block: 'nearest' });
+    }
+    $q.oninput = buscar; addVoz($q);
+    var $pac = $app.querySelector('.rx-pac');
+    $pac.addEventListener('input', function () { rxLerRenal(r, $pac); render(); });
+    $pac.addEventListener('change', function () { rxLerRenal(r, $pac); render(); });
+    $app.querySelectorAll('[data-rx-al]').forEach(function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute('data-rx-al'), k = r.alergias.indexOf(id);
+        if (k >= 0) r.alergias.splice(k, 1); else r.alergias.push(id);
+        b.classList.toggle('on', k < 0); b.setAttribute('aria-pressed', String(k < 0)); render();
+      };
+    });
+    document.getElementById('rx-limpar').onclick = function () {
+      ask({ titulo: 'Nova prescrição', msg: 'Apagar os itens da prescrição atual neste aparelho? Os dados do paciente continuam.', ok: 'Apagar' }).then(function (ok) { if (!ok) return; r.itens = []; fecharForm(); render(); toast('Prescrição apagada'); });
+    };
+    render();
+  }
+
+  // ---- Ajuste renal (Farmácia/Medicina) ----
+  function viewAjusteRenal() {
+    setHeader('Ajuste de dose pela função renal', true);
+    var r = rxCarregar();
+    $app.innerHTML = '<div class="head-row"><p class="lead">Calcule o clearance de creatinina e veja quais medicamentos do app pedem ajuste de dose ou de intervalo.</p>' + favButton('view:ajuste-renal') + '</div>' +
+      '<div class="alert warn">⚕️ O ajuste exato (dose e intervalo) segue a bula, a farmácia clínica e o protocolo da instituição. Em diálise, as recomendações são outras.</div>' +
+      '<form class="form" id="ar-f" onsubmit="return false" autocomplete="off">' + rxRenalHtml(r, 'ar-') + '</form><div id="ar-res" aria-live="polite"></div>' +
+      '<div class="search"><input id="ar-q" type="search" placeholder="Filtrar medicamento…" aria-label="Filtrar medicamento"></div><div id="ar-l"></div>' +
+      '<details class="sec"><summary><b>📚 Fontes</b></summary><ul class="fontes"><li>Cockcroft DW, Gault MH. Prediction of creatinine clearance from serum creatinine. Nephron. 1976.</li>' +
+        '<li>KDIGO 2012 — Clinical Practice Guideline for the Evaluation and Management of CKD (estágios por TFG).</li><li>Limites e orientações: doses de referência do app (bulas e protocolos citados em cada medicamento).</li></ul>' +
+        '<p class="note">Cockcroft-Gault usa o peso real; em obesos e em extremos de idade a estimativa perde precisão. Em lesão renal aguda, a creatinina ainda não estabilizou.</p></details>' +
+      revisaoLinha('ajuste-renal') + '<div class="ref-btns"><a class="btn sm ghost" href="#/prescricao">📝 Prescrição e validação</a>' + reportarHtml('Ajuste renal') + '</div>';
+    var f = document.getElementById('ar-f'), q = document.getElementById('ar-q');
+    function run() {
+      rxLerRenal(r, f); rxSalvar(r);
+      var c = rxClcr(r), lista = PRX.ajusteRenal(c.v, DB, rxNome), t = norm(q.value.trim());
+      document.getElementById('ar-res').innerHTML = c.v ? resultsHtml({ results: [{ label: 'Clearance de creatinina (' + c.metodo + ')', value: fmt(c.v, 0), unit: 'mL/min', main: true, sub: 'Estágio KDIGO ' + PRX.estagioRenal(c.v) }] }) +
+          '<p class="note">' + lista.filter(function (x) { return x.ajustar; }).length + ' de ' + lista.length + ' medicamentos com ajuste cadastrado pedem atenção com este ClCr.</p>'
+        : '<p class="note">Informe idade, peso, creatinina e sexo (ou o ClCr já calculado).</p>';
+      document.getElementById('ar-l').innerHTML = lista.filter(function (x) { return !t || norm(x.nome).indexOf(t) >= 0; }).map(function (x) {
+        return '<div class="int-item ' + (x.ajustar ? 'warn' : x.ajustar === false ? 'ok' : 'info') + ' ar-i"><b>' + (x.ajustar ? '⚠️ ' : x.ajustar === false ? '✅ ' : '') + '<a href="#/droga/' + esc(x.id) + '">' + esc(x.nome) + '</a></b> <span class="badge">ClCr &lt; ' + x.limite + '</span><p>' + esc(x.txt) + '</p></div>';
+      }).join('') || '<p class="empty-msg">Nenhum medicamento.</p>';
+    }
+    f.addEventListener('input', run); f.addEventListener('change', run); q.oninput = run;
+    run();
+  }
+
+  // ---- Medicamentos de alta vigilância ----
+  function viewAltaVigilancia() {
+    setHeader('Alta vigilância', true);
+    var hv = D.DRUGS.filter(isHV).sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); });
+    var grupos = {};
+    hv.forEach(function (d) { var g = d.classe.split(' — ')[0]; (grupos[g] = grupos[g] || []).push(d); });
+    $app.innerHTML = '<div class="head-row"><p class="lead">Medicamentos potencialmente perigosos do app: erros com eles causam dano grave. Dupla checagem independente no preparo e na administração.</p>' + favButton('view:alta-vigilancia') + '</div>' +
+      '<div class="sec"><h3>🛡️ Barreiras de segurança</h3><ul class="checks-t"><li>Prescrição completa: dose, unidade por extenso, via, velocidade e concentração.</li><li>Armazenamento separado e identificado; eletrólitos concentrados fora das unidades quando possível.</li>' +
+        '<li>Concentrações padronizadas e bomba de infusão.</li><li>Dupla checagem independente (duas pessoas, contas feitas separadamente).</li><li>Conhecer o antídoto ou reversor e onde ele fica.</li></ul></div>' +
+      '<div class="search"><input id="hv-q" type="search" placeholder="Filtrar…" aria-label="Filtrar"></div><div id="hv-l"></div>' +
+      '<details class="sec"><summary><b>📚 Fontes</b></summary><ul class="fontes"><li>ISMP Brasil — Medicamentos potencialmente perigosos de uso hospitalar (lista atualizada).</li><li>Ministério da Saúde/Anvisa — Protocolo de segurança na prescrição, uso e administração de medicamentos (2013).</li></ul>' +
+        '<p class="note">A lista mostra os medicamentos de alta vigilância cadastrados no bulário do app; a lista do ISMP é mais ampla. Texto resumido próprio do Plantonista.</p></details>' +
+      revisaoLinha('alta-vigilancia') + '<div class="ref-btns"><a class="btn sm ghost" href="#/prescricao">📝 Prescrição e validação</a>' + reportarHtml('Alta vigilância') + '</div>';
+    var q = document.getElementById('hv-q');
+    function run() {
+      var t = norm(q.value.trim());
+      document.getElementById('hv-l').innerHTML = Object.keys(grupos).sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); }).map(function (g) {
+        var ds = grupos[g].filter(function (d) { return !t || norm(d.nome + ' ' + d.classe).indexOf(t) >= 0; });
+        return ds.length ? '<h3 class="sub-h">' + esc(g) + '</h3><div class="list">' + ds.map(function (d) {
+          var a = DB.ANTIDOTOS[d.id], at = typeof a === 'string' ? rxNome(a) : a && a.nome ? a.nome : '';
+          return card('#/droga/' + d.id, '🔴', d.nome, (at ? 'Antídoto/reversor: ' + at : 'Sem antídoto específico cadastrado') + (DB.VIA_EXCLUSIVA[d.id] ? ' · via exclusiva' : ''), 'droga:' + d.id);
+        }).join('') + '</div>' : '';
+      }).join('') || '<p class="empty-msg">Nenhum medicamento.</p>';
+    }
+    q.oninput = run; run();
   }
 
   // ---- Checklist rápido do choque ----
@@ -3685,7 +3897,10 @@
       }
       ultimoTexto = RS.infusao({ nome: cur ? cur.nome : 'Infusão contínua', qtd: qtd, u: qu, vol: vol, conc: conc, concU: duInfo.mass, dose: dose, doseU: du, perKg: duInfo.perKg, peso: pw,
         mlh: mlhAtual, duracaoMin: mlhAtual > 0 ? vol / mlhAtual * 60 : 0, preparo: preparo, obs: sol.obs, faixa: cur && cur.doseUnit === du ? cur.faixa : null }, formatoTexto());
-      h += textoProntoHtml(ultimoTexto);
+      h += textoProntoHtml(ultimoTexto) + '<div class="ref-btns">' + rxBotao() + '</div>';
+      var nomeInf = cur ? cur.nome : 'Infusão contínua', idInf = cur && NOMES[cur.id] ? cur.id : '';
+      rxAtual = function () { return { id: idInf, nome: nomeInf, dose: fmt(qtd) + ' ' + qu + ' em ' + fmt(vol, 0) + ' mL', via: 'EV contínuo', intervalo: '', diluicao: '', tempo: '',
+        obs: 'Iniciar a ' + fmt(mlhAtual, 1) + ' mL/h (' + fmt(dose) + ' ' + du + ')' + (sol.obs ? '; ' + sol.obs : '') }; };
       tpTexto = ultimoTexto; tpRerender = run;
       if (h !== ultimoHtml) { ultimoHtml = h; out.innerHTML = h; } // não redesenha à toa (o "change" ao sair do campo apagaria o clique em andamento)
     }
@@ -4515,7 +4730,7 @@
             '<div class="field"><label for="pr-dil">Volume do diluente</label><select id="pr-dil">' + optsHtml(AP.VOLUMES, null, labVol) + '</select></div></div>' +
             (dd && dd.diluente ? '<small class="hint-sel">Compatível pela ficha: ' + esc(dd.diluente) + '</small>' : '')) +
           (im ? '' : '<div class="field"><label for="pr-t">Tempo de administração</label><select id="pr-t">' + optsHtml(temposDe(did), null, labTempo) + '</select></div>') +
-        '</form><div id="prep" aria-live="polite"></div><div id="prep-tp"></div><button class="btn" id="reg-btn" type="button">✓ Registrar administração agora</button>') +
+        '</form><div id="prep" aria-live="polite"></div><div id="prep-tp"></div><div class="ref-btns">' + rxBotao() + '</div><button class="btn" id="reg-btn" type="button">✓ Registrar administração agora</button>') +
       (m.lib ? '<a class="btn ghost" href="#/compatibilidade">🔗 Checar interações com outros medicamentos</a><div hidden>' : '<div>') +
       '<h2>🔗 Interações com esta maleta</h2>' +
       (ints.length ? ints.map(function (i) {
@@ -4564,17 +4779,19 @@
         : (r.via === 'pronto' ? fmt(r.aspirar, 1) + ' mL da bolsa' : 'aspirar ' + fmt(r.aspirar, 2) + ' mL') +
           (r.diluenteMl > 0 ? '; diluir em ' + fmt(r.diluenteMl, 0) + ' mL de ' + dilNome() : '') +
           (r.tempo > 0 ? '; ' + (r.diluenteMl > 0 || r.via === 'pronto' ? 'infundir' : 'EV lento') + ' em ' + fmtTempo(r.tempo) + (r.mlh && (r.diluenteMl > 0 || r.via === 'pronto') ? ' (' + fmt(r.mlh, 1) + ' mL/h)' : '') : '; bolus')) };
-      if (r.bloqueio) { ultimo = null; porTexto($ptp, ''); out.innerHTML = '<ol class="steps">' + steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol><div class="alert bad" role="alert">⛔ ' + esc(r.bloqueio) + '</div>'; return; }
+      if (r.bloqueio) { ultimo = null; rxItem = null; porTexto($ptp, ''); out.innerHTML = '<ol class="steps">' + steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol><div class="alert bad" role="alert">⛔ ' + esc(r.bloqueio) + '</div>'; return; }
       out.innerHTML = '<ol class="steps">' + steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' +
         av.map(function (a) { return '<div class="alert warn">⚠️ ' + esc(a) + '</div>'; }).join('');
       var ehIm = r.via === 'im', infunde = r.tempo > 0 && !ehIm;
+      rxItem = { id: did || '', nome: d.nome, dose: fmt(dose, 3) + ' ' + d.conc.u, via: ehIm ? (/^SC/.test(dd.viaTxt || '') ? 'SC' : 'IM') : 'EV', intervalo: sug && sug.freq ? sug.freq : '',
+        diluicao: !ehIm && r.diluenteMl > 0 ? 'em ' + fmt(r.diluenteMl, 0) + ' mL de ' + dilNome() : '', tempo: infunde ? fmtTempo(r.tempo) : '', obs: '' };
       porTexto($ptp, RS.administracao({ nome: d.nome, dose: fmt(dose, 3) + ' ' + d.conc.u, apresentacao: concTxt(d.conc), passos: steps.map(txtDe), avisos: av,
         via: ehIm ? (dd.viaTxt || 'IM/SC') : 'EV' + (infunde ? '' : ' em bolus'), diluicao: r.diluenteMl > 0 ? 'em ' + fmt(r.diluenteMl, 0) + ' mL de ' + dilNome() : '',
         tempo: infunde ? fmtTempo(r.tempo) : '', intervalo: sug && sug.freq ? sug.freq : '',
         conta: { dose: fmt(dose, 3) + ' ' + d.conc.u, concentracao: fmt(d.conc.qtd / d.conc.vol, 3) + ' ' + d.conc.u + '/mL', volume: fmt(r.aspirar, 2) + ' mL' } }, formatoTexto()));
     }
-    var $ptp = document.getElementById('prep-tp');
-    tpRerender = run;
+    var $ptp = document.getElementById('prep-tp'), rxItem = null;
+    tpRerender = run; rxAtual = function () { return rxItem; };
     document.getElementById('reg-btn').onclick = function () {
       if (!ultimo || !(num($d.value) > 0)) { toast('Complete ou corrija o preparo antes de registrar.', true); return; }
       var dados = ultimo;
@@ -5759,7 +5976,7 @@
     }
     addVoz(eq); eq.addEventListener('input', render); render();
   }
-  var ESCALA_PROT = { nihss: ['avc'], cincinnati: ['avc'], 'hunt-hess': ['avc'], rankin: ['avc'], qsofa: ['sepse'], sofa: ['sepse'], news2: ['sepse'], 'cam-icu': ['delirium'], 'wells-tep': ['tep'],
+  var ESCALA_PROT = { nihss: ['avc'], abcd2: ['avc'], perc: ['tep'], heart: ['sca'], timi: ['sca'], cincinnati: ['avc'], 'hunt-hess': ['avc'], rankin: ['avc'], qsofa: ['sepse'], sofa: ['sepse'], news2: ['sepse'], 'cam-icu': ['delirium'], 'wells-tep': ['tep'],
     'wells-tvp': ['tev-profilaxia'], padua: ['tev-profilaxia'], morse: ['quedas'], downton: ['quedas'], 'humpty-dumpty': ['quedas'], braden: ['lesao-pressao'], push: ['lesao-pressao'], glasgow: ['tce'], 'glasgow-ped': ['tce'],
     silverman: ['reanimacao-neonatal'], apgar: ['reanimacao-neonatal'], poss: ['dor'], dor: ['dor'], bps: ['dor'], cpot: ['dor'], flacc: ['dor'], flebite: ['extravasamento'], infiltracao: ['extravasamento'], cha2ds2vasc: ['fa'], hasbled: ['fa'], curb65: ['pneumonia'], 'child-pugh': ['hda'], bishop: ['tpp'] };
   function protEscala(id) {
@@ -5900,7 +6117,7 @@
       ['uti', '🫁', 'UTI e paciente crítico', [['#/uti', '🏥', 'Aba UTI'], ['#/assistente-vm', '🫁', 'Assistente de ventilação (VM, VNI, alto fluxo)'], ['#/infusao', '🫀', 'Drogas vasoativas / infusão contínua'],
         ['#/gasometria', '🧪', 'Interpretar gasometria'], ['#/calc/relacao-pf', '🫁', 'Relação P/F'], ['#/escala/rass', '📋', 'RASS'], ['#/ecg', '💓', 'ECG básico']]],
       ['med', '💊', 'Medicamentos', [['#/drogas', '💊', 'Bulário'], ['#/aplicacao', '💉', 'Aplicação de medicamentos'], ['#/aplicacao/sonda', '🧷', 'Posso triturar? (sonda)'], ['#/aplicacao/certos', '✅', 'Checklist dos 9 certos'], ['#/aplicacao/conserv', '🗓️', 'Estabilidade e proteção da luz'], ['#/classes', '🧭', 'Classes de medicamentos'], ['#/antimicrobianos', '🦠', 'Antibióticos e resistência'], ['#/compatibilidade', '🔗', 'Interações e compatibilidade em Y'],
-        ['#/hipodermoclise', '💧', 'Hipodermóclise'], ['#/scanner', '📷', 'Ler código de barras da caixa'], ['#/conferencia', '✅', 'Conferência das fichas']]],
+        ['#/hipodermoclise', '💧', 'Hipodermóclise'], ['#/scanner', '📷', 'Ler código de barras da caixa'], ['#/conferencia', '✅', 'Conferência das fichas'], ['#/prescricao', '📝', 'Prescrição e validação'], ['#/ajuste-renal', '🫘', 'Ajuste renal de doses'], ['#/alta-vigilancia', '🔴', 'Alta vigilância']]],
       ['calc', '🧮', 'Cálculos e avaliação', [['#/calculadoras', '🧮', 'Todas as calculadoras'], ['#/calc/gotejamento', '💧', 'Gotejamento'], ['#/escalas', '📋', 'Escalas clínicas'], ['#/escala/glasgow', '🧠', 'Glasgow'], ['#/escala/news2', '📊', 'NEWS2'],
         ['#/escala-historico', '🗂️', 'Avaliações salvas'], ['#/laboratorio', '🧪', 'Valores laboratoriais']]],
       ['cuid', '📑', 'Protocolos e cuidado', [['#/protocolos', '📑', 'Protocolos'], ['#/pops', '📘', 'POPs de enfermagem'], ['#/processo-enfermagem', '🧾', 'Processo de Enfermagem']].concat(MOD.MODULOS.map(function (m) { return ['#/modulo/' + m.id, m.icon, m.nome]; }))],
@@ -6110,8 +6327,8 @@
     var parts = h.split('/');
     window.scrollTo(0, 0);
     pararPCRTimers();
-    tpRerender = null; tpTexto = '';
-    var rk = { protocolo: 'prot:' + parts[1], sri: 'view:sri', hipodermoclise: 'view:hipo', calc: 'calc:' + parts[1], droga: 'droga:' + parts[1], escala: 'escala:' + parts[1], pcr: 'view:pcr', 'emergencia-ped': 'view:emergped', compatibilidade: 'view:compat', infusao: 'view:infusao', modulo: 'mod:' + parts[1], scanner: 'view:scanner', classes: 'view:classes', plantao: 'view:plantao', sbar: 'view:sbar', antimicrobianos: 'view:antimicrobianos', pop: 'pop:' + parts[1], 'processo-enfermagem': 'view:pe', laboratorio: 'view:lab', ecg: 'view:ecg', ventilador: 'view:vent', 'assistente-vm': 'view:avm', codigo: 'cod:' + parts[1], choque: 'view:choque', gasometria: 'view:gaso', queimados: 'view:queim', monitor: 'view:monitor', treino: 'view:treino' }[parts[0]];
+    tpRerender = null; tpTexto = ''; rxAtual = null;
+    var rk = { protocolo: 'prot:' + parts[1], sri: 'view:sri', hipodermoclise: 'view:hipo', calc: 'calc:' + parts[1], droga: 'droga:' + parts[1], escala: 'escala:' + parts[1], pcr: 'view:pcr', 'emergencia-ped': 'view:emergped', compatibilidade: 'view:compat', infusao: 'view:infusao', modulo: 'mod:' + parts[1], scanner: 'view:scanner', classes: 'view:classes', plantao: 'view:plantao', sbar: 'view:sbar', antimicrobianos: 'view:antimicrobianos', pop: 'pop:' + parts[1], 'processo-enfermagem': 'view:pe', laboratorio: 'view:lab', ecg: 'view:ecg', ventilador: 'view:vent', 'assistente-vm': 'view:avm', codigo: 'cod:' + parts[1], choque: 'view:choque', prescricao: 'view:prescricao', 'ajuste-renal': 'view:ajuste-renal', 'alta-vigilancia': 'view:alta-vigilancia', gasometria: 'view:gaso', queimados: 'view:queim', monitor: 'view:monitor', treino: 'view:treino' }[parts[0]];
     if (rk && (parts[1] || rk.indexOf('view:') === 0)) addRecente(rk);
     var bloqueado = !window.Conta.liberado(location.hash || '#/');
     if (bloqueado) viewPaywall(parts[0]); else switch (parts[0]) {
@@ -6123,6 +6340,9 @@
       case 'favoritos': viewFavoritos(); break;
       case 'perfil': viewPerfil(parts[1]); break;
       case 'choque': viewChoque(); break;
+      case 'prescricao': viewPrescricao(); break;
+      case 'ajuste-renal': viewAjusteRenal(); break;
+      case 'alta-vigilancia': viewAltaVigilancia(); break;
       case 'botao-emergencia': viewBotaoEmergencia(); break;
       case 'calc': viewCalc(parts[1], parts[2]); break;
       case 'infusao': viewInfusao(parts[1]); break;
