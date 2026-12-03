@@ -101,7 +101,55 @@
     return L.join('\n');
   }
 
-  var api = { FORMATOS: FORMATOS, formato: formato, lerSolucao: lerSolucao, infusao: infusao };
+  var TIT_CALC = { enfermagem: 'Resumo do preparo e da administração', medicina: 'Apoio à prescrição', farmacia: 'Resumo para validação farmacêutica', estudante: 'Resumo do cálculo' };
+  function rodape(agora) { return 'Gerado no Plantonista em ' + dataHora(agora) + '. Conferir com a prescrição, a bula e o protocolo da instituição.'; }
+
+  /**
+   * Texto de qualquer calculadora.
+   * d = { titulo, medicamento?, entradas: [[rótulo, valor]], resultados: [[rótulo, valor]], avisos: [], notas: [], tipo: 'med' | 'registro' }
+   * 'registro' (IMC, clearance, ânion gap…) não depende da área: vira "Registro do cálculo".
+   */
+  function calculo(d, formatoId, agora) {
+    var f = formato(formatoId), reg = d.tipo !== 'med', L = [];
+    L.push((reg ? 'Registro do cálculo' : TIT_CALC[f.id]) + ' — ' + d.titulo + (d.medicamento ? ' (' + d.medicamento + ')' : ''));
+    if (d.entradas.length) { L.push('Dados:'); d.entradas.forEach(function (e) { L.push('• ' + e[0] + ': ' + e[1]); }); }
+    L.push('Resultado:'); d.resultados.forEach(function (r) { L.push('• ' + r[0] + ': ' + r[1]); });
+    var av = d.avisos || [], nt = d.notas || [];
+    if (reg || f.id === 'estudante') nt.forEach(function (n) { L.push('Como calcular: ' + n); });
+    if (!reg && f.id !== 'estudante') av.forEach(function (a) { L.push('Atenção: ' + a); });
+    if (!reg && f.id === 'enfermagem') L.push('Dupla checagem: ____________  Horário: ____');
+    if (!reg && f.id === 'medicina') L.push('Medicamento, via e intervalo: ____________________');
+    if (!reg && f.id === 'farmacia') L.push('Validado por: ____________________');
+    L.push(''); L.push(rodape(agora));
+    return L.join('\n');
+  }
+
+  /**
+   * Preparo de uma dose para o paciente (tela Atender).
+   * d = { nome, dose, apresentacao, passos: [texto], avisos: [], via: 'EV'|'IM/SC'|…, diluicao?: 'em 100 mL de SF 0,9%', tempo?: '30 min',
+   *       intervalo?, conta?: { dose, concentracao, volume } }
+   */
+  function administracao(d, formatoId, agora) {
+    var f = formato(formatoId), L = [];
+    L.push(f.titulo + ' — ' + d.nome);
+    if (f.id === 'medicina') {
+      L.push('');
+      L.push('1. ' + d.nome + ' ' + d.dose + ' ' + d.via + (d.diluicao ? ', diluído ' + d.diluicao : '') + (d.tempo ? ', infundir em ' + d.tempo : '') + '.');
+      L.push('   Intervalo: ' + (d.intervalo || '____________'));
+    } else {
+      L.push('Dose: ' + d.dose + ' · Apresentação: ' + d.apresentacao);
+      if (f.id === 'estudante' && d.conta) L.push('Volume = dose ÷ concentração = ' + d.conta.dose + ' ÷ ' + d.conta.concentracao + ' = ' + d.conta.volume);
+      L.push('Preparo:');
+      d.passos.forEach(function (p, i) { L.push((i + 1) + '. ' + p); });
+      if (f.id !== 'estudante') (d.avisos || []).forEach(function (a) { L.push('Atenção: ' + a); });
+      if (f.id === 'enfermagem') L.push('Dupla checagem: ____________  Administrado às: ____');
+      if (f.id === 'farmacia') { if (d.intervalo) L.push('Intervalo de referência: ' + d.intervalo); L.push('Validado por: ____________________'); }
+    }
+    L.push(''); L.push(rodape(agora));
+    return L.join('\n');
+  }
+
+  var api = { FORMATOS: FORMATOS, formato: formato, lerSolucao: lerSolucao, infusao: infusao, calculo: calculo, administracao: administracao };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Resumo = api;
 })(this);
