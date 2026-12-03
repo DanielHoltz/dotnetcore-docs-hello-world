@@ -918,6 +918,9 @@
     MOD.MODULOS.forEach(function (m) { e.push({ key: 'mod:' + m.id, href: '#/modulo/' + m.id, icon: m.icon, title: 'Módulo ' + m.nome, desc: m.desc, search: 'modulo area ' + m.nome + ' ' + m.desc }); });
     PR.PROTOCOLOS.forEach(function (p) { e.push({ key: 'prot:' + p.id, href: '#/protocolo/' + p.id, icon: '📑', title: p.nome, desc: 'Protocolo · ' + p.resumo, search: textoProtocolo(p) + ' protocolo conduta' }); });
     e.push({ key: 'view:prescricao', href: '#/prescricao', icon: '📝', title: 'Prescrição e receita', desc: 'Receita de consultório e alta, prescrição hospitalar e validação', search: 'prescricao prescrever receita receituario controle especial antimicrobiano imprimir pdf validacao farmaceutica triagem interacao duplicidade terapeutica alergia ajuste renal farmacia medico' });
+    e.push({ key: 'view:exames', href: '#/exames', icon: '🧪', title: 'Pedido de exames', desc: 'Solicitação de exames para imprimir, com modelos', search: 'pedido solicitacao exames laboratorio imagem hemograma requisicao sadt' });
+    e.push({ key: 'view:atestado', href: '#/atestado', icon: '📄', title: 'Atestado e declarações', desc: 'Afastamento, comparecimento e acompanhante', search: 'atestado medico afastamento declaracao comparecimento acompanhante cid' });
+    e.push({ key: 'view:historico-receitas', href: '#/historico-receitas', icon: '🗂️', title: 'Histórico de documentos', desc: 'Receitas, exames e atestados por paciente (opcional, no aparelho)', search: 'historico receitas pacientes repetir receita uso continuo' });
     e.push({ key: 'view:ajuste-renal', href: '#/ajuste-renal', icon: '🫘', title: 'Ajuste renal de doses', desc: 'Clearance de creatinina e medicamentos que pedem ajuste', search: 'ajuste renal clearance creatinina cockcroft gault insuficiencia renal dose kdigo farmacia' });
     e.push({ key: 'view:alta-vigilancia', href: '#/alta-vigilancia', icon: '🔴', title: 'Medicamentos de alta vigilância', desc: 'Lista do app, antídotos e barreiras de segurança', search: 'alta vigilancia mpp potencialmente perigosos ismp dupla checagem antidoto farmacia' });
     e.push({ key: 'view:choque', href: '#/choque', icon: '🩸', title: 'Choque — checklist rápido', desc: 'Reconhecer, estabilizar, tipo, tratar e reavaliar', search: 'choque checklist hipotensao hipoperfusao septico hipovolemico cardiogenico obstrutivo anafilatico indice de choque lactato pam noradrenalina' });
@@ -1296,6 +1299,7 @@
           return '<button type="button" class="am-chip' + (r.alergias.indexOf(a.id) >= 0 ? ' on' : '') + '" data-rx-al="' + esc(a.id) + '" aria-pressed="' + (r.alergias.indexOf(a.id) >= 0) + '"><b>' + esc(a.nome) + '</b></button>';
         }).join('') + '</div><p class="note">O nome do paciente só é digitado na hora de imprimir e não fica salvo.</p></details>' +
       '<h2>Itens <small id="rx-n"></small></h2><div id="rx-itens"></div><div id="rx-acoes"></div>' +
+      '<div class="ref-btns rx-outros" id="rx-outros"><a class="btn sm ghost" href="#/exames">🧪 Pedido de exames</a><a class="btn sm ghost" href="#/atestado">📄 Atestado e declarações</a><a class="btn sm ghost" href="#/historico-receitas">🗂️ Histórico</a></div>' +
       '<div class="sec rx-novo"><h3>➕ Adicionar medicamento</h3><div id="rx-rec"></div><div class="search"><input id="rx-q" type="search" placeholder="Buscar medicamento (ex.: amoxicilina)…" autocomplete="off" aria-label="Buscar medicamento"></div><div class="list" id="rx-res"></div>' +
         '<form class="form" id="rx-form" onsubmit="return false" hidden></form>' +
         '<div id="rx-cls"></div></div>' +
@@ -1328,7 +1332,7 @@
       }).join('') + '</div>' : '';
       document.querySelectorAll('[data-rx-rec]').forEach(function (b) { b.onclick = function () { var x = rec[+b.getAttribute('data-rx-rec')]; abrirForm(x.id, -1, x.id ? '' : x.nome, x); }; });
       $q.placeholder = r.modo === 'receita' ? 'Buscar medicamento (ex.: amoxicilina)…' : 'Buscar no bulário (ex.: ceftriaxona)…';
-      document.getElementById('rx-presc').hidden = r.modo !== 'receita';
+      document.getElementById('rx-presc').hidden = r.modo !== 'receita'; document.getElementById('rx-outros').hidden = r.modo !== 'receita';
     }
     function renderModelos() {
       var ms = store.get('rxModelos', []);
@@ -1511,6 +1515,219 @@
     renderFonte(); renderModelos(); render();
   }
 
+  // ---- Documentos do prescritor: cabeçalho, assinatura e histórico opcional ----
+  var DOCS = window.Documentos, rxPacTransito = '', rxAtTransito = null; // vindos do histórico ("repetir"); só em memória
+  var ROTAS_DOC = ['prescricao', 'receita', 'exames', 'atestado'];
+  function rxCab(pr) {
+    return '<header class="rc-cab"><b>' + esc(pr.nome || '________________________') + '</b><span>' + esc([pr.especialidade, (pr.conselho || 'CRM') + ' ' + (pr.registro || '______') + (pr.uf ? '/' + pr.uf : ''), pr.rqe ? 'RQE ' + pr.rqe : ''].filter(Boolean).join(' · ')) + '</span>' +
+      (pr.endereco || pr.telefone ? '<span>' + esc([pr.endereco, pr.cidade, pr.telefone].filter(Boolean).join(' · ')) + '</span>' : '') + '</header>';
+  }
+  function rxDataExtenso(iso) { var dt = iso ? new Date(iso + 'T12:00:00') : new Date(); return dt.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }); }
+  function rxAssinatura(pr, iso) {
+    return '<p>' + esc((pr.cidade ? pr.cidade + ', ' : '') + rxDataExtenso(iso)) + '</p><div class="rc-ass"><span></span>' + esc(pr.nome || 'Assinatura e carimbo') +
+      (pr.registro ? '<small>' + esc((pr.conselho || 'CRM') + ' ' + pr.registro + (pr.uf ? '/' + pr.uf : '')) + '</small>' : '') + '</div>';
+  }
+  function rxAvisoPrescritor(pr) { return !pr.nome || !pr.registro ? '<div class="alert warn">🥼 Preencha seus dados de prescritor (nome e registro no conselho) na tela de prescrição, modo Receita, para o cabeçalho sair completo. <a href="#/prescricao">Preencher</a></div>' : ''; }
+  function rxHistLigado() { return !!store.get('histConsent', false) && !!store.get('histOn', false); }
+  function rxHistHtml() { return '<label class="rx-cont rc-hist"><input type="checkbox" id="rc-hist"' + (rxHistLigado() ? ' checked' : '') + '> Guardar no histórico deste aparelho, com o nome do paciente</label>'; }
+  function rxHistConsentir() {
+    return ask({ titulo: 'Histórico de pacientes', ok: 'Concordo e ativar',
+      msg: 'Nome do paciente e documentos emitidos ficam guardados só neste aparelho (não vão para nenhum servidor). São dados de saúde, sensíveis pela LGPD (Lei nº 13.709/2018, art. 11): proteja o aparelho com senha, não compartilhe o acesso e apague o que não precisar mais. Você pode apagar tudo a qualquer momento em Histórico.' })
+      .then(function (ok) { if (ok) { store.set('histConsent', true); store.set('histOn', true); } return !!ok; });
+  }
+  function rxHistBind() {
+    var c = document.getElementById('rc-hist'); if (!c) return;
+    c.onchange = function () {
+      if (!c.checked) { store.set('histOn', false); return; }
+      if (store.get('histConsent', false)) { store.set('histOn', true); return; }
+      c.checked = false; rxHistConsentir().then(function (ok) { c.checked = ok; });
+    };
+  }
+  /** Guarda no histórico se ligado; evita duplicar quando imprime o mesmo documento de novo. */
+  function rxHistSalvar(tipo, paciente, resumo, dados) {
+    if (!rxHistLigado()) return false;
+    paciente = String(paciente || '').trim();
+    if (!paciente) { toast('Digite o nome do paciente para guardar no histórico.', true); return false; }
+    var h = store.get('historico', []), reg = { id: Date.now().toString(36), quando: new Date().toISOString(), paciente: paciente, tipo: tipo, resumo: resumo, dados: dados };
+    if (h[0] && h[0].tipo === tipo && DOCS.chave(h[0].paciente) === DOCS.chave(paciente) && JSON.stringify(h[0].dados) === JSON.stringify(dados)) h = h.slice(1);
+    store.set('historico', DOCS.registrar(h, reg, 300));
+    return true;
+  }
+  function rxImprimir(tipo, paciente, resumo, dados) { if (rxHistSalvar(tipo, paciente, resumo, dados)) toast('Guardado no histórico do aparelho'); setTimeout(function () { window.print(); }, 50); }
+
+  // ---- Solicitação de exames ----
+  function viewExames() {
+    setHeader('Solicitação de exames', true);
+    var pr = rxPrescritor(), st = store.get('exames', null) || {}, nome = rxPacTransito; rxPacTransito = '';
+    st = { sel: Array.isArray(st.sel) ? st.sel : [], extra: st.extra || '', indicacao: st.indicacao || '', cid: st.cid || '', cidAutorizado: !!st.cidAutorizado };
+    document.body.classList.add('rc-imprimir');
+    var dataIso = new Date().toISOString().slice(0, 10);
+    $app.innerHTML = '<div class="rc-ctrl no-print">' + rxAvisoPrescritor(pr) +
+        '<div class="field"><label for="rc-nome">Nome do paciente</label><input class="txt" id="rc-nome" type="text" autocomplete="off" value="' + esc(nome) + '" placeholder="Só é guardado se o histórico estiver ligado"></div>' +
+        '<div id="ex-mods"></div>' +
+        '<h3 class="sub-h">🧪 Exames <small id="ex-n"></small></h3><div class="search"><input id="ex-q" type="search" placeholder="Filtrar exames…" aria-label="Filtrar exames"></div>' +
+        DOCS.EXAMES.map(function (g) {
+          return '<details class="rx-cl ex-g" data-ex-g="' + g.id + '"><summary><span>' + g.ic + '</span> <b>' + esc(g.nome) + '</b> <small data-ex-c="' + g.id + '"></small></summary><div class="list">' +
+            g.itens.map(function (x) { return '<label class="pick" data-name="' + esc(norm(x)) + '"><input type="checkbox" value="' + esc(x) + '"' + (st.sel.indexOf(x) >= 0 ? ' checked' : '') + '><span class="card-t"><b>' + esc(x) + '</b></span></label>'; }).join('') + '</div></details>';
+        }).join('') +
+        '<div class="field"><label for="ex-extra">Outros exames (um por linha)</label><textarea id="ex-extra" rows="3" placeholder="ex.: Radiografia de joelho direito (AP e perfil)">' + esc(st.extra) + '</textarea></div>' +
+        '<div class="field"><label for="ex-ind">Indicação clínica</label><input class="txt" id="ex-ind" type="text" value="' + esc(st.indicacao) + '" placeholder="ex.: investigação de anemia"></div>' +
+        '<div class="row2"><div class="field"><label for="ex-cid">CID-10 (opcional)</label><input class="txt" id="ex-cid" type="text" value="' + esc(st.cid) + '" placeholder="ex.: D64.9"></div>' +
+          '<div class="field"><span class="lbl">&nbsp;</span><label class="rx-cont"><input type="checkbox" id="ex-cida"' + (st.cidAutorizado ? ' checked' : '') + '> Paciente autorizou o CID</label></div></div>' +
+        '<div class="field"><label for="rc-data">Data</label><input id="rc-data" type="date" value="' + dataIso + '"></div>' + rxHistHtml() +
+        '<div class="ref-btns"><button type="button" class="btn" id="rc-print">🖨️ Imprimir ou salvar PDF</button><button type="button" class="btn ghost" id="ex-enviar">📤 Enviar texto</button>' +
+          '<button type="button" class="btn ghost" id="ex-msalvar">💾 Salvar como modelo</button><button type="button" class="btn ghost" id="ex-limpar">Limpar</button></div>' +
+        '<p class="note">Lista só com nomes de exames: a indicação é do solicitante. Para convênios, alguns exigem a guia própria (padrão TISS).</p>' +
+      '</div><div class="rc-docs" id="rc-docs"></div>';
+    var $nome = document.getElementById('rc-nome');
+    function ler() {
+      st.sel = [].map.call($app.querySelectorAll('.ex-g input:checked'), function (i) { return i.value; });
+      st.extra = document.getElementById('ex-extra').value; st.indicacao = document.getElementById('ex-ind').value.trim();
+      st.cid = document.getElementById('ex-cid').value.trim(); st.cidAutorizado = document.getElementById('ex-cida').checked;
+      store.set('exames', st);
+    }
+    function render() {
+      ler();
+      var lista = DOCS.listaExames(st), data = document.getElementById('rc-data').value;
+      document.getElementById('ex-n').textContent = lista.length ? '(' + lista.length + ')' : '';
+      DOCS.EXAMES.forEach(function (g) { var n = g.itens.filter(function (x) { return st.sel.indexOf(x) >= 0; }).length; document.querySelector('[data-ex-c="' + g.id + '"]').textContent = n ? n + ' marcado' + (n > 1 ? 's' : '') : g.itens.length; });
+      document.getElementById('rc-docs').innerHTML = lista.length ? '<section class="rc-folha">' + rxCab(pr) + '<h2 class="rc-tit">Solicitação de exames</h2>' +
+        '<div class="rc-pac"><span>Paciente: <b>' + esc($nome.value.trim() || '__________________________________') + '</b></span></div>' +
+        '<p class="rc-sol">Solicito:</p><ol class="rc-itens">' + lista.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' +
+        (st.indicacao ? '<p class="rc-ind"><b>Indicação clínica:</b> ' + esc(st.indicacao) + '</p>' : '') +
+        (st.cid && st.cidAutorizado ? '<p class="rc-ind"><b>CID-10:</b> ' + esc(st.cid) + '</p>' : '') +
+        '<footer class="rc-pe">' + rxAssinatura(pr, data) + '</footer></section>' : '<div class="empty-box no-print">🧪<p>Marque os exames ou digite em “Outros exames”.</p></div>';
+      if (st.cid && !st.cidAutorizado) document.getElementById('rc-docs').insertAdjacentHTML('afterbegin', '<div class="alert warn no-print">O CID só sai no documento com a autorização do paciente.</div>');
+    }
+    function renderMods() {
+      var ms = store.get('exModelos', []);
+      document.getElementById('ex-mods').innerHTML = ms.length ? '<span class="lbl">Seus modelos <small>(toque e segure para excluir)</small></span><div class="pchips rx-recs">' + ms.map(function (m, i) { return '<button type="button" class="pchip" data-ex-m="' + i + '">' + esc(m.nome) + '</button>'; }).join('') + '</div>' : '';
+      document.querySelectorAll('[data-ex-m]').forEach(function (b) { b.onclick = function () {
+        var m = ms[+b.getAttribute('data-ex-m')];
+        $app.querySelectorAll('.ex-g input').forEach(function (i) { if (m.sel.indexOf(i.value) >= 0) i.checked = true; });
+        var ex = document.getElementById('ex-extra'); if (m.extra) ex.value = (ex.value.trim() ? ex.value.trim() + '\n' : '') + m.extra;
+        render(); toast('Modelo “' + m.nome + '” aplicado');
+      }; b.oncontextmenu = function (e) { e.preventDefault(); var i = +b.getAttribute('data-ex-m'); ask({ titulo: 'Excluir modelo', msg: 'Excluir “' + ms[i].nome + '”?', ok: 'Excluir' }).then(function (ok) { if (ok) { ms.splice(i, 1); store.set('exModelos', ms); renderMods(); } }); }; });
+    }
+    $app.querySelector('.rc-ctrl').addEventListener('input', render);
+    $app.querySelector('.rc-ctrl').addEventListener('change', render);
+    document.getElementById('ex-q').oninput = function (e) {
+      var t = norm(e.target.value.trim());
+      $app.querySelectorAll('.ex-g').forEach(function (g) {
+        var vis = 0; g.querySelectorAll('.pick').forEach(function (p) { var ok = !t || p.getAttribute('data-name').indexOf(t) >= 0; p.hidden = !ok; if (ok) vis++; });
+        g.hidden = !vis; if (t && vis) g.open = true;
+      });
+    };
+    document.getElementById('ex-msalvar').onclick = function () {
+      ler(); if (!DOCS.listaExames(st).length) { toast('Marque os exames antes.', true); return; }
+      ask({ titulo: 'Salvar modelo', msg: 'Nome do modelo (sem dados do paciente):', input: true, ph: 'ex.: Rotina de hipertensão', ok: 'Salvar' }).then(function (n) {
+        n = (n || '').trim(); if (!n) return;
+        var ms = store.get('exModelos', []); ms.unshift({ nome: n, sel: st.sel.slice(), extra: st.extra }); store.set('exModelos', ms.slice(0, 30)); renderMods(); toast('Modelo salvo');
+      });
+    };
+    document.getElementById('ex-limpar').onclick = function () { $app.querySelectorAll('.ex-g input').forEach(function (i) { i.checked = false; }); ['ex-extra', 'ex-ind', 'ex-cid'].forEach(function (k) { document.getElementById(k).value = ''; }); document.getElementById('ex-cida').checked = false; render(); };
+    document.getElementById('ex-enviar').onclick = function () { ler(); if (!DOCS.listaExames(st).length) return; compartilharTexto(DOCS.textoExames(Object.assign({ paciente: $nome.value.trim() }, st), pr), 'Exames'); };
+    document.getElementById('rc-print').onclick = function () {
+      ler(); var lista = DOCS.listaExames(st); if (!lista.length) { toast('Marque os exames antes.', true); return; }
+      rxImprimir('exames', $nome.value, lista.length + ' exame' + (lista.length > 1 ? 's' : '') + ': ' + lista.slice(0, 3).join(', ') + (lista.length > 3 ? '…' : ''), JSON.parse(JSON.stringify(st)));
+    };
+    rxHistBind(); renderMods(); render();
+  }
+
+  // ---- Atestado e declarações ----
+  function viewAtestado() {
+    setHeader('Atestado e declarações', true);
+    var pr = rxPrescritor(), hoje = new Date().toISOString().slice(0, 10), base = rxAtTransito || {}, nome = rxPacTransito || base.paciente || '';
+    rxAtTransito = null; rxPacTransito = '';
+    var a = { tipo: base.tipo || store.get('atTipo', 'afastamento'), dias: base.dias || '', inicio: hoje, data: hoje, de: '', ate: '', cid: '', cidAutorizado: false, acompanhado: '' };
+    document.body.classList.add('rc-imprimir');
+    $app.innerHTML = '<div class="rc-ctrl no-print">' + rxAvisoPrescritor(pr) +
+        '<div class="seg" role="radiogroup" aria-label="Tipo">' + DOCS.TIPOS_ATESTADO.map(function (t) { return '<label class="seg-opt"><input type="radio" name="at-tipo" value="' + t.id + '"' + (a.tipo === t.id ? ' checked' : '') + '><span>' + esc(t.nome) + '</span></label>'; }).join('') + '</div>' +
+        '<div class="field"><label for="rc-nome">Nome do paciente</label><input class="txt" id="rc-nome" type="text" autocomplete="off" value="' + esc(nome) + '" placeholder="Só é guardado se o histórico estiver ligado"></div>' +
+        '<div id="at-af"><div class="row2"><div class="field"><label for="at-dias">Dias de afastamento</label><input class="txt" id="at-dias" type="text" inputmode="numeric" value="' + esc(String(a.dias)) + '" placeholder="ex.: 3"></div>' +
+          '<div class="field"><label for="at-ini">A partir de</label><input id="at-ini" type="date" value="' + hoje + '"></div></div>' +
+          '<div class="row2"><div class="field"><label for="at-cid">CID-10 (opcional)</label><input class="txt" id="at-cid" type="text" placeholder="ex.: J06.9"></div>' +
+          '<div class="field"><span class="lbl">&nbsp;</span><label class="rx-cont"><input type="checkbox" id="at-cida"> Paciente autorizou o CID</label></div></div></div>' +
+        '<div id="at-dc"><div class="field"><label for="at-data">Data do atendimento</label><input id="at-data" type="date" value="' + hoje + '"></div>' +
+          '<div class="row2"><div class="field"><label for="at-de">Das</label><input id="at-de" type="time"></div><div class="field"><label for="at-ate">Às</label><input id="at-ate" type="time"></div></div>' +
+          '<div class="field" id="at-acw"><label for="at-ac">Acompanhou (opcional)</label><input class="txt" id="at-ac" type="text" placeholder="ex.: seu filho"></div></div>' +
+        '<div class="field"><label for="rc-data">Data de emissão</label><input id="rc-data" type="date" value="' + hoje + '"></div>' + rxHistHtml() +
+        '<div class="ref-btns"><button type="button" class="btn" id="rc-print">🖨️ Imprimir ou salvar PDF</button></div>' +
+        '<p class="note">O CID só entra com a autorização do paciente (Código de Ética Médica, art. 73; Res. CFM nº 1.658/2002). Confira também as regras vigentes do CFM para atestados emitidos em meio eletrônico (Res. CFM nº 2.382/2024).</p>' +
+      '</div><div class="rc-docs" id="rc-docs"></div>';
+    var $nome = document.getElementById('rc-nome');
+    function v(id) { return document.getElementById(id).value.trim(); }
+    function ler() {
+      a.tipo = ($app.querySelector('input[name=at-tipo]:checked') || {}).value || 'afastamento'; store.set('atTipo', a.tipo);
+      a.paciente = $nome.value.trim(); a.dias = v('at-dias'); a.inicio = v('at-ini'); a.cid = v('at-cid'); a.cidAutorizado = document.getElementById('at-cida').checked;
+      a.data = v('at-data'); a.de = v('at-de'); a.ate = v('at-ate'); a.acompanhado = v('at-ac');
+    }
+    function render() {
+      ler();
+      document.getElementById('at-af').hidden = a.tipo !== 'afastamento';
+      document.getElementById('at-dc').hidden = a.tipo === 'afastamento';
+      document.getElementById('at-acw').hidden = a.tipo !== 'acompanhante';
+      document.getElementById('rc-docs').innerHTML = (a.cid && !a.cidAutorizado && a.tipo === 'afastamento' ? '<div class="alert warn no-print">O CID só sai no documento com a autorização do paciente.</div>' : '') +
+        '<section class="rc-folha">' + rxCab(pr) + '<h2 class="rc-tit">' + esc(DOCS.tipoAtestado(a.tipo).titulo) + '</h2><p class="rc-at">' + esc(DOCS.atestado(a)) + '</p>' +
+        '<footer class="rc-pe">' + rxAssinatura(pr, v('rc-data')) + '</footer></section>';
+    }
+    $app.querySelector('.rc-ctrl').addEventListener('input', render);
+    $app.querySelector('.rc-ctrl').addEventListener('change', render);
+    document.getElementById('rc-print').onclick = function () {
+      ler();
+      if (a.tipo === 'afastamento' && !(parseInt(a.dias, 10) > 0)) { toast('Informe os dias de afastamento.', true); document.getElementById('at-dias').focus(); return; }
+      rxImprimir('atestado', a.paciente, DOCS.tipoAtestado(a.tipo).nome + (a.tipo === 'afastamento' ? ' — ' + a.dias + ' dia(s)' : ''), { tipo: a.tipo, dias: a.dias });
+    };
+    rxHistBind(); render();
+  }
+
+  // ---- Histórico por paciente (opcional, só no aparelho) ----
+  function viewHistoricoRx() {
+    setHeader('Histórico de documentos', true);
+    if (!store.get('histConsent', false)) {
+      $app.innerHTML = '<div class="empty-box">🗂️<p>O histórico está desligado. Sem ele, o app não guarda nome de paciente.</p><p class="note">Ao ligar, as receitas, pedidos de exames e atestados que você imprimir ficam guardados neste aparelho, por paciente, para repetir com um toque. Nada vai para servidor.</p>' +
+        '<button type="button" class="btn" id="hi-on">Ligar o histórico</button></div>';
+      document.getElementById('hi-on').onclick = function () { rxHistConsentir().then(function (ok) { if (ok) viewHistoricoRx(); }); };
+      return;
+    }
+    var IC = { receita: '🧾', exames: '🧪', atestado: '📄' }, NM = { receita: 'Receita', exames: 'Exames', atestado: 'Atestado' };
+    $app.innerHTML = '<div class="alert info">🔒 Guardado só neste aparelho. Dados de saúde são sensíveis (LGPD): apague o que não precisar mais.</div>' +
+      '<label class="rx-cont"><input type="checkbox" id="hi-liga"' + (store.get('histOn', false) ? ' checked' : '') + '> Guardar os próximos documentos impressos</label>' +
+      '<div class="search"><input id="hi-q" type="search" placeholder="Buscar paciente…" aria-label="Buscar paciente" autocomplete="off"></div><div id="hi-l"></div>' +
+      '<button type="button" class="btn ghost dangerb" id="hi-apagar">Apagar todo o histórico e desligar</button>';
+    var q = document.getElementById('hi-q');
+    function render() {
+      var h = store.get('historico', []), gs = DOCS.porPaciente(h, q.value);
+      document.getElementById('hi-l').innerHTML = gs.length ? gs.map(function (g) {
+        return '<section class="sec hi-p"><h3>👤 ' + esc(g.paciente) + ' <small>' + g.regs.length + ' documento' + (g.regs.length > 1 ? 's' : '') + '</small></h3>' + g.regs.map(function (r) {
+          return '<div class="hi-r"><span class="card-t"><b>' + IC[r.tipo] + ' ' + NM[r.tipo] + ' · ' + esc(new Date(r.quando).toLocaleDateString('pt-BR')) + '</b><small>' + esc(r.resumo || '') + '</small></span>' +
+            '<button type="button" class="btn sm" data-hi-rep="' + esc(r.id) + '">' + (r.tipo === 'receita' ? 'Repetir' : 'Reabrir') + '</button><button type="button" class="icon-btn" data-hi-del="' + esc(r.id) + '" aria-label="Apagar">🗑️</button></div>';
+        }).join('') + '</section>';
+      }).join('') : '<p class="empty-msg">' + (h.length ? 'Nenhum paciente com esse nome.' : 'Nenhum documento guardado ainda. Ligue “Guardar no histórico” na hora de imprimir.') + '</p>';
+      $app.querySelectorAll('[data-hi-del]').forEach(function (b) { b.onclick = function () {
+        var id = b.getAttribute('data-hi-del');
+        ask({ titulo: 'Apagar', msg: 'Apagar este documento do histórico?', ok: 'Apagar' }).then(function (ok) { if (!ok) return; store.set('historico', store.get('historico', []).filter(function (r) { return r.id !== id; })); render(); });
+      }; });
+      $app.querySelectorAll('[data-hi-rep]').forEach(function (b) { b.onclick = function () {
+        var r = store.get('historico', []).filter(function (x) { return x.id === b.getAttribute('data-hi-rep'); })[0]; if (!r) return;
+        if (r.tipo === 'exames') { store.set('exames', r.dados); rxPacTransito = r.paciente; location.hash = '#/exames'; return; }
+        if (r.tipo === 'atestado') { rxAtTransito = Object.assign({ paciente: r.paciente }, r.dados); rxPacTransito = r.paciente; location.hash = '#/atestado'; return; }
+        var rx = rxCarregar();
+        function aplicar() { rx.itens = r.dados.map(function (x) { return Object.assign({}, x); }); rx.modo = 'receita'; rxSalvar(rx); rxPacTransito = r.paciente; location.hash = '#/prescricao'; toast('Receita de ' + r.paciente + ' carregada: revise e gere de novo'); }
+        if (!rx.itens.length) aplicar();
+        else ask({ titulo: 'Repetir receita', msg: 'Substituir os ' + rx.itens.length + ' itens da prescrição atual por esta receita?', ok: 'Substituir' }).then(function (ok) { if (ok) aplicar(); });
+      }; });
+    }
+    q.oninput = render;
+    document.getElementById('hi-liga').onchange = function (e) { store.set('histOn', e.target.checked); };
+    document.getElementById('hi-apagar').onclick = function () {
+      ask({ titulo: 'Apagar histórico', msg: 'Apagar todos os documentos e nomes de pacientes guardados neste aparelho e desligar o histórico?', ok: 'Apagar tudo', perigo: true }).then(function (ok) {
+        if (!ok) return; store.del('historico'); store.set('histOn', false); store.set('histConsent', false); toast('Histórico apagado'); viewHistoricoRx();
+      });
+    };
+    render();
+  }
+
   // ---- Receita para imprimir (PDF) ----
   function viewReceita() {
     setHeader('Receita para imprimir', true);
@@ -1520,17 +1737,13 @@
     var docs = RC.separar(r.itens, rxEhAtb), hoje = new Date(), pac = { nome: '', end: '' }, dataIso = hoje.toISOString().slice(0, 10);
     $app.innerHTML = '<div class="rc-ctrl no-print">' +
         (!pr.nome || !pr.registro ? '<div class="alert warn">🥼 Preencha seus dados de prescritor (nome e registro no conselho) na tela de prescrição para o cabeçalho sair completo. <a href="#/prescricao">Preencher</a></div>' : '') +
-        '<div class="field"><label for="rc-nome">Nome do paciente</label><input class="txt" id="rc-nome" type="text" autocomplete="off" placeholder="Não fica salvo no aparelho"></div>' +
+        '<div class="field"><label for="rc-nome">Nome do paciente</label><input class="txt" id="rc-nome" type="text" autocomplete="off" value="' + esc(rxPacTransito) + '" placeholder="Só é guardado se o histórico estiver ligado"></div>' +
         (docs.some(function (d) { return d.tipo === 'especial'; }) ? '<div class="field"><label for="rc-end">Endereço do paciente (obrigatório no controle especial)</label><input class="txt" id="rc-end" type="text" autocomplete="off" placeholder="Não fica salvo no aparelho"></div>' : '') +
-        '<div class="field"><label for="rc-data">Data</label><input id="rc-data" type="date" value="' + dataIso + '"></div>' +
+        '<div class="field"><label for="rc-data">Data</label><input id="rc-data" type="date" value="' + dataIso + '"></div>' + rxHistHtml() +
         '<div class="ref-btns"><button type="button" class="btn" id="rc-print">🖨️ Imprimir ou salvar PDF</button><a class="btn ghost" href="#/prescricao">‹ Voltar e editar</a></div>' +
         '<p class="note">No celular, escolha “Salvar como PDF” na impressão para enviar o arquivo. A receita só vale com a sua assinatura (manuscrita, ou digital com certificado ICP-Brasil quando o arquivo for assinado em um assinador).</p>' +
       '</div><div class="rc-docs" id="rc-docs"></div>';
-    function dataExtenso() { var d = document.getElementById('rc-data').value; var dt = d ? new Date(d + 'T12:00:00') : hoje; return dt.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }); }
-    function cab() {
-      return '<header class="rc-cab"><b>' + esc(pr.nome || '________________________') + '</b><span>' + esc([pr.especialidade, (pr.conselho || 'CRM') + ' ' + (pr.registro || '______') + (pr.uf ? '/' + pr.uf : ''), pr.rqe ? 'RQE ' + pr.rqe : ''].filter(Boolean).join(' · ')) + '</span>' +
-        (pr.endereco || pr.telefone ? '<span>' + esc([pr.endereco, pr.cidade, pr.telefone].filter(Boolean).join(' · ')) + '</span>' : '') + '</header>';
-    }
+    function cab() { return rxCab(pr); }
     function itemHtml(x, n) {
       var it = x.it, pos = RC.descricao(it), q = RC.linhaReceita(it).split(' — ');
       return '<li value="' + n + '"><div class="rc-l"><b>' + esc(q[0]) + '</b><span class="rc-pt"></span><span>' + esc(q[1] || '') + '</span></div><p>' + esc(pos) + '</p></li>';
@@ -1542,7 +1755,7 @@
         (d.vias > 1 ? '<p class="rc-via">' + (via === 1 ? '1ª via — retida na farmácia' : '2ª via — paciente') + '</p>' : '') +
         '<div class="rc-pac"><span>Paciente: <b>' + esc(pac.nome || '__________________________________') + '</b></span>' + (d.tipo === 'especial' ? '<span>Endereço: ' + esc(pac.end || '__________________________________') + '</span>' : '') + '</div>' +
         d.grupos.map(function (g) { return '<h3 class="rc-uso">' + esc(g.uso) + '</h3><ol class="rc-itens">' + g.itens.map(function (x) { n++; return itemHtml(x, n); }).join('') + '</ol>'; }).join('') +
-        '<footer class="rc-pe"><p>' + esc((pr.cidade ? pr.cidade + ', ' : '') + dataExtenso()) + '</p><div class="rc-ass"><span></span>' + esc(pr.nome || 'Assinatura e carimbo') + (pr.registro ? '<small>' + esc((pr.conselho || 'CRM') + ' ' + pr.registro + (pr.uf ? '/' + pr.uf : '')) + '</small>' : '') + '</div>' +
+        '<footer class="rc-pe">' + rxAssinatura(pr, document.getElementById('rc-data').value) +
           (d.tipo === 'especial' ? '<div class="rc-ident"><div><b>Identificação do comprador</b><p>Nome: ______________________</p><p>RG: __________ Órgão emissor: ______</p><p>Endereço: ______________________</p><p>Cidade: ____________ UF: ___ Telefone: __________</p></div>' +
             '<div><b>Identificação do fornecedor</b><p>Data: ___/___/______</p><p>Assinatura do farmacêutico: ______________</p></div></div>' : '') +
           (d.obs ? '<p class="rc-obs">' + esc(d.obs) + '</p>' : '') + '</footer></section>';
@@ -1559,8 +1772,11 @@
       document.getElementById('rc-docs').innerHTML = out;
     }
     ['rc-nome', 'rc-end', 'rc-data'].forEach(function (k) { var e = document.getElementById(k); if (e) e.oninput = e.onchange = function () { pac.nome = (document.getElementById('rc-nome') || {}).value || ''; pac.end = (document.getElementById('rc-end') || {}).value || ''; render(); }; });
-    document.getElementById('rc-print').onclick = function () { window.print(); };
-    render();
+    pac.nome = rxPacTransito; rxPacTransito = '';
+    document.getElementById('rc-print').onclick = function () {
+      rxImprimir('receita', document.getElementById('rc-nome').value, r.itens.map(function (x) { return x.nome + (x.apres ? ' ' + x.apres.split(' ').slice(0, 2).join(' ') : ''); }).join(', '), r.itens.map(function (x) { return Object.assign({}, x); }));
+    };
+    rxHistBind(); render();
   }
 
   // ---- Ajuste renal (Farmácia/Medicina) ----
@@ -6313,7 +6529,7 @@
       ['uti', '🫁', 'UTI e paciente crítico', [['#/uti', '🏥', 'Aba UTI'], ['#/assistente-vm', '🫁', 'Assistente de ventilação (VM, VNI, alto fluxo)'], ['#/infusao', '🫀', 'Drogas vasoativas / infusão contínua'],
         ['#/gasometria', '🧪', 'Interpretar gasometria'], ['#/calc/relacao-pf', '🫁', 'Relação P/F'], ['#/escala/rass', '📋', 'RASS'], ['#/ecg', '💓', 'ECG básico']]],
       ['med', '💊', 'Medicamentos', [['#/drogas', '💊', 'Bulário'], ['#/aplicacao', '💉', 'Aplicação de medicamentos'], ['#/aplicacao/sonda', '🧷', 'Posso triturar? (sonda)'], ['#/aplicacao/certos', '✅', 'Checklist dos 9 certos'], ['#/aplicacao/conserv', '🗓️', 'Estabilidade e proteção da luz'], ['#/classes', '🧭', 'Classes de medicamentos'], ['#/antimicrobianos', '🦠', 'Antibióticos e resistência'], ['#/compatibilidade', '🔗', 'Interações e compatibilidade em Y'],
-        ['#/hipodermoclise', '💧', 'Hipodermóclise'], ['#/scanner', '📷', 'Ler código de barras da caixa'], ['#/conferencia', '✅', 'Conferência das fichas'], ['#/prescricao', '🧾', 'Receita e prescrição'], ['#/ajuste-renal', '🫘', 'Ajuste renal de doses'], ['#/alta-vigilancia', '🔴', 'Alta vigilância']]],
+        ['#/hipodermoclise', '💧', 'Hipodermóclise'], ['#/scanner', '📷', 'Ler código de barras da caixa'], ['#/conferencia', '✅', 'Conferência das fichas'], ['#/prescricao', '🧾', 'Receita e prescrição'], ['#/exames', '🧪', 'Pedido de exames'], ['#/atestado', '📄', 'Atestado e declarações'], ['#/ajuste-renal', '🫘', 'Ajuste renal de doses'], ['#/alta-vigilancia', '🔴', 'Alta vigilância']]],
       ['calc', '🧮', 'Cálculos e avaliação', [['#/calculadoras', '🧮', 'Todas as calculadoras'], ['#/calc/gotejamento', '💧', 'Gotejamento'], ['#/escalas', '📋', 'Escalas clínicas'], ['#/escala/glasgow', '🧠', 'Glasgow'], ['#/escala/news2', '📊', 'NEWS2'],
         ['#/escala-historico', '🗂️', 'Avaliações salvas'], ['#/laboratorio', '🧪', 'Valores laboratoriais']]],
       ['cuid', '📑', 'Protocolos e cuidado', [['#/protocolos', '📑', 'Protocolos'], ['#/pops', '📘', 'POPs de enfermagem'], ['#/processo-enfermagem', '🧾', 'Processo de Enfermagem']].concat(MOD.MODULOS.map(function (m) { return ['#/modulo/' + m.id, m.icon, m.nome]; }))],
@@ -6523,8 +6739,8 @@
     var parts = h.split('/');
     window.scrollTo(0, 0);
     pararPCRTimers();
-    tpRerender = null; tpTexto = ''; rxAtual = null; document.body.classList.remove('rc-imprimir');
-    var rk = { protocolo: 'prot:' + parts[1], sri: 'view:sri', hipodermoclise: 'view:hipo', calc: 'calc:' + parts[1], droga: 'droga:' + parts[1], escala: 'escala:' + parts[1], pcr: 'view:pcr', 'emergencia-ped': 'view:emergped', compatibilidade: 'view:compat', infusao: 'view:infusao', modulo: 'mod:' + parts[1], scanner: 'view:scanner', classes: 'view:classes', plantao: 'view:plantao', sbar: 'view:sbar', antimicrobianos: 'view:antimicrobianos', pop: 'pop:' + parts[1], 'processo-enfermagem': 'view:pe', laboratorio: 'view:lab', ecg: 'view:ecg', ventilador: 'view:vent', 'assistente-vm': 'view:avm', codigo: 'cod:' + parts[1], choque: 'view:choque', prescricao: 'view:prescricao', 'ajuste-renal': 'view:ajuste-renal', 'alta-vigilancia': 'view:alta-vigilancia', gasometria: 'view:gaso', queimados: 'view:queim', monitor: 'view:monitor', treino: 'view:treino' }[parts[0]];
+    tpRerender = null; tpTexto = ''; rxAtual = null; document.body.classList.remove('rc-imprimir'); if (ROTAS_DOC.indexOf(parts[0]) < 0) { rxPacTransito = ''; rxAtTransito = null; }
+    var rk = { protocolo: 'prot:' + parts[1], sri: 'view:sri', hipodermoclise: 'view:hipo', calc: 'calc:' + parts[1], droga: 'droga:' + parts[1], escala: 'escala:' + parts[1], pcr: 'view:pcr', 'emergencia-ped': 'view:emergped', compatibilidade: 'view:compat', infusao: 'view:infusao', modulo: 'mod:' + parts[1], scanner: 'view:scanner', classes: 'view:classes', plantao: 'view:plantao', sbar: 'view:sbar', antimicrobianos: 'view:antimicrobianos', pop: 'pop:' + parts[1], 'processo-enfermagem': 'view:pe', laboratorio: 'view:lab', ecg: 'view:ecg', ventilador: 'view:vent', 'assistente-vm': 'view:avm', codigo: 'cod:' + parts[1], choque: 'view:choque', prescricao: 'view:prescricao', exames: 'view:exames', atestado: 'view:atestado', 'historico-receitas': 'view:historico-receitas', 'ajuste-renal': 'view:ajuste-renal', 'alta-vigilancia': 'view:alta-vigilancia', gasometria: 'view:gaso', queimados: 'view:queim', monitor: 'view:monitor', treino: 'view:treino' }[parts[0]];
     if (rk && (parts[1] || rk.indexOf('view:') === 0)) addRecente(rk);
     var bloqueado = !window.Conta.liberado(location.hash || '#/');
     if (bloqueado) viewPaywall(parts[0]); else switch (parts[0]) {
@@ -6538,6 +6754,9 @@
       case 'choque': viewChoque(); break;
       case 'prescricao': viewPrescricao(); break;
       case 'receita': viewReceita(); break;
+      case 'exames': viewExames(); break;
+      case 'atestado': viewAtestado(); break;
+      case 'historico-receitas': viewHistoricoRx(); break;
       case 'ajuste-renal': viewAjusteRenal(); break;
       case 'alta-vigilancia': viewAltaVigilancia(); break;
       case 'botao-emergencia': viewBotaoEmergencia(); break;

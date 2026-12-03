@@ -149,6 +149,9 @@
         { t: 'Terapêutica e exames', ic: '💊', itens: [
           ['#/prescricao', '🧾', 'Receita e prescrição', 'Receita de consultório e alta para imprimir, modelos e checagem de segurança'],
           ['#/ajuste-renal', '🫘', 'Ajuste renal de doses', 'ClCr e medicamentos que pedem ajuste'],
+          ['#/exames', '🧪', 'Pedido de exames', 'Solicitação para imprimir, com modelos'],
+          ['#/atestado', '📄', 'Atestado e declarações', 'Afastamento, comparecimento e acompanhante'],
+          ['#/historico-receitas', '🗂️', 'Histórico de documentos', 'Repetir receitas por paciente (opcional)'],
           ['#/drogas', '💊', 'Bulário', 'Doses, apresentações, ajustes e interações'],
           ['#/antimicrobianos', '🦠', 'Antibióticos e resistência', 'Sítio + bactéria + antibiograma'],
           ['#/compatibilidade', '🔗', 'Interações e compatibilidade', 'Checar a prescrição em conjunto'],

@@ -1842,3 +1842,12 @@ body { background: radial-gradient(900px 420px at 110% -10%, rgba(6, 182, 212, .
   body.rc-imprimir .rc-folha:last-child { break-after: auto; page-break-after: auto; }
   body.rc-imprimir .rc-ident { grid-template-columns: 1fr 1fr; }
 }
+.rc-hist { margin: 4px 0 6px; }
+.rc-sol { margin: 12px 0 4px; font-size: .9rem; }
+.rc-ind { font-size: .88rem; margin: 10px 0 0; overflow-wrap: anywhere; }
+.rc-at { font-size: 1rem; line-height: 1.8; text-align: justify; margin: 22px 0 8px; overflow-wrap: anywhere; }
+.ex-g .pick { padding: 10px 12px; }
+.hi-p h3 small { color: var(--muted); font-weight: 500; font-size: .78rem; }
+.hi-r { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+.hi-r .card-t { flex: 1 1 auto; min-width: 0; }
+.hi-r small { display: block; color: var(--muted); overflow-wrap: anywhere; }
