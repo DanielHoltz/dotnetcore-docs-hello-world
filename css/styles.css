@@ -1858,3 +1858,12 @@ body { background: radial-gradient(900px 420px at 110% -10%, rgba(6, 182, 212, .
 .pf-area b { font-size: .95rem; }
 .pf-area small { color: var(--muted); font-size: .78rem; line-height: 1.35; }
 .pf-area:hover, .pf-area:focus-visible { border-color: var(--c); }
+/* passagem de plantão: pendências e PDF */
+.sb-pend li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sb-pend li.feito label { text-decoration: line-through; color: var(--muted); }
+.sb-add { display: flex; gap: 8px; margin: 6px 0; }
+.sb-add .txt { flex: 1; min-width: 0; }
+.sb-sug { margin: 4px 0 10px; }
+.sb-sug .pill { font: inherit; font-size: .8rem; cursor: pointer; }
+.sb-docs { display: none; }
+.sb-pre { white-space: pre-wrap; font: inherit; font-size: 10.5pt; border-top: 1px solid #ccc; padding-top: 8px; margin: 8px 0; break-inside: avoid; }

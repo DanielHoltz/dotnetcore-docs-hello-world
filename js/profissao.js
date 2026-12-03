@@ -75,6 +75,7 @@
           ['#/pop/hemotrans', '📘', 'Instalação de hemocomponente', 'Conferência à beira-leito']] },
         { t: 'Paciente grave e emergência', ic: '🚨', itens: [
           ['#/choque', '🩸', 'Choque — checklist rápido', 'Reconhecer, estabilizar, tipo, tratar e reavaliar'],
+          ['#/cardioversao', '⚡', 'Cardioversão elétrica', 'Energia por ritmo e checklist da equipe'],
           ['#/codigos', '⏱️', 'Códigos de emergência', 'Sepse, AVC, IAM e Trauma cronometrados'],
           ['#/emergencia', '🚑', 'Central de emergência', 'PCR, códigos e antídotos'],
           ['#/uti', '🏥', 'UTI', 'Ventilação, sedação, vasoativos e escalas do paciente crítico'],
@@ -106,6 +107,7 @@
       grupos: [
         { t: 'Emergência e via aérea', ic: '🚨', itens: [
           ['#/choque', '🩸', 'Choque — checklist rápido', 'Tipo provável, metas e registro com horários'],
+          ['#/cardioversao', '⚡', 'Cardioversão elétrica', 'Energia por ritmo e checklist antes do choque'],
           ['#/sri', '💉', 'Intubação — sequência rápida', 'Passo a passo, medicamentos e ventilação inicial'],
           ['#/codigos', '⏱️', 'Códigos de emergência', 'Sepse, AVC, IAM e Trauma cronometrados'],
           ['#/protocolo/sca', '❤️', 'Síndrome coronariana aguda', 'Conduta inicial'],
@@ -374,6 +376,7 @@
           ['#/calc/start', '🏷️', 'Triagem START', 'Prioridade por cores em menos de 1 minuto']] },
         { t: 'Emergências clínicas', ic: '❤️', itens: [
           ['#/protocolo/sca', '❤️', 'Síndrome coronariana aguda', 'Conduta inicial'],
+          ['#/cardioversao', '⚡', 'Cardioversão elétrica', 'Energia por ritmo e checklist'],
           ['#/escala/cincinnati', '🧠', 'Escala de Cincinnati', 'Reconhecer AVC'],
           ['#/protocolo/avc', '🧠', 'AVC agudo', 'Janela e destino'],
           ['#/protocolo/convulsao', '⚡', 'Crise convulsiva', 'Proteção e tratamento'],
