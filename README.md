@@ -101,6 +101,11 @@ App de apoio ao plantão para profissionais de saúde, com foco na enfermagem (P
 
 As calculadoras novas ficam na categoria **Fisioterapia e reabilitação**. Todo o conteúdo novo aguarda revisão do conselho editorial (um fisioterapeuta).
 
+## Cardioversão elétrica e passagem de plantão por local
+
+- **Cardioversão elétrica** (`#/cardioversao`, menu Emergência): energia inicial por ritmo (TSV e flutter 50–100 J; FA 120–200 J; TV monomórfica 100 J; QRS largo irregular → desfibrilação não sincronizada), pediatria 0,5–1 J/kg e depois 2 J/kg, checklist da equipe com horários, registro dos choques e texto para o prontuário. Fontes: AHA 2020 e atualização focada 2023. Dados em `js/cardioversao.js`.
+- **Passagem de plantão (SBAR)**: campo Local, pacientes agrupados por local, pendências por paciente (marcar, remover, sugestões), copiar todos do local e PDF da passagem (impressão do navegador). Tudo fica só no aparelho.
+
 ## Nutrição e Atendimento pré-hospitalar
 
 - **Nutrição** (`#/perfil/nutricao`):

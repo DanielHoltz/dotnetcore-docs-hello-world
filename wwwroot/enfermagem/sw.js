@@ -1,8 +1,8 @@
 /* Plantonista service worker — funciona offline (cache do app shell, atualização em segundo plano) */
-var CACHE = 'enfcalc-v66';
+var CACHE = 'enfcalc-v67';
 // essenciais para o app abrir offline; cada arquivo é guardado individualmente (uma falha não impede a instalação)
 var ASSETS = [
-  './', 'index.html', 'css/styles.css', 'js/calc.js', 'js/data.js', 'js/maletas.js', 'js/doses.js', 'js/paciente.js', 'js/revisoes.js', 'js/emergencia.js', 'js/bulario.js', 'js/bulario_extra.js', 'js/apresentacoes.js', 'js/protocolos.js', 'js/perfis.js', 'js/modulos.js', 'js/profissao.js', 'js/resumo.js', 'js/choque.js', 'js/prescricao.js', 'js/receita.js', 'js/documentos.js', 'js/catalogo.js', 'js/antimicrobianos.js', 'js/uti.js', 'js/graficos.js', 'js/conteudo.js', 'js/editorial.js', 'js/ciencia.js', 'js/estudo.js', 'js/pratica.js', 'js/conservacao.js', 'js/simulacao.js', 'js/conta.js', 'js/loja.js', 'js/app.js', 'js/ui.js',
+  './', 'index.html', 'css/styles.css', 'js/calc.js', 'js/data.js', 'js/maletas.js', 'js/doses.js', 'js/paciente.js', 'js/revisoes.js', 'js/emergencia.js', 'js/bulario.js', 'js/bulario_extra.js', 'js/apresentacoes.js', 'js/protocolos.js', 'js/perfis.js', 'js/modulos.js', 'js/profissao.js', 'js/resumo.js', 'js/choque.js', 'js/prescricao.js', 'js/receita.js', 'js/documentos.js', 'js/cardioversao.js', 'js/catalogo.js', 'js/antimicrobianos.js', 'js/uti.js', 'js/graficos.js', 'js/conteudo.js', 'js/editorial.js', 'js/ciencia.js', 'js/estudo.js', 'js/pratica.js', 'js/conservacao.js', 'js/simulacao.js', 'js/conta.js', 'js/loja.js', 'js/app.js', 'js/ui.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'
 ];
 // opcionais, grandes: baixados em segundo plano depois da instalação (leitor de código de barras)

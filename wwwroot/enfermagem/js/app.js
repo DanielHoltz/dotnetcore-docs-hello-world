@@ -1104,6 +1104,7 @@
     e.push({ key: 'view:historico-receitas', href: '#/historico-receitas', icon: '🗂️', title: 'Histórico de documentos', desc: 'Receitas, exames e atestados por paciente (opcional, no aparelho)', search: 'historico receitas pacientes repetir receita uso continuo' });
     e.push({ key: 'view:ajuste-renal', href: '#/ajuste-renal', icon: '🫘', title: 'Ajuste renal de doses', desc: 'Clearance de creatinina e medicamentos que pedem ajuste', search: 'ajuste renal clearance creatinina cockcroft gault insuficiencia renal dose kdigo farmacia' });
     e.push({ key: 'view:alta-vigilancia', href: '#/alta-vigilancia', icon: '🔴', title: 'Medicamentos de alta vigilância', desc: 'Lista do app, antídotos e barreiras de segurança', search: 'alta vigilancia mpp potencialmente perigosos ismp dupla checagem antidoto farmacia' });
+    e.push({ key: 'view:cardioversao', href: '#/cardioversao', icon: '⚡', title: 'Cardioversão elétrica', desc: 'Energia por ritmo e checklist da equipe', search: 'cardioversao eletrica sincronizada sinc choque taquicardia fa flutter tsv tv energia joules checklist' });
     e.push({ key: 'view:choque', href: '#/choque', icon: '🩸', title: 'Choque — checklist rápido', desc: 'Reconhecer, estabilizar, tipo, tratar e reavaliar', search: 'choque checklist hipotensao hipoperfusao septico hipovolemico cardiogenico obstrutivo anafilatico indice de choque lactato pam noradrenalina' });
     e.push({ key: 'view:sri', href: '#/sri', icon: '🫁', title: 'Intubação — sequência rápida', desc: 'Doses por peso em mg e mL', search: 'intubacao sri iot etomidato cetamina rocuronio succinilcolina via aerea' });
     e.push({ key: 'view:hipo', href: '#/hipodermoclise', icon: '💧', title: 'Hipodermóclise', desc: 'Via subcutânea: hidratação e medicamentos', search: 'hipodermoclise subcutanea sc paliativo domiciliar' });
@@ -1998,6 +1999,60 @@
   }
 
   // ---- Checklist rápido do choque ----
+  // ---- Cardioversão elétrica sincronizada ----
+  function viewCardioversao() {
+    setHeader('Cardioversão elétrica', true);
+    var CV = window.Cardioversao, st = store.get('cardioversao', null) || { inicio: null, marcados: {}, ritmo: 'tsv', ped: false, peso: '', choques: [] };
+    if (!st.marcados) st.marcados = {}; if (!st.choques) st.choques = [];
+    function hora(iso) { return new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+    function salvar() { store.set('cardioversao', st); }
+    function render() {
+      var total = CV.itens().length, feitos = CV.itens().filter(function (i) { return st.marcados[i]; }).length, e = CV.energia(st.ritmo, st.ped, num(st.peso)), r = CV.ritmo(st.ritmo);
+      $app.innerHTML = '<div class="head-row"><p class="lead">Taquicardia com pulso e instabilidade: energia inicial pelo ritmo e checklist da equipe antes, durante e depois do choque. Cada item marcado guarda o horário.</p>' + favButton('view:cardioversao') + '</div>' +
+        '<div class="alert warn">⚕️ Indicada quando a taquicardia causa instabilidade: ' + esc(CV.INSTAVEL.join(', ').toLowerCase()) + '. Sem pulso → <a href="#/pcr">Modo PCR</a>.</div>' +
+        '<div class="sec"><h3>⚡ Energia inicial</h3>' +
+          '<div class="field"><span class="lbl">Paciente</span><div class="seg"><label class="seg-opt"><input type="radio" name="cv-p" value="a"' + (!st.ped ? ' checked' : '') + '><span>Adulto</span></label><label class="seg-opt"><input type="radio" name="cv-p" value="p"' + (st.ped ? ' checked' : '') + '><span>Pediátrico</span></label></div></div>' +
+          (st.ped ? '<div class="field"><label for="cv-peso">Peso</label><div class="input-wrap"><input id="cv-peso" type="text" inputmode="decimal" value="' + esc(st.peso || '') + '"><span class="unit">kg</span></div></div>' : '') +
+          '<div class="am-chips cv-ritmos">' + CV.RITMOS.map(function (x) { return '<button type="button" class="am-chip' + (x.id === st.ritmo ? ' on' : '') + '" data-cv-r="' + x.id + '"><b>' + esc(x.nome) + '</b></button>'; }).join('') + '</div>' +
+          (e ? resultsHtml({ results: [{ label: e.sinc ? 'Cardioversão SINCRONIZADA' : 'Atenção', value: e.txt, main: true, sub: r.nome }], warns: e.sinc ? [] : [e.obs], notes: e.sinc ? [e.obs] : [] }) : '') +
+          '<div class="ref-btns"><button type="button" class="btn sm" id="cv-choque">⚡ Registrar choque' + (e && e.j ? ' (' + e.j[e.j.length - 1] + ' J)' : '') + '</button><a class="btn sm ghost" href="#/sri">💉 Doses de sedação (SRI)</a><a class="btn sm ghost" href="#/protocolo/taquicardia">📑 Taquicardia</a></div>' +
+          (st.choques.length ? '<ul class="howto">' + st.choques.map(function (c, n) { return '<li>Choque ' + (n + 1) + ' — ' + hora(c.h) + ' · ' + c.j + ' J</li>'; }).join('') + '</ul>' : '') + '</div>' +
+        '<div class="cq-topo"><span class="cq-ini">' + (st.inicio ? '⏱️ Início às <b>' + hora(st.inicio) + '</b> · ' : '') + feitos + '/' + total + ' itens</span></div>' +
+        CV.ETAPAS.map(function (et) {
+          return '<h3 class="sub-h">' + et.ic + ' ' + esc(et.t) + '</h3><ul class="checks cq-l">' + et.itens.map(function (i) {
+            var t = st.marcados[i[0]];
+            return '<li><label><input type="checkbox" data-cv="' + i[0] + '"' + (t ? ' checked' : '') + '> <span>' + esc(i[1]) + '</span>' + (t ? ' <small class="cq-h">' + hora(t) + '</small>' : '') + '</label></li>';
+          }).join('') + '</ul>';
+        }).join('') +
+        '<div class="alert info">FA ou flutter há mais de 48 h (ou de início incerto) em paciente estável: risco de tromboembolismo — a cardioversão eletiva depende de anticoagulação ou de exclusão de trombo (decisão médica). Na instabilidade, não adiar o choque.</div>' +
+        '<div id="cv-tp"></div>' +
+        '<button type="button" class="btn ghost dangerb" id="cv-novo">Novo atendimento (apaga este registro)</button>' +
+        '<details class="sec"><summary><b>📚 Fontes</b></summary><ul class="fontes">' + CV.FONTES.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul><p class="note">Texto resumido próprio do Plantonista. Siga o protocolo da instituição e as instruções do fabricante do cardioversor.</p></details>' +
+        revisaoLinha('cardioversao') + '<div class="ref-btns">' + reportarHtml('Cardioversão elétrica') + '</div>';
+      porTexto(document.getElementById('cv-tp'), feitos || st.choques.length ? CV.registro(st, hora) : '', true);
+      $app.querySelectorAll('input[name=cv-p]').forEach(function (i) { i.onchange = function () { st.ped = i.value === 'p'; salvar(); render(); }; });
+      var pw = document.getElementById('cv-peso'); if (pw) pw.oninput = function () { st.peso = pw.value; salvar(); var y = window.scrollY, pos = pw.selectionStart; render(); window.scrollTo(0, y); var n2 = document.getElementById('cv-peso'); n2.focus(); try { n2.setSelectionRange(pos, pos); } catch (er) {} };
+      $app.querySelectorAll('[data-cv-r]').forEach(function (b) { b.onclick = function () { st.ritmo = b.getAttribute('data-cv-r'); salvar(); var y = window.scrollY; render(); window.scrollTo(0, y); }; });
+      $app.querySelectorAll('[data-cv]').forEach(function (c) {
+        c.onchange = function () {
+          var k = c.getAttribute('data-cv');
+          if (c.checked) { st.marcados[k] = new Date().toISOString(); if (!st.inicio) st.inicio = st.marcados[k]; } else delete st.marcados[k];
+          salvar(); var y = window.scrollY; render(); window.scrollTo(0, y);
+        };
+      });
+      document.getElementById('cv-choque').onclick = function () {
+        var en = CV.energia(st.ritmo, st.ped, num(st.peso)), j = en && en.j ? en.j[en.j.length - 1] : '';
+        ask({ titulo: 'Registrar choque', msg: 'Energia aplicada (J):', input: true, valor: String(j || ''), ok: 'Registrar' }).then(function (v) {
+          if (v == null || v === false) return; var h = new Date().toISOString(); st.choques.push({ h: h, j: String(v).trim() || String(j) || '?' }); if (!st.inicio) st.inicio = h; salvar(); render();
+        });
+      };
+      document.getElementById('cv-novo').onclick = function () {
+        ask({ titulo: 'Novo atendimento', msg: 'Apagar o registro atual da cardioversão neste aparelho?', ok: 'Apagar' }).then(function (ok) { if (!ok) return; st = { inicio: null, marcados: {}, ritmo: 'tsv', ped: false, peso: '', choques: [] }; store.del('cardioversao'); render(); });
+      };
+    }
+    render();
+  }
+
   function viewChoque() {
     setHeader('Choque — checklist rápido', true);
     var CQ = window.Choque, st = store.get('choque', null) || { inicio: null, marcados: {}, tipo: '' };
@@ -4706,7 +4761,7 @@
       w.className = 'modal';
       w.innerHTML = '<div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="ask-t"><h2 id="ask-t">' + esc(o.titulo || 'Confirmar') + '</h2>' +
         (o.msg ? '<p>' + esc(o.msg) + '</p>' : '') +
-        (o.input ? '<input class="txt ask-in" id="ask-in" type="' + (o.tipo === 'password' ? 'password' : 'text') + '" maxlength="200" placeholder="' + esc(o.ph || '') + '">' : '') +
+        (o.input ? '<input class="txt ask-in" id="ask-in" type="' + (o.tipo === 'password' ? 'password' : 'text') + '" maxlength="200" placeholder="' + esc(o.ph || '') + '" value="' + esc(o.valor || '') + '">' : '') +
         '<div class="ask-row"><button class="btn ghost" type="button" id="ask-no">Cancelar</button><button class="btn' + (o.perigo ? ' dangerb' : '') + '" type="button" id="ask-ok">' + esc(o.ok || 'Confirmar') + '</button></div></div>';
       document.body.appendChild(w);
       var inp = w.querySelector('#ask-in'), soltar = prenderFoco(w);
@@ -6377,18 +6432,46 @@
   }, 20000);
 
   // ---- Passagem de plantão (SBAR) com NEWS2 automático ----
+  // ---- Passagem de plantão (SBAR): pacientes por local, pendências marcáveis e PDF do local ----
+  var SB_NIVEL = { baixo: ['ok', 'Risco baixo — manter monitorização de rotina'], 'baixo-medio': ['warn', 'Um parâmetro com 3 pontos — avaliação urgente pela equipe'], medio: ['warn', 'Risco médio — avaliação urgente; aumentar a frequência dos sinais vitais'], alto: ['bad', 'Risco alto — avaliação de emergência (time de resposta rápida)'] };
+  function sbNews(o) { return C.news2({ fr: num(o.fr), spo2: num(o.spo2), o2: o.o2 === 's', pas: num(o.pas), fc: num(o.fc), consc: o.consc, temp: num(o.temp) }); }
+  function sbPendAgenda(leito) {
+    if (!leito) return [];
+    var pl = loadPlantao(), dia = hojeISO(), ag = agoraMin(), chave = norm(leito).split(/\s|—|-/)[0];
+    return dosesDoDia(pl, dia).filter(function (d) { return !d.feito && d.it.leito && norm(d.it.leito).split(/\s|—|-/)[0] === chave && minDe(d.h) >= ag - 120 && minDe(d.h) <= ag + 360; });
+  }
+  function sbTexto(o, comTitulo) {
+    var n = sbNews(o), pd = sbPendAgenda(o.leito), pend = (o.pend || []).filter(function (x) { return x && x.t; });
+    var sv = ['FR ' + (o.fr || '—'), 'SpO₂ ' + (o.spo2 || '—') + '%' + (o.o2 === 's' ? ' (com O₂)' : ''), 'PA ' + (o.pas || '—') + 'x' + (o.pad || '—'), 'FC ' + (o.fc || '—'), 'T ' + (o.temp || '—') + '°C'];
+    if (o.gli) sv.push('Glicemia ' + o.gli); if (o.dor) sv.push('Dor ' + o.dor + '/10');
+    return (comTitulo ? 'PASSAGEM DE PLANTÃO (SBAR)\n' : '') + (o.leito ? 'Leito/paciente: ' + o.leito + (o.local ? ' · ' + o.local : '') + '\n' : '') + (o.dx ? 'Diagnóstico: ' + o.dx + '\n' : '') +
+      '\nS — ' + (o.s || '—') + '\nB — ' + (o.b || '—') + '\nA — ' + sv.join(' · ') + (o.consc === 'CVPU' ? ' · Alteração de consciência' : ' · Alerta') +
+      (n ? '\n    NEWS2 = ' + n.score + ' (' + SB_NIVEL[n.nivel][1] + ')' : '') + (o.a ? '\n    ' + o.a : '') +
+      '\nR — ' + (o.r || '—') +
+      (pend.length ? '\n    Pendências: ' + pend.map(function (x) { return (x.ok ? '[x] ' : '[ ] ') + x.t; }).join('; ') : '') +
+      (pd.length ? '\n    Medicações pendentes: ' + pd.map(function (d) { return d.h + ' ' + d.it.med + ' ' + (d.it.dose || ''); }).join('; ') : '');
+  }
   function viewSBAR() {
     setHeader('Passagem de plantão', true);
-    var todos = store.get('sbar', {}), atual = store.get('sbarAtual', '');
-    var f = todos[atual] || {};
-    function campo(id, lab, tipo, ph) {
+    document.body.classList.add('rc-imprimir');
+    var todos = store.get('sbar', {}), atual = store.get('sbarAtual', ''), localSel = store.get('sbarLocal', '');
+    var f = todos[atual] || {}, pend = Array.isArray(f.pend) ? f.pend.slice() : [];
+    function campo(id, lab, tipo, ph, lista) {
       return '<div class="field"><label for="sb-' + id + '">' + lab + '</label>' + (tipo === 'area' ? '<textarea id="sb-' + id + '" data-sb="' + id + '" rows="3" placeholder="' + esc(ph || '') + '">' + esc(f[id] || '') + '</textarea>'
-        : '<input id="sb-' + id + '" data-sb="' + id + '" type="text" inputmode="' + (tipo === 'num' ? 'decimal' : 'text') + '" value="' + esc(f[id] || '') + '" placeholder="' + esc(ph || '') + '">') + '</div>';
+        : '<input class="txt" id="sb-' + id + '" data-sb="' + id + '" type="text"' + (lista ? ' list="' + lista + '"' : '') + ' inputmode="' + (tipo === 'num' ? 'decimal' : 'text') + '" value="' + esc(f[id] || '') + '" placeholder="' + esc(ph || '') + '">') + '</div>';
     }
-    var salvos = Object.keys(todos);
-    $app.innerHTML = '<p class="lead">Passagem estruturada (SBAR): Situação, Breve histórico, Avaliação e Recomendações. O NEWS2 é calculado com os sinais vitais.</p>' +
-      (salvos.length ? '<div class="chipnav">' + salvos.map(function (k) { return '<button type="button" class="chipnav-b' + (k === atual ? ' on' : '') + '" data-pac="' + esc(k) + '">🛏️ ' + esc(k) + '</button>'; }).join('') + '<button type="button" class="chipnav-b" data-pac="">➕ Novo</button></div>' : '') +
-      '<form class="form" id="sb-form" onsubmit="return false">' + campo('leito', 'Leito / paciente', 'txt', 'ex.: 12A — Maria S.') + campo('dx', 'Diagnóstico / motivo da internação', 'txt') +
+    var chaves = Object.keys(todos), locais = [];
+    chaves.forEach(function (k) { var l = (todos[k].local || '').trim(); if (l && locais.indexOf(l) < 0) locais.push(l); });
+    if (localSel && locais.indexOf(localSel) < 0) localSel = '';
+    var doLocal = chaves.filter(function (k) { return !localSel || (todos[k].local || '').trim() === localSel; });
+    if (!f.local && localSel && !atual) f.local = localSel;
+    $app.innerHTML = '<p class="lead">Passagem estruturada (SBAR) por paciente, organizada por local, com pendências para marcar. O NEWS2 é calculado com os sinais vitais.</p>' +
+      (locais.length ? '<div class="chipnav sb-locais" aria-label="Locais"><button type="button" class="chipnav-b' + (!localSel ? ' on' : '') + '" data-sb-local="">🏥 Todos (' + chaves.length + ')</button>' +
+        locais.map(function (l) { var n = chaves.filter(function (k) { return (todos[k].local || '').trim() === l; }).length; return '<button type="button" class="chipnav-b' + (l === localSel ? ' on' : '') + '" data-sb-local="' + esc(l) + '">🏥 ' + esc(l) + ' (' + n + ')</button>'; }).join('') + '</div>' : '') +
+      (chaves.length ? '<div class="chipnav">' + doLocal.map(function (k) { var n = sbNews(todos[k]); return '<button type="button" class="chipnav-b' + (k === atual ? ' on' : '') + '" data-pac="' + esc(k) + '">🛏️ ' + esc(k) + (n && n.score >= 5 ? ' ⚠️' : '') + '</button>'; }).join('') + '<button type="button" class="chipnav-b" data-pac="">➕ Novo</button></div>' : '') +
+      (doLocal.length > 1 ? '<div class="ref-btns sb-todos"><button type="button" class="btn sm ghost" id="sb-copiar-todos">📋 Copiar todos' + (localSel ? ' de ' + esc(localSel) : '') + '</button><button type="button" class="btn sm ghost" id="sb-pdf">🖨️ PDF' + (localSel ? ' de ' + esc(localSel) : ' de todos') + '</button></div>' : '') +
+      '<datalist id="sb-locais-l">' + locais.map(function (l) { return '<option value="' + esc(l) + '">'; }).join('') + '</datalist>' +
+      '<form class="form" id="sb-form" onsubmit="return false"><div class="row2">' + campo('leito', 'Leito / paciente', 'txt', 'ex.: 12A — Maria S.') + campo('local', 'Local / unidade', 'txt', 'ex.: UTI 2, PA, Hospital X', 'sb-locais-l') + '</div>' + campo('dx', 'Diagnóstico / motivo da internação', 'txt') +
       '<h3 class="sub-h">S — Situação</h3>' + campo('s', 'O que está acontecendo agora', 'area', 'queixa atual, mudanças no plantão') +
       '<h3 class="sub-h">B — Breve histórico</h3>' + campo('b', 'Antecedentes, alergias, dispositivos, isolamento', 'area', 'ex.: HAS, DM; alergia a dipirona; AVP MSE (dia 2), SVD') +
       '<h3 class="sub-h">A — Avaliação</h3><div class="row2">' + campo('fr', 'FR (irpm)', 'num') + campo('spo2', 'SpO₂ (%)', 'num') + campo('pas', 'PA sistólica', 'num') + campo('pad', 'PA diastólica', 'num') +
@@ -6396,42 +6479,63 @@
       '<div class="field"><span class="lbl">Oxigênio suplementar</span><div class="seg"><label class="seg-opt"><input type="radio" name="sb-o2" value="n"' + (f.o2 !== 's' ? ' checked' : '') + '><span>Não (ar ambiente)</span></label><label class="seg-opt"><input type="radio" name="sb-o2" value="s"' + (f.o2 === 's' ? ' checked' : '') + '><span>Sim</span></label></div></div>' +
       '<div class="field"><span class="lbl">Consciência</span><div class="seg"><label class="seg-opt"><input type="radio" name="sb-consc" value="A"' + (f.consc !== 'CVPU' ? ' checked' : '') + '><span>Alerta</span></label><label class="seg-opt"><input type="radio" name="sb-consc" value="CVPU"' + (f.consc === 'CVPU' ? ' checked' : '') + '><span>Confusão nova / voz / dor / sem resposta</span></label></div></div>' +
       '<div id="sb-news"></div>' + campo('a', 'Sua avaliação', 'area', 'ex.: estável, melhora da dispneia; diurese 0,8 mL/kg/h') +
-      '<h3 class="sub-h">R — Recomendações</h3>' + campo('r', 'Pendências e cuidados para o próximo plantão', 'area', 'exames, reavaliações, cuidados') +
+      '<h3 class="sub-h">R — Recomendações</h3>' + campo('r', 'Recomendações para o próximo plantão', 'area', 'cuidados, metas, o que observar') +
+      '<h3 class="sub-h">☑️ Pendências e ações <small id="sb-pn"></small></h3><ul class="checks sb-pend" id="sb-pl"></ul>' +
+      '<div class="sb-add"><input class="txt" id="sb-pt" type="text" placeholder="ex.: Resultado da hemocultura" aria-label="Nova pendência"><button type="button" class="btn sm" id="sb-pa">Adicionar</button></div>' +
+      '<div class="pills sb-sug">' + ['Exames pendentes', 'Avaliação de especialidade', 'Reavaliar sinais vitais', 'Resultado de cultura', 'Ajustar dieta', 'Trocar curativo'].map(function (t) { return '<button type="button" class="pill" data-sb-sug="' + esc(t) + '">+ ' + esc(t) + '</button>'; }).join('') + '</div>' +
       '<div id="sb-pend"></div></form>' +
-      '<div class="ref-btns"><button type="button" class="btn" id="sb-copiar">📋 Copiar / enviar passagem</button><button type="button" class="btn ghost" id="sb-excluir">Excluir este paciente</button></div>' +
-      '<p class="disclaimer">Os dados ficam só neste aparelho. Evite dados identificáveis desnecessários e siga a política de privacidade da instituição. NEWS2: Royal College of Physicians (2017).</p>';
+      '<div class="ref-btns"><button type="button" class="btn" id="sb-copiar">📋 Copiar / enviar passagem</button><button type="button" class="btn ghost" id="sb-novo">➕ Novo paciente</button><button type="button" class="btn ghost" id="sb-excluir">Excluir este paciente</button></div>' +
+      '<div class="rc-docs sb-docs" id="sb-docs"></div>' +
+      '<p class="disclaimer">Os dados ficam só neste aparelho e não são enviados a nenhum servidor. Evite dados identificáveis desnecessários e siga a política de privacidade da instituição. NEWS2: Royal College of Physicians (2017).</p>';
     var form = document.getElementById('sb-form');
     function ler() {
       var o = {}; form.querySelectorAll('[data-sb]').forEach(function (el) { o[el.getAttribute('data-sb')] = el.value; });
-      o.o2 = form.querySelector('input[name=sb-o2]:checked').value; o.consc = form.querySelector('input[name=sb-consc]:checked').value; return o;
+      o.o2 = form.querySelector('input[name=sb-o2]:checked').value; o.consc = form.querySelector('input[name=sb-consc]:checked').value; o.pend = pend; return o;
     }
-    function pendencias(leito) {
-      if (!leito) return [];
-      var pl = loadPlantao(), dia = hojeISO(), ag = agoraMin(), chave = norm(leito).split(/\s|—|-/)[0];
-      return dosesDoDia(pl, dia).filter(function (d) { return !d.feito && d.it.leito && norm(d.it.leito).split(/\s|—|-/)[0] === chave && minDe(d.h) >= ag - 120 && minDe(d.h) <= ag + 360; });
+    function renderPend() {
+      document.getElementById('sb-pl').innerHTML = pend.map(function (x, i) {
+        return '<li class="' + (x.ok ? 'feito' : '') + '"><label><input type="checkbox" data-sb-ok="' + i + '"' + (x.ok ? ' checked' : '') + '> ' + esc(x.t) + '</label><button type="button" class="linklike" data-sb-rm="' + i + '" aria-label="Remover pendência">✕</button></li>';
+      }).join('') || '<li class="note">Nenhuma pendência. Adicione abaixo ou toque numa sugestão.</li>';
+      var feitos = pend.filter(function (x) { return x.ok; }).length;
+      document.getElementById('sb-pn').textContent = pend.length ? '(' + feitos + '/' + pend.length + ')' : '';
     }
-    function news(o) { return C.news2({ fr: num(o.fr), spo2: num(o.spo2), o2: o.o2 === 's', pas: num(o.pas), fc: num(o.fc), consc: o.consc, temp: num(o.temp) }); }
-    var NIVEL = { baixo: ['ok', 'Risco baixo — manter monitorização de rotina'], 'baixo-medio': ['warn', 'Um parâmetro com 3 pontos — avaliação urgente pela equipe'], medio: ['warn', 'Risco médio — avaliação urgente; aumentar a frequência dos sinais vitais'], alto: ['bad', 'Risco alto — avaliação de emergência (time de resposta rápida)'] };
     function render() {
-      var o = ler(), n = news(o), el = document.getElementById('sb-news');
-      el.innerHTML = n ? '<div class="alert ' + (NIVEL[n.nivel][0] === 'ok' ? 'info' : NIVEL[n.nivel][0]) + '"><b>NEWS2 = ' + n.score + '</b> — ' + NIVEL[n.nivel][1] + '</div>' : '<p class="note">Preencha FR, SpO₂, PA sistólica, FC e temperatura para calcular o NEWS2.</p>';
-      var pd = pendencias(o.leito);
-      document.getElementById('sb-pend').innerHTML = pd.length ? '<div class="sec"><h3>🗓️ Pendências da agenda (próximas horas)</h3><ul class="howto">' + pd.map(function (d) { return '<li>' + d.h + ' — ' + esc(d.it.med + ' ' + (d.it.dose || '') + ' ' + d.it.via) + '</li>'; }).join('') + '</ul></div>' : '';
+      var o = ler(), n = sbNews(o), el = document.getElementById('sb-news');
+      el.innerHTML = n ? '<div class="alert ' + (SB_NIVEL[n.nivel][0] === 'ok' ? 'info' : SB_NIVEL[n.nivel][0]) + '"><b>NEWS2 = ' + n.score + '</b> — ' + SB_NIVEL[n.nivel][1] + '</div>' : '<p class="note">Preencha FR, SpO₂, PA sistólica, FC e temperatura para calcular o NEWS2.</p>';
+      var pd = sbPendAgenda(o.leito);
+      document.getElementById('sb-pend').innerHTML = pd.length ? '<div class="sec"><h3>🗓️ Medicações da agenda (próximas horas)</h3><ul class="howto">' + pd.map(function (d) { return '<li>' + d.h + ' — ' + esc(d.it.med + ' ' + (d.it.dose || '') + ' ' + d.it.via) + '</li>'; }).join('') + '</ul></div>' : '';
       var k = (o.leito || '').trim();
       if (k) { todos[k] = o; if (atual && atual !== k) delete todos[atual]; atual = k; store.set('sbar', todos); store.set('sbarAtual', k); }
     }
-    form.addEventListener('input', render); form.addEventListener('change', render); render();
+    function addPend(t) { t = String(t || '').trim(); if (!t) return; pend.push({ t: t, ok: false }); renderPend(); render(); }
+    form.addEventListener('input', function (e) { if (e.target.id !== 'sb-pt') render(); });
+    form.addEventListener('change', function (e) {
+      var ok = e.target.getAttribute && e.target.getAttribute('data-sb-ok');
+      if (ok != null) { pend[+ok].ok = e.target.checked; renderPend(); }
+      if (e.target.id !== 'sb-pt') render();
+    });
+    form.addEventListener('click', function (e) {
+      var rm = e.target.closest('[data-sb-rm]'), sg = e.target.closest('[data-sb-sug]');
+      if (rm) { pend.splice(+rm.getAttribute('data-sb-rm'), 1); renderPend(); render(); }
+      if (sg) addPend(sg.getAttribute('data-sb-sug'));
+    });
+    document.getElementById('sb-pa').onclick = function () { var i = document.getElementById('sb-pt'); addPend(i.value); i.value = ''; i.focus(); };
+    document.getElementById('sb-pt').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('sb-pa').click(); } });
+    renderPend(); render();
     $app.querySelectorAll('[data-pac]').forEach(function (b) { b.onclick = function () { store.set('sbarAtual', b.getAttribute('data-pac')); viewSBAR(); }; });
-    document.getElementById('sb-copiar').onclick = function () {
-      var o = ler(), n = news(o), pd = pendencias(o.leito);
-      var sv = ['FR ' + (o.fr || '—'), 'SpO₂ ' + (o.spo2 || '—') + '%' + (o.o2 === 's' ? ' (com O₂)' : ''), 'PA ' + (o.pas || '—') + 'x' + (o.pad || '—'), 'FC ' + (o.fc || '—'), 'T ' + (o.temp || '—') + '°C'];
-      if (o.gli) sv.push('Glicemia ' + o.gli); if (o.dor) sv.push('Dor ' + o.dor + '/10');
-      var txt = 'PASSAGEM DE PLANTÃO (SBAR)\n' + (o.leito ? 'Leito/paciente: ' + o.leito + '\n' : '') + (o.dx ? 'Diagnóstico: ' + o.dx + '\n' : '') +
-        '\nS — ' + (o.s || '—') + '\nB — ' + (o.b || '—') + '\nA — ' + sv.join(' · ') + (o.consc === 'CVPU' ? ' · Alteração de consciência' : ' · Alerta') +
-        (n ? '\n    NEWS2 = ' + n.score + ' (' + NIVEL[n.nivel][1] + ')' : '') + (o.a ? '\n    ' + o.a : '') +
-        '\nR — ' + (o.r || '—') + (pd.length ? '\n    Medicações pendentes: ' + pd.map(function (d) { return d.h + ' ' + d.it.med + ' ' + (d.it.dose || ''); }).join('; ') : '');
-      copiarTexto(txt);
+    $app.querySelectorAll('[data-sb-local]').forEach(function (b) { b.onclick = function () { var l = b.getAttribute('data-sb-local'); store.set('sbarLocal', l); var prim = Object.keys(todos).filter(function (k) { return !l || (todos[k].local || '').trim() === l; })[0]; store.set('sbarAtual', prim || ''); viewSBAR(); }; });
+    function listaLocal() { var t2 = store.get('sbar', {}); return Object.keys(t2).filter(function (k) { return !localSel || (t2[k].local || '').trim() === localSel; }).map(function (k) { return t2[k]; }); }
+    var ct = document.getElementById('sb-copiar-todos');
+    if (ct) ct.onclick = function () { var ls = listaLocal(); copiarTexto('PASSAGEM DE PLANTÃO (SBAR)' + (localSel ? ' — ' + localSel : '') + ' · ' + ls.length + ' pacientes\n\n' + ls.map(function (o) { return sbTexto(o, false); }).join('\n\n———\n\n')); };
+    var pdf = document.getElementById('sb-pdf');
+    if (pdf) pdf.onclick = function () {
+      var ls = listaLocal(), agora = new Date();
+      document.getElementById('sb-docs').innerHTML = '<div class="rc-folha sb-folha"><h2>Passagem de plantão' + (localSel ? ' — ' + esc(localSel) : '') + '</h2><p class="note">' + esc(agora.toLocaleString('pt-BR')) + ' · ' + ls.length + ' pacientes</p>' +
+        ls.map(function (o) { return '<pre class="sb-pre">' + esc(sbTexto(o, false)) + '</pre>'; }).join('') + '<p class="note">Gerado no Plantonista. Conferir com o prontuário.</p></div>';
+      setTimeout(function () { window.print(); }, 50);
     };
+    document.getElementById('sb-copiar').onclick = function () { copiarTexto(sbTexto(ler(), true)); };
+    document.getElementById('sb-novo').onclick = function () { store.set('sbarAtual', ''); viewSBAR(); window.scrollTo(0, 0); var l = document.getElementById('sb-leito'); if (l) l.focus(); };
     document.getElementById('sb-excluir').onclick = function () {
       if (!atual) { viewSBAR(); return; }
       ask({ titulo: 'Excluir ' + atual + '?', msg: 'Remove a passagem deste paciente deste aparelho.', ok: 'Excluir', perigo: true }).then(function (sim) {
@@ -6689,7 +6793,7 @@
   function menuSecoes() {
     return [
       ['emerg', '🚨', 'Emergência', [['#/pcr', '🚨', 'Modo PCR'], ['#/codigos', '⏱️', 'Códigos de emergência'], ['#/codigo/sepse', '🦠', 'Código Sepse'], ['#/codigo/avc', '🧠', 'Código AVC'], ['#/codigo/iam', '❤️', 'Código IAM'],
-        ['#/codigo/trauma', '🚑', 'Código Trauma'], ['#/choque', '🩸', 'Choque — checklist rápido'], ['#/sri', '💉', 'Intubação — sequência rápida'], ['#/emergencia-ped', '👶', 'Emergência pediátrica'], ['#/queimados', '🔥', 'Queimados: mapa e Parkland'], ['#/emergencia', '🧰', 'Central de emergência']]],
+        ['#/codigo/trauma', '🚑', 'Código Trauma'], ['#/choque', '🩸', 'Choque — checklist rápido'], ['#/cardioversao', '⚡', 'Cardioversão elétrica'], ['#/sri', '💉', 'Intubação — sequência rápida'], ['#/emergencia-ped', '👶', 'Emergência pediátrica'], ['#/queimados', '🔥', 'Queimados: mapa e Parkland'], ['#/emergencia', '🧰', 'Central de emergência']]],
       ['uti', '🫁', 'UTI e paciente crítico', [['#/uti', '🏥', 'Aba UTI'], ['#/assistente-vm', '🫁', 'Assistente de ventilação (VM, VNI, alto fluxo)'], ['#/infusao', '🫀', 'Drogas vasoativas / infusão contínua'],
         ['#/gasometria', '🧪', 'Interpretar gasometria'], ['#/calc/relacao-pf', '🫁', 'Relação P/F'], ['#/escala/rass', '📋', 'RASS'], ['#/ecg', '💓', 'ECG básico']]],
       ['med', '💊', 'Medicamentos', [['#/drogas', '💊', 'Bulário'], ['#/aplicacao', '💉', 'Aplicação de medicamentos'], ['#/aplicacao/sonda', '🧷', 'Posso triturar? (sonda)'], ['#/aplicacao/certos', '✅', 'Checklist dos 9 certos'], ['#/aplicacao/conserv', '🗓️', 'Estabilidade e proteção da luz'], ['#/classes', '🧭', 'Classes de medicamentos'], ['#/antimicrobianos', '🦠', 'Antibióticos e resistência'], ['#/compatibilidade', '🔗', 'Interações e compatibilidade em Y'],
@@ -6904,7 +7008,7 @@
     window.scrollTo(0, 0);
     pararPCRTimers();
     tpRerender = null; tpTexto = ''; rxAtual = null; document.body.classList.remove('rc-imprimir'); if (ROTAS_DOC.indexOf(parts[0]) < 0) { rxPacTransito = ''; rxAtTransito = null; }
-    var rk = { protocolo: 'prot:' + parts[1], sri: 'view:sri', hipodermoclise: 'view:hipo', calc: 'calc:' + parts[1], droga: 'droga:' + parts[1], escala: 'escala:' + parts[1], pcr: 'view:pcr', 'emergencia-ped': 'view:emergped', compatibilidade: 'view:compat', infusao: 'view:infusao', modulo: 'mod:' + parts[1], scanner: 'view:scanner', classes: 'view:classes', plantao: 'view:plantao', sbar: 'view:sbar', antimicrobianos: 'view:antimicrobianos', pop: 'pop:' + parts[1], 'processo-enfermagem': 'view:pe', laboratorio: 'view:lab', ecg: 'view:ecg', ventilador: 'view:vent', 'assistente-vm': 'view:avm', codigo: 'cod:' + parts[1], choque: 'view:choque', prescricao: 'view:prescricao', exames: 'view:exames', atestado: 'view:atestado', 'historico-receitas': 'view:historico-receitas', 'ajuste-renal': 'view:ajuste-renal', 'alta-vigilancia': 'view:alta-vigilancia', gasometria: 'view:gaso', queimados: 'view:queim', monitor: 'view:monitor', treino: 'view:treino' }[parts[0]];
+    var rk = { protocolo: 'prot:' + parts[1], sri: 'view:sri', hipodermoclise: 'view:hipo', calc: 'calc:' + parts[1], droga: 'droga:' + parts[1], escala: 'escala:' + parts[1], pcr: 'view:pcr', 'emergencia-ped': 'view:emergped', compatibilidade: 'view:compat', infusao: 'view:infusao', modulo: 'mod:' + parts[1], scanner: 'view:scanner', classes: 'view:classes', plantao: 'view:plantao', sbar: 'view:sbar', antimicrobianos: 'view:antimicrobianos', pop: 'pop:' + parts[1], 'processo-enfermagem': 'view:pe', laboratorio: 'view:lab', ecg: 'view:ecg', ventilador: 'view:vent', 'assistente-vm': 'view:avm', codigo: 'cod:' + parts[1], choque: 'view:choque', cardioversao: 'view:cardioversao', prescricao: 'view:prescricao', exames: 'view:exames', atestado: 'view:atestado', 'historico-receitas': 'view:historico-receitas', 'ajuste-renal': 'view:ajuste-renal', 'alta-vigilancia': 'view:alta-vigilancia', gasometria: 'view:gaso', queimados: 'view:queim', monitor: 'view:monitor', treino: 'view:treino' }[parts[0]];
     if (rk && (parts[1] || rk.indexOf('view:') === 0)) addRecente(rk);
     var bloqueado = !window.Conta.liberado(location.hash || '#/');
     if (bloqueado) viewPaywall(parts[0]); else switch (parts[0]) {
@@ -6916,6 +7020,7 @@
       case 'favoritos': viewFavoritos(); break;
       case 'perfil': viewPerfil(parts[1]); break;
       case 'choque': viewChoque(); break;
+      case 'cardioversao': viewCardioversao(); break;
       case 'prescricao': viewPrescricao(); break;
       case 'receita': viewReceita(); break;
       case 'exames': viewExames(); break;
