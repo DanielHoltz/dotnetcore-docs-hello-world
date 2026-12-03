@@ -30,6 +30,7 @@
   function validar(itens, ctx, DB, opts) {
     opts = opts || {}; ctx = ctx || {};
     var P = opts.P || root.Paciente, nome = opts.nome || function (id) { return id; }, out = [];
+    function gr(id) { return grupoDe(id, DB.GRUPOS) || (opts.grupo ? opts.grupo(id) || null : null); }
     var comId = itens.filter(function (it) { return !!it.id; });
     var ids = []; comId.forEach(function (it) { if (it.id && ids.indexOf(it.id) < 0) ids.push(it.id); });
 
@@ -38,7 +39,7 @@
       var a = DB.ALERGIAS.filter(function (x) { return x.id === aid; })[0];
       if (!a) return;
       ids.forEach(function (id) {
-        var g = grupoDe(id, DB.GRUPOS);
+        var g = gr(id);
         if (!g) return;
         if (a.grupos.indexOf(g) >= 0) out.push({ sev: 'grave', tipo: 'Alergia', txt: 'Paciente alérgico a ' + a.nome.toLowerCase() + ': ' + nome(id) + ' pertence ao grupo. Não liberar sem reavaliação do prescritor.', ids: [id] });
         else if (a.cruzada && a.cruzada.grupos.indexOf(g) >= 0) out.push({ sev: 'moderada', tipo: 'Alergia (reação cruzada)', txt: nome(id) + ' — ' + a.cruzada.txt, ids: [id] });
@@ -52,7 +53,7 @@
       if (vistos[id] > 1) out.push({ sev: 'grave', tipo: 'Duplicidade', txt: nome(id) + ' aparece ' + vistos[id] + ' vezes na prescrição. Confirmar se é intencional (ex.: dose de ataque + manutenção).', ids: [id] });
     });
     var porGrupo = {};
-    ids.forEach(function (id) { var g = grupoDe(id, DB.GRUPOS); if (g) (porGrupo[g] = porGrupo[g] || []).push(id); });
+    ids.forEach(function (id) { var g = gr(id); if (g) (porGrupo[g] = porGrupo[g] || []).push(id); });
     Object.keys(porGrupo).forEach(function (g) {
       if (porGrupo[g].length > 1) out.push({ sev: 'moderada', tipo: 'Duplicidade terapêutica', txt: 'Mais de um medicamento do grupo ' + (GRUPO_NOME[g] || g) + ': ' + porGrupo[g].map(nome).join(', ') + '. Confirmar a indicação de cada um.', ids: porGrupo[g].slice() });
     });
@@ -102,7 +103,9 @@
     { id: 'coagulacao', ic: '🩸', nome: 'Anticoagulação e hemostasia', re: /anticoag|antifibrin/i },
     { id: 'eletrolitos', ic: '🧂', nome: 'Eletrólitos e soluções', re: /eletr[oó]lito|alcalin|hipert[oô]nico/i },
     { id: 'hormonios', ic: '🧬', nome: 'Corticoides, insulina e hormônios', re: /corticos|hipoglic|uterot/i },
-    { id: 'neuro', ic: '🧠', nome: 'Anticonvulsivantes e antipsicóticos', re: /anticonvuls|antipsic/i },
+    { id: 'neuro', ic: '🧠', nome: 'Neurologia e saúde mental', re: /anticonvuls|antipsic|antidepress/i },
+    { id: 'alergia', ic: '🤧', nome: 'Antialérgicos', re: /anti-?histam/i },
+    { id: 'respiratorio', ic: '🫁', nome: 'Respiratório (asma e DPOC)', re: /broncodilat/i },
     { id: 'antidotos', ic: '🛟', nome: 'Antídotos e reversores', re: /ant[ií]doto/i },
     { id: 'outros', ic: '📦', nome: 'Outros', re: /.*/ }
   ];
@@ -116,7 +119,7 @@
   /** Agrupa os medicamentos por classe terapêutica, na ordem de CLASSES, sem grupos vazios. */
   function porClasse(drugs) {
     return CLASSES.map(function (c) {
-      return { id: c.id, ic: c.ic, nome: c.nome, itens: drugs.filter(function (d) { return classeDe(d.classe) === c; }) };
+      return { id: c.id, ic: c.ic, nome: c.nome, itens: drugs.filter(function (d) { return ((d.cls ? CLASSES.filter(function (k) { return k.id === d.cls; })[0] : null) || classeDe(d.classe)) === c; }) };
     }).filter(function (g) { return g.itens.length; });
   }
 
@@ -149,6 +152,7 @@
     return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   }
   function linhaItem(it, i) {
+    if (it.posologia) return (i + 1) + '. ' + it.nome + (it.apres ? ' ' + it.apres : '') + (it.quantidade ? ' — ' + it.quantidade : '') + ': ' + it.posologia;
     return (i + 1) + '. ' + it.nome + (it.dose ? ' ' + it.dose : '') + (it.via ? ' ' + it.via : '') +
       (it.diluicao ? ', diluído ' + it.diluicao : '') + (it.tempo ? ', infundir em ' + it.tempo : '') +
       (it.intervalo ? ' — ' + it.intervalo : '') + '.' + (it.obs ? ' ' + it.obs + (/[.!?]$/.test(it.obs) ? '' : '.') : '');

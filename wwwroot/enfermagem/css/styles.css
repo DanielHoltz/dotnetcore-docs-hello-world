@@ -1793,3 +1793,52 @@ body { background: radial-gradient(900px 420px at 110% -10%, rgba(6, 182, 212, .
 .rx-cl summary small { color: var(--muted); font-weight: 600; }
 .rx-cl[open] summary { border-bottom: 1px solid var(--line); }
 .rx-cl .list { margin: 0; border: 0; border-radius: 0 0 10px 10px; }
+
+/* Receita (consultório e alta) */
+.rx-modo { margin: 4px 0 10px; }
+.rx-docs-res { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
+.rx-recs .pchip { border: 1px solid var(--line); cursor: pointer; font: inherit; font-size: .8rem; }
+.rx-modl { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.rx-modl:last-child { border-bottom: 0; }
+.rx-modl .card-t { flex: 1 1 auto; min-width: 0; }
+.rx-modl small { display: block; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rx-cont { display: flex; align-items: center; gap: 8px; min-height: 46px; font-weight: 500; }
+.rx-cont input { width: 20px; height: 20px; accent-color: var(--primary); }
+.rx-prev { background: var(--primary-soft); border-radius: 10px; padding: 10px 12px; margin: 6px 0 10px; }
+.rx-prev small { display: block; color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; }
+.rx-prev b, .rx-prev span { display: block; overflow-wrap: anywhere; }
+.rx-prev span { font-size: .9rem; margin-top: 2px; }
+.rc-ctrl { margin-bottom: 12px; }
+.rc-docs { display: grid; gap: 14px; }
+.rc-folha { background: #fff; color: #111; border: 1px solid #d4d4d4; border-radius: 6px; padding: 22px 20px 18px; font-family: Georgia, 'Times New Roman', serif; box-shadow: 0 1px 6px rgba(0,0,0,.08); }
+.rc-cab { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding-bottom: 10px; border-bottom: 2px solid #111; }
+.rc-cab b { font-size: 1.05rem; letter-spacing: .02em; }
+.rc-cab span { font-size: .78rem; color: #333; }
+.rc-tit { text-align: center; color: #111; font-size: .95rem; text-transform: uppercase; letter-spacing: .12em; margin: 14px 0 2px; font-weight: 700; }
+.rc-via { text-align: center; font-size: .75rem; margin: 0 0 8px; color: #444; }
+.rc-pac { display: flex; flex-direction: column; gap: 4px; font-size: .88rem; margin: 10px 0; overflow-wrap: anywhere; }
+.rc-uso { color: #111; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; margin: 14px 0 4px; text-decoration: underline; }
+.rc-itens { margin: 0; padding-left: 20px; }
+.rc-itens li { margin-bottom: 10px; font-size: .9rem; }
+.rc-l { display: flex; align-items: baseline; gap: 6px; }
+.rc-l b { overflow-wrap: anywhere; }
+.rc-pt { flex: 1 1 20px; border-bottom: 1px dotted #777; min-width: 12px; }
+.rc-l span:last-child { white-space: nowrap; }
+.rc-itens p { margin: 2px 0 0; color: #222; }
+.rc-pe { margin-top: 26px; font-size: .85rem; }
+.rc-ass { display: flex; flex-direction: column; align-items: center; text-align: center; margin: 34px auto 0; max-width: 280px; }
+.rc-ass span { display: block; width: 100%; border-top: 1px solid #111; margin-bottom: 4px; }
+.rc-ass small { color: #333; }
+.rc-ident { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 16px; font-size: .75rem; }
+.rc-ident > div { border: 1px solid #555; padding: 6px 8px; }
+.rc-ident p { margin: 3px 0; }
+@media (min-width: 560px) { .rc-ident { grid-template-columns: 1fr 1fr; } }
+.rc-obs { font-size: .7rem; color: #444; margin-top: 12px; border-top: 1px solid #ccc; padding-top: 6px; }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body.rc-imprimir #app > :not(.rc-docs), body.rc-imprimir .fab, body.rc-imprimir #sr-rota { display: none !important; }
+  body.rc-imprimir .rc-docs { display: block; }
+  body.rc-imprimir .rc-folha { border: 0; box-shadow: none; padding: 0; break-after: page; page-break-after: always; font-size: 12pt; }
+  body.rc-imprimir .rc-folha:last-child { break-after: auto; page-break-after: auto; }
+  body.rc-imprimir .rc-ident { grid-template-columns: 1fr 1fr; }
+}

@@ -5,7 +5,7 @@
   "scripts": {
     "test": "node --test tests/enfermagem/*.test.js",
     "start": "cd wwwroot && python3 -m http.server 8080",
-    "test:e2e": "node tests/e2e/revisao.js && node tests/e2e/conteudo.js && node tests/e2e/emergencia.js && node tests/e2e/uti.js && node tests/e2e/animacoes.js && node tests/e2e/menu.js && node tests/e2e/simulacao.js && node tests/e2e/ciencia.js && node tests/e2e/layout.js && node tests/e2e/estudo.js && node tests/e2e/prova.js && node tests/e2e/pratica.js && node tests/e2e/sri.js && node tests/e2e/offline.js && node tests/e2e/perfil.js && node tests/e2e/texto.js && node tests/e2e/prescricao.js",
+    "test:e2e": "node tests/e2e/revisao.js && node tests/e2e/conteudo.js && node tests/e2e/emergencia.js && node tests/e2e/uti.js && node tests/e2e/animacoes.js && node tests/e2e/menu.js && node tests/e2e/simulacao.js && node tests/e2e/ciencia.js && node tests/e2e/layout.js && node tests/e2e/estudo.js && node tests/e2e/prova.js && node tests/e2e/pratica.js && node tests/e2e/sri.js && node tests/e2e/offline.js && node tests/e2e/perfil.js && node tests/e2e/texto.js && node tests/e2e/prescricao.js && node tests/e2e/receita.js",
     "test:desempenho": "node tests/e2e/desempenho.js",
     "test:servidor": "cd tests/servidor && dotnet test",
     "test:conta": "node tests/e2e/conta.js",
