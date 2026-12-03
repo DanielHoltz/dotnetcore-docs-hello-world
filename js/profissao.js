@@ -1,5 +1,5 @@
 /*
- * Plantonista — perfis profissionais (área de atuação de quem usa o app).
+ * Plantonista — perfis por área profissional (Enfermagem, Medicina, Farmácia e Estudante).
  * Escolhido no primeiro acesso e trocável a qualquer momento; fica só no aparelho.
  * Cada perfil reorganiza a tela inicial e tem uma página "Para você" com o conteúdo
  * do app mais usado por aquela profissão. Os textos são próprios do Plantonista;
@@ -13,71 +13,18 @@
 
   var PERFIS = [
     {
-      id: 'enfermeiro', nome: 'Enfermeiro(a)', curto: 'Enfermagem', icon: '🩺', cor: '#0f766e',
-      desc: 'Processo de Enfermagem, gestão do cuidado, supervisão da equipe e procedimentos de maior complexidade.',
-      sub: 'Processo de Enfermagem, segurança do paciente, alta vigilância e gestão do plantão — em um só lugar.',
+      id: 'enfermagem', nome: 'Enfermagem', curto: 'Enfermagem', icon: '🩺', cor: '#0f766e',
+      desc: 'Para enfermeiros, técnicos e auxiliares: preparo e administração, Processo de Enfermagem, segurança do paciente, procedimentos e gestão do plantão.',
+      sub: 'Preparo, administração, procedimentos, Processo de Enfermagem e segurança do paciente — em um só lugar.',
       rotuloTexto: 'Resumo do preparo e da administração',
       legal: [
         ['Lei nº 7.498/1986, art. 11', 'Atividades privativas do enfermeiro, como a consulta e a prescrição da assistência de enfermagem e os cuidados de maior complexidade técnica.'],
+        ['Lei nº 7.498/1986, arts. 12 e 13', 'Atividades do técnico e do auxiliar de enfermagem na assistência e na participação do planejamento do cuidado.'],
+        ['Lei nº 7.498/1986, art. 15', 'Em instituições de saúde, técnicos e auxiliares atuam sob orientação e supervisão do enfermeiro.'],
         ['Decreto nº 94.406/1987', 'Regulamenta a Lei do Exercício Profissional da Enfermagem.'],
         ['Resolução COFEN nº 736/2024', 'Processo de Enfermagem em 5 etapas, registrado no prontuário.']
       ],
-      qa: [['#/processo-enfermagem', '🧾', 'Processo de Enf.'], ['#/pcr', '🚨', 'PCR', 'qa-red'], ['#/infusao', '🫀', 'Infusões'], ['#/sbar', '📝', 'SBAR']],
-      grupos: [
-        { t: 'Processo de Enfermagem e gestão', ic: '🧾', itens: [
-          ['#/processo-enfermagem', '🧾', 'Processo de Enfermagem', 'Focos de cuidado, metas e prescrição de enfermagem prontas para o prontuário'],
-          ['#/escala/fugulin', '📋', 'Classificação de pacientes (Fugulin)', 'Grau de dependência para organizar a equipe'],
-          ['#/turno', '🩺', 'Painel do plantão', 'Agenda de medicações, pacientes e maletas'],
-          ['#/sbar', '📝', 'Passagem de plantão (SBAR)', 'Roteiro estruturado para não esquecer nada'],
-          ['#/instituicao', '🏥', 'Minha instituição', 'Protocolos locais, contatos e padrões da unidade']] },
-        { t: 'Segurança do paciente', ic: '🛡️', itens: [
-          ['#/protocolo/seguranca-paciente', '🛡️', 'Metas de segurança do paciente', 'Identificação, comunicação, medicação, cirurgia, quedas e lesão por pressão'],
-          ['#/aplicacao/certos', '✅', 'Checklist dos certos', 'Conferência antes de administrar'],
-          ['#/escala/morse', '📋', 'Risco de queda (Morse)', 'Avaliação e medidas de prevenção'],
-          ['#/escala/braden', '📋', 'Risco de lesão por pressão (Braden)', 'Avaliação da pele e prevenção'],
-          ['#/protocolo/quedas', '📑', 'Prevenção de quedas', 'Conduta da equipe'],
-          ['#/protocolo/lesao-pressao', '🩹', 'Lesão por pressão', 'Prevenção, classificação e curativo']] },
-        { t: 'Alta vigilância e terapia infusional', ic: '💉', itens: [
-          ['#/infusao', '🫀', 'Infusão contínua', 'Vasoativos, sedação, insulina e heparina: dose ↔ mL/h'],
-          ['#/calc/vazao-bomba', '⚙️', 'Vazão da bomba', 'Volume e tempo → mL/h'],
-          ['#/compatibilidade', '🔗', 'Interações e compatibilidade em Y', 'Checar medicamentos que correm juntos'],
-          ['#/protocolo/hemotransfusao', '🩸', 'Hemotransfusão', 'Checagem, sinais vitais e reações'],
-          ['#/protocolo/extravasamento', '⚠️', 'Extravasamento', 'O que fazer quando o medicamento sai da veia'],
-          ['#/hipodermoclise', '💧', 'Hipodermóclise', 'Hidratação e medicamentos por via subcutânea']] },
-        { t: 'Procedimentos de maior complexidade', ic: '📘', itens: [
-          ['#/pop/svd', '📘', 'Sondagem vesical de demora', 'Material, passo a passo e cuidados'],
-          ['#/pop/sne', '📘', 'Sonda nasoenteral', 'Passagem e confirmação do posicionamento'],
-          ['#/pop/cvc', '📘', 'Cuidados com cateter central', 'Curativo, manutenção e prevenção de infecção'],
-          ['#/pop/gaso', '📘', 'Coleta de gasometria arterial', 'Passo a passo e cuidados'],
-          ['#/pop/hemotrans', '📘', 'Instalação de hemocomponente', 'Conferência à beira-leito']] },
-        { t: 'Paciente grave', ic: '🚨', itens: [
-          ['#/escala/news2', '📊', 'NEWS2', 'Detecção precoce de piora clínica'],
-          ['#/codigos', '⏱️', 'Códigos de emergência', 'Sepse, AVC, IAM e Trauma cronometrados'],
-          ['#/uti', '🏥', 'UTI', 'Ventilação, sedação, vasoativos e escalas do paciente crítico'],
-          ['#/gasometria', '🧪', 'Gasometria', 'Interpretação passo a passo']] }
-      ],
-      rotina: [
-        'Receber a passagem de plantão de forma estruturada (SBAR) e priorizar os pacientes mais graves.',
-        'Conferir a escala da equipe e distribuir os pacientes conforme o grau de dependência.',
-        'Revisar prescrições, aprazamento e medicamentos de alta vigilância com dupla checagem.',
-        'Checar carrinho de emergência, materiais e validade das maletas da unidade.',
-        'Reavaliar riscos (queda, lesão por pressão, piora clínica) e atualizar o plano de cuidados.',
-        'Registrar o Processo de Enfermagem no prontuário e repassar pendências ao fim do plantão.'
-      ],
-      modulos: ['clinica', 'uti', 'emergencia', 'feridas', 'domiciliar', 'pediatria', 'obstetricia', 'ubs'],
-      trilhas: ['critico', 'integral', 'farmaco'], quiz: ['seguranca', 'infeccao', 'uti']
-    },
-    {
-      id: 'tecnico', nome: 'Técnico(a) de enfermagem', curto: 'Técnico', icon: '💉', cor: '#2563eb',
-      desc: 'Preparo e administração de medicamentos, sinais vitais, procedimentos e registro, sob supervisão do enfermeiro.',
-      sub: 'Preparo, administração, gotejamento, procedimentos e registro do plantão — em um só lugar.',
-      rotuloTexto: 'Resumo do preparo e da administração',
-      legal: [
-        ['Lei nº 7.498/1986, art. 12', 'Atividades do técnico de enfermagem: assistência de nível médio e participação no planejamento do cuidado.'],
-        ['Lei nº 7.498/1986, art. 15', 'Em instituições de saúde, técnicos e auxiliares atuam sob orientação e supervisão do enfermeiro.'],
-        ['Decreto nº 94.406/1987', 'Regulamenta a Lei do Exercício Profissional da Enfermagem.']
-      ],
-      qa: [['#/calc/gotejamento', '💧', 'Gotejamento'], ['#/pcr', '🚨', 'PCR', 'qa-red'], ['#/aplicacao', '💉', 'Aplicação'], ['#/plantao', '🗓️', 'Agenda']],
+      qa: [['#/calc/gotejamento', '💧', 'Gotejamento'], ['#/pcr', '🚨', 'PCR', 'qa-red'], ['#/aplicacao', '💉', 'Aplicação'], ['#/processo-enfermagem', '🧾', 'Processo de Enf.']],
       grupos: [
         { t: 'Preparo e administração', ic: '💉', itens: [
           ['#/aplicacao', '💉', 'Aplicação de medicamentos', 'Como preparar e aplicar, por via'],
@@ -88,13 +35,32 @@
           ['#/calc/dose', '🧮', 'Regra de três (dose)', 'Dose prescrita → volume'],
           ['#/calc/transformacao-soro', '🧴', 'Transformação de soro', 'Ajustar a concentração da solução'],
           ['#/aplicacao/sonda', '🧷', 'Posso triturar?', 'Medicamentos por sonda']] },
+        { t: 'Processo de Enfermagem e gestão', ic: '🧾', itens: [
+          ['#/processo-enfermagem', '🧾', 'Processo de Enfermagem', 'Focos de cuidado, metas e prescrição de enfermagem prontas para o prontuário'],
+          ['#/escala/fugulin', '📋', 'Classificação de pacientes (Fugulin)', 'Grau de dependência para organizar a equipe'],
+          ['#/turno', '🩺', 'Painel do plantão', 'Agenda de medicações, pacientes e maletas'],
+          ['#/plantao', '🗓️', 'Agenda de medicações', 'Horários por leito com alertas'],
+          ['#/sbar', '📝', 'Passagem de plantão (SBAR)', 'Roteiro estruturado para não esquecer nada'],
+          ['#/instituicao', '🏥', 'Minha instituição', 'Protocolos locais, contatos e padrões da unidade']] },
+        { t: 'Segurança do paciente', ic: '🛡️', itens: [
+          ['#/protocolo/seguranca-paciente', '🛡️', 'Metas de segurança do paciente', 'Identificação, comunicação, medicação, cirurgia, quedas e lesão por pressão'],
+          ['#/escala/morse', '📋', 'Risco de queda (Morse)', 'Avaliação e medidas de prevenção'],
+          ['#/escala/braden', '📋', 'Risco de lesão por pressão (Braden)', 'Avaliação da pele e prevenção'],
+          ['#/protocolo/quedas', '📑', 'Prevenção de quedas', 'Conduta da equipe'],
+          ['#/protocolo/lesao-pressao', '🩹', 'Lesão por pressão', 'Prevenção, classificação e curativo']] },
         { t: 'Sinais vitais e avaliação', ic: '📊', itens: [
+          ['#/escala/news2', '📊', 'NEWS2', 'Detecção precoce de piora clínica'],
           ['#/escala/dor', '📋', 'Escala de dor', 'Avaliar e registrar a dor'],
-          ['#/escala/news2', '📊', 'NEWS2', 'Sinais de piora: quando chamar o enfermeiro'],
           ['#/escala/flebite', '📋', 'Flebite', 'Avaliação do acesso venoso'],
           ['#/calc/balanco', '⚖️', 'Balanço hídrico', 'Entradas e saídas do plantão'],
           ['#/calc/debito-urinario', '🚻', 'Débito urinário', 'mL/kg/h']] },
-        { t: 'Procedimentos do dia a dia', ic: '📘', itens: [
+        { t: 'Alta vigilância e terapia infusional', ic: '🫀', itens: [
+          ['#/infusao', '🫀', 'Infusão contínua', 'Vasoativos, sedação, insulina e heparina: dose ↔ mL/h'],
+          ['#/compatibilidade', '🔗', 'Interações e compatibilidade em Y', 'Checar medicamentos que correm juntos'],
+          ['#/protocolo/hemotransfusao', '🩸', 'Hemotransfusão', 'Checagem, sinais vitais e reações'],
+          ['#/protocolo/extravasamento', '⚠️', 'Extravasamento', 'O que fazer quando o medicamento sai da veia'],
+          ['#/hipodermoclise', '💧', 'Hipodermóclise', 'Hidratação e medicamentos por via subcutânea']] },
+        { t: 'Procedimentos (POPs)', ic: '📘', itens: [
           ['#/pop/maos', '📘', 'Higiene das mãos', 'Os momentos e a técnica'],
           ['#/pop/avp', '📘', 'Acesso venoso periférico', 'Punção, fixação e cuidados'],
           ['#/pop/im', '📘', 'Injeção intramuscular', 'Locais, volumes e técnica'],
@@ -102,26 +68,32 @@
           ['#/pop/glicemia', '📘', 'Glicemia capilar', 'Passo a passo e registro'],
           ['#/pop/pressao', '📘', 'Pressão arterial', 'Técnica de aferição'],
           ['#/pop/o2', '📘', 'Oxigenoterapia', 'Dispositivos e cuidados'],
-          ['#/pop/decubito', '📘', 'Mudança de decúbito', 'Posicionamento e prevenção de lesão']] },
-        { t: 'Plantão e registro', ic: '🗓️', itens: [
-          ['#/plantao', '🗓️', 'Agenda de medicações', 'Horários por leito com alertas'],
-          ['#/sbar', '📝', 'Passagem de plantão (SBAR)', 'Roteiro para passar e receber'],
-          ['#/maletas', '🧰', 'Maletas', 'Itens e validade'],
-          ['#/emergencia', '🚑', 'Central de emergência', 'PCR, códigos e antídotos']] }
+          ['#/pop/decubito', '📘', 'Mudança de decúbito', 'Posicionamento e prevenção de lesão'],
+          ['#/pop/svd', '📘', 'Sondagem vesical de demora', 'Material, passo a passo e cuidados'],
+          ['#/pop/sne', '📘', 'Sonda nasoenteral', 'Passagem e confirmação do posicionamento'],
+          ['#/pop/cvc', '📘', 'Cuidados com cateter central', 'Curativo, manutenção e prevenção de infecção'],
+          ['#/pop/hemotrans', '📘', 'Instalação de hemocomponente', 'Conferência à beira-leito']] },
+        { t: 'Paciente grave e emergência', ic: '🚨', itens: [
+          ['#/codigos', '⏱️', 'Códigos de emergência', 'Sepse, AVC, IAM e Trauma cronometrados'],
+          ['#/emergencia', '🚑', 'Central de emergência', 'PCR, códigos e antídotos'],
+          ['#/uti', '🏥', 'UTI', 'Ventilação, sedação, vasoativos e escalas do paciente crítico'],
+          ['#/gasometria', '🧪', 'Gasometria', 'Interpretação passo a passo'],
+          ['#/maletas', '🧰', 'Maletas', 'Itens e validade']] }
       ],
       rotina: [
-        'Receber a passagem de plantão e conferir quais pacientes estão sob seus cuidados.',
+        'Receber a passagem de plantão de forma estruturada (SBAR) e identificar os pacientes mais graves.',
         'Conferir a prescrição e o aprazamento antes de preparar qualquer medicamento.',
-        'Aplicar o checklist dos certos e pedir dupla checagem nos medicamentos de alta vigilância.',
-        'Verificar sinais vitais nos horários e comunicar ao enfermeiro qualquer alteração.',
-        'Conferir acessos venosos, sondas, drenos e curativos do seu paciente.',
-        'Registrar no prontuário o que foi feito e o que ficou pendente.'
+        'Aplicar o checklist dos certos e fazer dupla checagem nos medicamentos de alta vigilância.',
+        'Verificar sinais vitais nos horários e comunicar alterações (piora clínica, dor, sinais de alerta).',
+        'Conferir acessos venosos, sondas, drenos e curativos; checar carrinho de emergência e validade das maletas.',
+        'Reavaliar riscos (queda, lesão por pressão) e manter o plano de cuidados atualizado.',
+        'Registrar no prontuário o que foi feito e repassar as pendências ao fim do plantão.'
       ],
-      modulos: ['clinica', 'emergencia', 'uti', 'domiciliar', 'feridas', 'pediatria', 'obstetricia', 'ubs'],
-      trilhas: ['farmaco', 'emergencia', 'integral'], quiz: ['farmaco', 'seguranca', 'emergencia']
+      modulos: ['clinica', 'uti', 'emergencia', 'feridas', 'domiciliar', 'pediatria', 'obstetricia', 'ubs'],
+      trilhas: ['farmaco', 'critico', 'integral'], quiz: ['seguranca', 'farmaco', 'infeccao']
     },
     {
-      id: 'medico', nome: 'Médico(a)', curto: 'Medicina', icon: '🥼', cor: '#7c3aed',
+      id: 'medicina', nome: 'Medicina', curto: 'Medicina', icon: '🥼', cor: '#7c3aed',
       desc: 'Emergência, paciente crítico, escores de decisão clínica, distúrbios hidroeletrolíticos e terapêutica.',
       sub: 'Doses, infusões, escores, protocolos e emergência para o seu plantão — em um só lugar.',
       rotuloTexto: 'Prescrição sugerida',
@@ -185,7 +157,7 @@
       trilhas: ['critico', 'metabolico', 'emergencia'], quiz: ['uti', 'emergencia', 'neuro']
     },
     {
-      id: 'farmaceutico', nome: 'Farmacêutico(a)', curto: 'Farmácia', icon: '⚗️', cor: '#c2410c',
+      id: 'farmacia', nome: 'Farmácia', curto: 'Farmácia', icon: '⚗️', cor: '#c2410c',
       desc: 'Validação da prescrição, interações, estabilidade, vias de administração, ajuste de dose e farmacovigilância.',
       sub: 'Validação, interações, estabilidade, diluição e ajuste de dose — em um só lugar.',
       rotuloTexto: 'Resumo para validação farmacêutica',
@@ -292,7 +264,10 @@
     'Programa Nacional de Segurança do Paciente (Portaria MS nº 529/2013) e RDC Anvisa nº 36/2013.'
   ];
 
-  function porId(id) { for (var i = 0; i < PERFIS.length; i++) if (PERFIS[i].id === id) return PERFIS[i]; return null; }
+  // perfis antigos (por cargo) → área atual
+  var ANTIGOS = { enfermeiro: 'enfermagem', tecnico: 'enfermagem', auxiliar: 'enfermagem', medico: 'medicina', farmaceutico: 'farmacia' };
+  function normalizar(id) { return ANTIGOS[id] || id; }
+  function porId(id) { id = normalizar(id); for (var i = 0; i < PERFIS.length; i++) if (PERFIS[i].id === id) return PERFIS[i]; return null; }
   function valido(id) { return !!porId(id); }
   /** Ordena os módulos pela preferência do perfil (os que não estão na lista vão para o fim, na ordem original). */
   function ordenarModulos(mods, id) {
@@ -318,7 +293,7 @@
     return out;
   }
 
-  var api = { PERFIS: PERFIS, FONTES: FONTES, porId: porId, valido: valido, ordenarModulos: ordenarModulos, atalhos: atalhos, destaques: destaques };
+  var api = { PERFIS: PERFIS, normalizar: normalizar, FONTES: FONTES, porId: porId, valido: valido, ordenarModulos: ordenarModulos, atalhos: atalhos, destaques: destaques };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Profissao = api;
 })(this);

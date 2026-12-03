@@ -919,7 +919,7 @@
     e.push({ key: 'view:formulas', href: '#/ciencia/formulas', icon: '🧮', title: 'Fórmulas clínicas interativas', desc: window.Ciencia.FORMULAS.length + ' fórmulas com explicação', search: 'formulas equacoes calculo pam pf anion gap clearance' });
     e.push({ key: 'view:glossario', href: '#/ciencia/glossario', icon: '🔤', title: 'Glossário de siglas', desc: 'Siglas e termos técnicos', search: 'glossario siglas abreviaturas termos significado' });
     window.Estudo.TRILHAS.forEach(function (t) { e.push({ key: 'trilha:' + t.id, href: '#/ciencia/trilha/' + t.id, icon: t.icon, title: 'Trilha: ' + t.nome, desc: t.desc, search: 'trilha estudo guiado ' + t.nome + ' ' + t.desc }); });
-    PFS.PERFIS.forEach(function (p) { e.push({ key: 'perfil:' + p.id, href: '#/perfil/' + p.id, icon: p.icon, title: 'Para ' + p.nome, desc: p.desc, search: 'perfil profissao area de atuacao ' + p.nome + ' ' + p.curto + ' ' + p.desc }); });
+    PFS.PERFIS.forEach(function (p) { e.push({ key: 'perfil:' + p.id, href: '#/perfil/' + p.id, icon: p.icon, title: 'Área: ' + p.nome, desc: p.desc, search: 'perfil profissao area de atuacao para voce ' + p.nome + ' ' + p.curto + ' ' + p.desc }); });
     e.push({ key: 'view:trilhas', href: '#/ciencia/trilhas', icon: '🧭', title: 'Trilhas de estudo', desc: 'Sequências guiadas de temas, casos e quiz', search: 'trilhas estudo guiado roteiro' });
     e.push({ key: 'view:caderno', href: '#/ciencia/caderno', icon: '📝', title: 'Meu caderno', desc: 'Anotações de estudo', search: 'caderno anotacoes notas resumo' });
     e.push({ key: 'view:prova', href: '#/sim/prova', icon: '📝', title: 'Modo prova (simulado)', desc: 'Questões sorteadas com tempo e nota por área', search: 'prova simulado concurso residencia teste exame questoes' });
@@ -1070,7 +1070,7 @@
 
   // ---- perfil profissional (área de atuação) ----
   var PFS = window.Profissao;
-  function profissao() { var id = store.get('profissao', null); return PFS && PFS.porId(id); }
+  function profissao() { var id = store.get('profissao', null), p = PFS && PFS.porId(id); if (p && p.id !== id) store.set('profissao', p.id); return p; } // migra perfis antigos (por cargo) para a área
   function escolherProfissao(id) { if (id && PFS.valido(id)) store.set('profissao', id); else store.del('profissao'); store.set('profissaoVista', true); }
   function profissaoChips(atual, attr) {
     return '<div class="pf-chips">' + PFS.PERFIS.map(function (p) {
@@ -1147,7 +1147,7 @@
     var atual = profissao();
     if (sub === 'escolher' || (!sub && !atual)) {
       setHeader('Minha área de atuação', true);
-      $app.innerHTML = '<p class="lead">Escolha a sua área. O Plantonista reorganiza a tela inicial e monta uma página com o conteúdo que mais se usa na sua profissão. Você pode trocar quando quiser; a escolha fica só neste aparelho.</p>' +
+      $app.innerHTML = '<p class="lead">Escolha a sua área profissional. O Plantonista reorganiza a tela inicial e monta uma página com o conteúdo que mais se usa na sua profissão. Você pode trocar quando quiser; a escolha fica só neste aparelho.</p>' +
         profissaoChips(atual && atual.id) + (atual ? '<button type="button" class="btn ghost" id="pf-limpar">Usar sem perfil (tela inicial padrão)</button>' : '');
       $app.querySelectorAll('[data-pf]').forEach(function (b) { b.onclick = function () { escolherProfissao(b.getAttribute('data-pf')); toast('Perfil: ' + profissao().nome); location.hash = '#/perfil'; }; });
       var lp = document.getElementById('pf-limpar'); if (lp) lp.onclick = function () { escolherProfissao(null); toast('Perfil removido'); location.hash = '#/'; };

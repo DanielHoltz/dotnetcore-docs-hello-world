@@ -19,7 +19,7 @@
       'Correções são registradas no histórico com data e versão do conteúdo.', 'Relatos de erro enviados pelo app são triados pelo conselho; erros de dose têm prioridade máxima e são corrigidos e comunicados.',
       'Revisão completa periódica (sugestão: anual) e sempre que uma diretriz de referência for atualizada.'],
     historico: [
-      ['2026-12-03', '2026.12.21', 'Perfis profissionais: Enfermeiro(a), Técnico(a) de enfermagem, Médico(a), Farmacêutico(a) e Estudante. Escolha no primeiro acesso, tela inicial personalizada e página “Para você” com o conteúdo, o checklist de início do plantão, a legislação e o estudo de cada área.'],
+      ['2026-12-03', '2026.12.21', 'Perfis por área: Enfermagem (enfermeiros, técnicos e auxiliares), Medicina, Farmácia e Estudante. Escolha no primeiro acesso, tela inicial personalizada e página “Para você” com o conteúdo, o checklist de início do plantão, a legislação e o estudo de cada área.'],
       ['2026-12-03', '2026.12.20', 'Novo nome: Plantonista (antes EnfCalc). Assinatura dentro dos apps da Google Play e da App Store.'],
       ['2026-12-02', '2026.12.19', 'Programa de indicação: códigos de parceiro com comissão e desconto, liberação de acesso e códigos de acesso.'],
       ['2026-12-02', '2026.12.18', 'Plano gratuito básico (emergência, 3 calculadoras e Glasgow); demais conteúdos no Premium, com cadeado na vitrine.'],
