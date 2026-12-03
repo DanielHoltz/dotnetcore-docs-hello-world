@@ -1,5 +1,5 @@
 /*
- * EnfCalc — motor gráfico: monitor cardíaco (ECG sintético) e tela de ventilador mecânico (pressão, fluxo, volume).
+ * Plantonista — motor gráfico: monitor cardíaco (ECG sintético) e tela de ventilador mecânico (pressão, fluxo, volume).
  * Traçados SIMULADOS para ensino e apoio visual; não representam um paciente real.
  */
 (function (root) {

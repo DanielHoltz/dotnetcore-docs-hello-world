@@ -828,7 +828,7 @@ body.pal-aberta { overflow: hidden; }
   /* menu lateral no lugar da barra inferior */
   .tabbar { top: 0; bottom: 0; right: auto; width: var(--side); height: 100vh; padding: 76px 14px 20px; flex-direction: column; justify-content: flex-start; gap: 4px;
     background: linear-gradient(180deg, #0b1220, #111c31); border-top: 0; border-right: 1px solid rgba(255, 255, 255, .06); backdrop-filter: none; }
-  .tabbar::before { content: "✚ EnfCalc"; position: absolute; top: 0; left: 0; right: 0; height: 58px; display: flex; align-items: center; padding: 0 22px; font: 800 1.15rem Inter, system-ui, sans-serif; color: #fff; letter-spacing: -.01em; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+  .tabbar::before { content: "✚ Plantonista"; position: absolute; top: 0; left: 0; right: 0; height: 58px; display: flex; align-items: center; padding: 0 22px; font: 800 1.15rem Inter, system-ui, sans-serif; color: #fff; letter-spacing: -.01em; border-bottom: 1px solid rgba(255, 255, 255, .08); }
   .tabbar::after { content: "Ferramenta de apoio à enfermagem"; position: absolute; bottom: 18px; left: 22px; right: 16px; font-size: .7rem; color: #64748b; }
   .tabbar a { flex: none; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 11px 14px; border-radius: 12px; font-size: .92rem; color: #94a3b8; }
   .tabbar a span { font-size: 1.2rem; filter: none; opacity: .85; }
@@ -1467,7 +1467,7 @@ body { background: radial-gradient(900px 420px at 110% -10%, rgba(6, 182, 212, .
 @media (min-width: 1024px) {
   :root { --side: 256px; }
   .tabbar { padding-top: 74px; overflow-y: auto; scrollbar-width: thin; }
-  .tabbar::after { content: "Prática · Informação · Estudo"; }
+  .tabbar::after { content: "Plantão · Medicamentos · Estudo"; }
   .tabbar a { padding: 10px 14px; }
   .nav-g { display: block !important; padding: 16px 14px 6px; font: 700 .64rem Inter, system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #64748b; }
   .home-hero { padding: 28px 30px 24px; }

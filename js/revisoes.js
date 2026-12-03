@@ -1,5 +1,5 @@
 /*
- * EnfCalc — rastreabilidade das fichas: fontes e revisão profissional.
+ * Plantonista — rastreabilidade das fichas: fontes e revisão profissional.
  *
  * Para registrar uma revisão, adicione em REVISOES:
  *   'ceftriaxona': { por: 'Nome Sobrenome', registro: 'CRF-SC 0000', data: '2026-11-20',

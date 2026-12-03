@@ -1,5 +1,5 @@
 /*
- * EnfCalc — Base técnico-científica: temas de fisiologia, fisiopatologia e farmacologia aplicados à enfermagem,
+ * Plantonista — Base técnico-científica: temas de fisiologia, fisiopatologia e farmacologia aplicados à enfermagem,
  * fórmulas clínicas interativas e glossário. Texto próprio, elaborado a partir das referências citadas em cada tema.
  * Material de apoio ao estudo — não substitui protocolos institucionais nem a prescrição.
  *

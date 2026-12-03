@@ -1,5 +1,5 @@
 /*
- * EnfCalc — base de dados clínica.
+ * Plantonista — base de dados clínica.
  * ATENÇÃO: conteúdo de referência educacional. Sempre confira bula,
  * protocolo institucional e prescrição médica. Revisão periódica obrigatória.
  */

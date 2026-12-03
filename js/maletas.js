@@ -1,5 +1,5 @@
 /*
- * EnfCalc — Maletas personalizadas (modelo de dados, sem DOM).
+ * Plantonista — Maletas personalizadas (modelo de dados, sem DOM).
  * Maleta = { id, nome, icon, local, criada, itens: [Item] }
  * Item   = { id, drugId | null, custom | null, conc | null, qtd | null, validade | null, nota }
  *   drugId → medicamento da biblioteca; custom → ficha criada pelo usuário.
@@ -118,7 +118,7 @@
 
   // Valida e higieniza um arquivo importado. Gera ids novos. Lança Error se inválido.
   function importar(obj, drugIds) {
-    if (!obj || obj.tipo !== 'enfcalc-maleta' || !obj.maleta || typeof obj.maleta !== 'object') throw new Error('Arquivo não é uma maleta do EnfCalc.');
+    if (!obj || obj.tipo !== 'enfcalc-maleta' || !obj.maleta || typeof obj.maleta !== 'object') throw new Error('Arquivo não é uma maleta do Plantonista.');
     var src = obj.maleta;
     var m = novaMaleta(src.nome, src.icon, src.local);
     var ignorados = 0;
@@ -139,7 +139,7 @@
     return { tipo: 'enfcalc-backup', versao: 1, exportadoEm: new Date().toISOString(), maletas: maletas || [], favs: favs || [] };
   }
   function importarBackup(obj, drugIds) {
-    if (!obj || obj.tipo !== 'enfcalc-backup' || !Array.isArray(obj.maletas)) throw new Error('Arquivo não é um backup do EnfCalc.');
+    if (!obj || obj.tipo !== 'enfcalc-backup' || !Array.isArray(obj.maletas)) throw new Error('Arquivo não é um backup do Plantonista.');
     var ms = [], ignorados = 0;
     obj.maletas.slice(0, 100).forEach(function (m) {
       try { var r = importar({ tipo: 'enfcalc-maleta', maleta: m }, drugIds); ms.push(r.maleta); ignorados += r.ignorados; } catch (e) { ignorados++; }

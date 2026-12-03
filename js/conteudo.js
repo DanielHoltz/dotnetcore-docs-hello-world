@@ -1,5 +1,5 @@
 /*
- * EnfCalc — conteúdo de enfermagem (texto próprio): POPs, Processo de Enfermagem, valores laboratoriais e ECG básico.
+ * Plantonista — conteúdo de enfermagem (texto próprio): POPs, Processo de Enfermagem, valores laboratoriais e ECG básico.
  * Não reproduz taxonomias licenciadas (NANDA-I, NIC, NOC, CIPE): os "focos de cuidado" usam linguagem comum e
  * a instituição deve adotar a taxonomia oficial para o diagnóstico formal (Resolução COFEN 736/2024).
  */

@@ -1,5 +1,5 @@
 /*
- * EnfCalc — governança editorial do conteúdo.
+ * Plantonista — governança editorial do conteúdo.
  * CONSELHO: preencher SOMENTE com profissionais que de fato revisaram e autorizaram a publicação do nome e do registro.
  * Revisões por item continuam em revisoes.js (REVISOES), com nome, registro e data.
  * CONTATO: e-mail ou link de formulário para receber relatos de erro (deixe vazio para só copiar/compartilhar o relato).
@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
   var EDITORIAL = {
-    versao: '2026.12.19',
+    versao: '2026.12.20',
     data: '2026-12-02',
     contato: '',
     conselho: [
@@ -19,6 +19,8 @@
       'Correções são registradas no histórico com data e versão do conteúdo.', 'Relatos de erro enviados pelo app são triados pelo conselho; erros de dose têm prioridade máxima e são corrigidos e comunicados.',
       'Revisão completa periódica (sugestão: anual) e sempre que uma diretriz de referência for atualizada.'],
     historico: [
+      ['2026-12-03', '2026.12.20', 'Novo nome: Plantonista (antes EnfCalc). Assinatura dentro dos apps da Google Play e da App Store.'],
+      ['2026-12-02', '2026.12.19', 'Programa de indicação: códigos de parceiro com comissão e desconto, liberação de acesso e códigos de acesso.'],
       ['2026-12-02', '2026.12.18', 'Plano gratuito básico (emergência, 3 calculadoras e Glasgow); demais conteúdos no Premium, com cadeado na vitrine.'],
       ['2026-12-02', '2026.12.17', 'Contas e assinaturas: cadastro e login, plano gratuito/premium, Hotmart, Kiwify e Asaas, importação de clientes existentes e exclusão de conta (LGPD).'],
       ['2026-12-02', '2026.12.16', 'Indicações: intubação com “quando intubar”, preditores LEMON, cenário clínico com sugestão de drogas, indicações/cautelas/início/duração por droga, plano A-B-C-D e pós-intubação; indicações e cuidados das 15 infusões contínuas; “Quando acionar” em 34 protocolos. Pendente de revisão do conselho editorial.'],

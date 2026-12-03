@@ -1,5 +1,5 @@
 /*
- * EnfCalc — modo atendimento: perfil do paciente, dose sugerida, preparo,
+ * Plantonista — modo atendimento: perfil do paciente, dose sugerida, preparo,
  * alertas e interações dentro da maleta. Funções puras (testáveis no Node).
  */
 (function (root) {

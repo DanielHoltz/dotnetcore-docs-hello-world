@@ -1,5 +1,5 @@
 /*
- * EnfCalc — conservação após o preparo: extrai do texto de estabilidade das fichas os pontos práticos
+ * Plantonista — conservação após o preparo: extrai do texto de estabilidade das fichas os pontos práticos
  * (tempo após diluição, proteção da luz, refrigeração, uso imediato) para destaque à beira do leito.
  * A fonte continua sendo o texto da ficha; o status de conferência com a bula da Anvisa é registrado em CONFERIDO_ANVISA.
  */

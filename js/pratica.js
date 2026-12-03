@@ -1,5 +1,5 @@
 /*
- * EnfCalc — prática de administração de medicamentos: vias, 9 certos, agulhas e cateteres, conversões
+ * Plantonista — prática de administração de medicamentos: vias, 9 certos, agulhas e cateteres, conversões
  * e a ferramenta “Posso triturar / dar por sonda?”, que classifica cada apresentação pelo texto da forma
  * farmacêutica registrada na Anvisa. Orientações gerais — confirmar sempre na bula e com a farmácia.
  */

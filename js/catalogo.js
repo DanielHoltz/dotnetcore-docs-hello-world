@@ -1,5 +1,5 @@
 /*
- * EnfCalc — CATÁLOGO de medicamentos comercializados no Brasil (gerado automaticamente).
+ * Plantonista — CATÁLOGO de medicamentos comercializados no Brasil (gerado automaticamente).
  * Fontes: Lista de Preços de Medicamentos da CMED/Anvisa (09/11/2026) e registros ativos de medicamentos (Dados Abertos Anvisa).
  * Agrupado por princípio ativo; inclui classe terapêutica, apresentações e nomes comerciais.
  * NÃO contém posologia: sempre consultar a bula (Bulário Eletrônico da Anvisa) e a prescrição.

@@ -1,5 +1,5 @@
 /*
- * EnfCalc — Simulação e treino: casos clínicos interativos e quizzes por área.
+ * Plantonista — Simulação e treino: casos clínicos interativos e quizzes por área.
  * Conteúdo próprio, escrito a partir das diretrizes citadas em cada item (fonte). Material de ESTUDO:
  * não substitui protocolos institucionais nem a prescrição. Revisar com o conselho editorial antes de uso formal.
  *

@@ -1,5 +1,5 @@
 /*
- * EnfCalc — perfis das classes terapêuticas (texto próprio, conhecimento farmacológico consolidado).
+ * Plantonista — perfis das classes terapêuticas (texto próprio, conhecimento farmacológico consolidado).
  * Chave: código da classe (CMED/EphMRA). Campos: mec (mecanismo/atuação), ae (efeitos adversos comuns),
  * enf (cuidados e monitorização de enfermagem), alerta (riscos graves e interações importantes).
  * O perfil descreve a CLASSE; cada medicamento pode ter particularidades — consultar a bula.

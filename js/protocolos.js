@@ -1,5 +1,5 @@
 /*
- * EnfCalc — protocolos clínicos resumidos para a enfermagem.
+ * Plantonista — protocolos clínicos resumidos para a enfermagem.
  * Texto próprio, elaborado a partir de diretrizes brasileiras e internacionais (lista em REFS/FONTES) e do
  * Manual MSD (edição para profissionais, em português), usado como leitura complementar. Não reproduz o MSD: cada protocolo traz o link para o tópico original.
  * Sempre seguir o protocolo institucional e a prescrição médica.

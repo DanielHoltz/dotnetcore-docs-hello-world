@@ -1,5 +1,5 @@
 /*
- * EnfCalc — recursos de estudo: trilhas guiadas, flashcards com revisão espaçada (caixas de Leitner) e sequência de dias de estudo.
+ * Plantonista — recursos de estudo: trilhas guiadas, flashcards com revisão espaçada (caixas de Leitner) e sequência de dias de estudo.
  * Funções puras (testáveis); o estado fica no aparelho (localStorage) e é passado como parâmetro.
  */
 (function (root) {

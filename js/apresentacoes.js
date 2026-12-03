@@ -1,5 +1,5 @@
 /*
- * EnfCalc — apresentações comerciais usuais no Brasil (para escolher a ampola/frasco em vez de digitar).
+ * Plantonista — apresentações comerciais usuais no Brasil (para escolher a ampola/frasco em vez de digitar).
  * Cada item: [rótulo, quantidade, unidade, volume em mL (para pó: volume APÓS reconstituir)].
  * Confira sempre o rótulo do produto em mãos: concentrações variam entre fabricantes.
  */
