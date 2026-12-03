@@ -1,18 +1,37 @@
 using System.Threading.RateLimiting;
 using EnfCalc.Servidor;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Hospedagens como Render, Railway e Fly informam a porta na variável PORT.
+var porta = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(porta) && string.IsNullOrEmpty(builder.Configuration["ASPNETCORE_URLS"]) && string.IsNullOrEmpty(builder.Configuration["urls"]))
+    builder.WebHost.UseUrls("http://0.0.0.0:" + porta.Trim());
+
 builder.Services.AddRazorPages();
 
 // ---------- banco de dados: SQLite por padrão; PostgreSQL em produção (Banco:Provedor = postgres) ----------
-var conexao = builder.Configuration.GetConnectionString("EnfCalc") ?? "Data Source=enfcalc.db";
+// Aceita também o formato de URL das hospedagens (postgres://usuario:senha@host:porta/banco).
+var (conexao, usarPostgres) = ConfigBanco.Resolver(builder.Configuration.GetConnectionString("EnfCalc"), builder.Configuration["Banco:Provedor"]);
 builder.Services.AddDbContext<BancoEnfCalc>(o =>
 {
-    if (string.Equals(builder.Configuration["Banco:Provedor"], "postgres", StringComparison.OrdinalIgnoreCase)) o.UseNpgsql(conexao);
+    if (usarPostgres) o.UseNpgsql(conexao);
     else o.UseSqlite(conexao);
+});
+// Chaves dos cookies guardadas no banco (sem isso, cada deploy desconectaria todos e invalidaria links de "Esqueci a senha").
+builder.Services.AddDataProtection().SetApplicationName("Plantonista").PersistKeysToDbContext<BancoEnfCalc>();
+
+// Atrás do proxy da hospedagem: usa o IP real do cliente (limite de tentativas) e o https original (sem laço de redirecionamento).
+var atrasDeProxy = builder.Configuration.GetValue("Proxy:Ativo", !builder.Environment.IsDevelopment());
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    o.ForwardLimit = builder.Configuration.GetValue("Proxy:Saltos", 1);
+    o.KnownNetworks.Clear(); o.KnownProxies.Clear();
 });
 
 // ---------- contas (senha guardada só como hash) ----------
@@ -57,6 +76,7 @@ builder.Services.AddRateLimiter(o =>
 });
 
 var app = builder.Build();
+if (atrasDeProxy) app.UseForwardedHeaders();
 
 using (var escopo = app.Services.CreateScope()) escopo.ServiceProvider.GetRequiredService<BancoEnfCalc>().Database.EnsureCreated();
 
@@ -65,6 +85,9 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Error");
     app.UseHsts();
 }
+
+// Verificação de saúde para a hospedagem (testa também o banco).
+app.MapGet("/saude", async (BancoEnfCalc db) => await db.Database.CanConnectAsync() ? Results.Ok(new { ok = true }) : Results.StatusCode(503));
 
 app.UseHttpsRedirection();
 // Serve /enfermagem/index.html para /enfermagem/ e o manifesto do PWA com o MIME correto

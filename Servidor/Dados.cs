@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -110,7 +111,8 @@ public class ResgateVoucher
     public DateTime Em { get; set; } = DateTime.UtcNow;
 }
 
-public class BancoEnfCalc : IdentityDbContext<Usuario>
+/// <summary>Também guarda as chaves que protegem os cookies de sessão: assim um novo deploy não desconecta todo mundo.</summary>
+public class BancoEnfCalc : IdentityDbContext<Usuario>, IDataProtectionKeyContext
 {
     public BancoEnfCalc(DbContextOptions<BancoEnfCalc> opcoes) : base(opcoes) { }
     public DbSet<Assinatura> Assinaturas => Set<Assinatura>();
@@ -118,6 +120,7 @@ public class BancoEnfCalc : IdentityDbContext<Usuario>
     public DbSet<Comissao> Comissoes => Set<Comissao>();
     public DbSet<Voucher> Vouchers => Set<Voucher>();
     public DbSet<ResgateVoucher> Resgates => Set<ResgateVoucher>();
+    public DbSet<DataProtectionKey> DataProtectionKeys { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder b)
     {

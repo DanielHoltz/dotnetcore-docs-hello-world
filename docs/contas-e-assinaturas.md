@@ -80,10 +80,13 @@ A resposta informa quantos foram importados e quais linhas têm erro. Depois, av
 
 ## Hospedagem recomendada
 
-- Qualquer serviço que rode o `Dockerfile.linux` (.NET 8): Azure App Service, Render, Railway, Fly.io ou uma VPS.
-- **Use PostgreSQL gerenciado em produção.** Com SQLite, os dados se perdem se o contêiner for recriado sem disco persistente.
-- O schema é criado na primeira execução (`EnsureCreated`). Antes de mudar tabelas no futuro, adote migrations do EF Core.
-- Use HTTPS (domínio próprio) e faça backup diário do banco.
+Passo a passo, custos e o que criar: **`publicar-servidor.md`** (Render + PostgreSQL + Brevo, já configurado em `render.yaml`).
+
+| Variável extra | Para quê |
+|---|---|
+| `PORT` | Porta informada pela hospedagem (Render, Railway e Fly definem sozinhos). Sem ela, a porta é a 8080 do `Dockerfile.linux`. |
+| `Proxy__Ativo` | `true` (padrão fora do ambiente de desenvolvimento): usa o IP e o HTTPS informados pelo proxy da hospedagem. Use `false` só se o servidor ficar exposto direto na internet. |
+| `Proxy__Saltos` | Quantos proxies confiáveis ficam na frente do app (padrão 1). |
 
 ## LGPD
 
@@ -104,7 +107,7 @@ Para proteção completa, a próxima etapa é o servidor entregar o conteúdo pr
 
 ## Testes
 
-- `cd tests/servidor && dotnet test` — regras, webhooks, API, indicação e códigos de acesso (23 testes).
+- `cd tests/servidor && dotnet test` — regras, webhooks, API, indicação e códigos de acesso (27 testes).
 - `npm test` — regras de acesso no app.
 - `node tests/e2e/conta.js` — fluxo completo no navegador com o servidor rodando (`BASE` e `HOTTOK`).
 - `node tests/e2e/loja.js` — assinatura pela Google Play/App Store simulando o app nativo (servidor com `RevenueCat__WebhookAuth="Bearer rc-e2e" RevenueCat__AceitarSandbox=true`).

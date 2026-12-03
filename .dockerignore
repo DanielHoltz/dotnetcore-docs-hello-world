@@ -7,3 +7,9 @@ node_modules/
 *.db-shm
 *.db-wal
 app-nativo/
+tests/
+docs/
+tools/
+.git/
+*.md
+!README.md

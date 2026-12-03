@@ -85,6 +85,10 @@ App de apoio ao plantão para profissionais de saúde, com foco na enfermagem (P
 
 > ⚠️ Ferramenta de apoio. Não substitui prescrição, bula, protocolos institucionais ou julgamento clínico. Os dados de diluição precisam de revisão periódica por farmacêutico/enfermeiro responsável.
 
+## Publicar o servidor
+
+Veja [`docs/publicar-servidor.md`](docs/publicar-servidor.md): hospedagem (Render + PostgreSQL), custos, e-mail, domínio e o passo a passo. A configuração está em `render.yaml`; segredos só em variáveis de ambiente.
+
 ## Rodar localmente
 
 Testes: `npm test` (unidade) e, com `npm start` rodando, `npm run test:e2e` (navegador). Desempenho: `npm run test:desempenho`.
