@@ -1195,24 +1195,17 @@
 
   // ---- perfil profissional (área de atuação) ----
   var PFS = window.Profissao;
-  function profissao() { var id = store.get('profissao', null), p = PFS && PFS.porId(id); if (p && p.id !== id) store.set('profissao', p.id); return p; } // migra perfis antigos (por cargo) para a área
-  function escolherProfissao(id) { if (id && PFS.valido(id)) store.set('profissao', id); else store.del('profissao'); store.set('profissaoVista', true); }
-  function profissaoChips(atual, attr) {
-    return '<div class="pf-chips">' + PFS.PERFIS.map(function (p) {
-      return '<button type="button" class="pf-chip' + (atual === p.id ? ' on' : '') + '" ' + (attr || 'data-pf') + '="' + p.id + '" style="--c:' + p.cor + '"><span class="pf-ic">' + p.icon + '</span><b>' + esc(p.nome) + '</b><small>' + esc(p.desc) + '</small></button>';
+  // Um usuário só: todo o conteúdo fica aberto para qualquer profissional. As áreas (Enfermagem, Medicina, Farmácia,
+  // Fisioterapia, Estudo) são páginas de atalhos, não um perfil que esconde o resto. A escolha antiga vira só o formato de texto preferido.
+  function profissao() { return null; }
+  (function () { var ant = store.get('profissao', null), pa = ant && PFS && PFS.porId(ant); if (pa && !store.get('formato', null)) store.set('formato', pa.id); store.del('profissao'); store.del('profissaoVista'); })();
+  function areasHtml() {
+    return '<div class="pf-areas">' + PFS.PERFIS.map(function (p) {
+      return '<a class="pf-area" href="#/perfil/' + p.id + '" style="--c:' + p.cor + '"><span class="pf-ic">' + p.icon + '</span><b>' + esc(p.nome) + '</b><small>' + esc(p.sub.replace(/ — em um só lugar\.$/, '')) + '</small></a>';
     }).join('') + '</div>';
   }
-  function homeProfissao(pf) {
-    if (!pf) {
-      if (store.get('profissaoVista', false)) return '';
-      return '<section class="pf-convite" aria-label="Personalizar"><div class="pf-conv-t"><b>👋 Qual é a sua área?</b><small>O Plantonista organiza a tela inicial e uma página “Para você” com o que mais se usa na sua profissão.</small></div>' +
-        '<div class="pf-mini">' + PFS.PERFIS.map(function (p) { return '<button type="button" data-pf-home="' + p.id + '" style="--c:' + p.cor + '">' + p.icon + ' ' + esc(p.curto) + '</button>'; }).join('') + '</div>' +
-        '<button type="button" class="linklike pf-depois" id="pf-depois">Agora não</button></section>';
-    }
-    return secT('Para você · ' + pf.nome, '<a class="sec-a" href="#/perfil">Ver tudo ›</a>') +
-      '<div class="pf-dest" style="--c:' + pf.cor + '">' + PFS.destaques(pf.id, 6).map(function (it) {
-        return '<a class="pf-d' + (travado(it[0]) ? ' travado' : '') + '" href="' + it[0] + '"><span>' + it[1] + '</span><b>' + esc(it[2]) + '</b><small>' + esc(it[3]) + '</small></a>';
-      }).join('') + '</div>';
+  function homeProfissao() {
+    return secT('Por profissão', '<a class="sec-a" href="#/perfil">Ver todas ›</a>') + areasHtml();
   }
 
   function viewHome() {
@@ -1235,8 +1228,8 @@
         '<div class="hh-stats"><span><b data-count="' + (D.DRUGS.length + BX.EXTRAS.length + CT.total) + '">' + nDrog + '</b> medicamentos</span><span><b data-count="' + PR.PROTOCOLOS.length + '">' + PR.PROTOCOLOS.length + '</b> protocolos</span><span><b data-count="' + D.SCALES.length + '">' + D.SCALES.length + '</b> escalas</span><span><b data-count="' + (CALCS.length + 2) + '">' + (CALCS.length + 2) + '</b> cálculos</span></div></section>' +
       '<div id="search-res"></div>' +
       '<div id="home-main" class="home-grid"><div class="home-col">' +
-      '<div class="qa">' + (pf ? pf.qa.map(function (x) { return qa(x[0], x[1], x[2], x[3]); }).join('') : qa('#/pcr', '🚨', 'PCR', 'qa-red') + qa('#/maleta/lib/atender', '👤', 'Atender') + qa('#/codigos', '⏱️', 'Códigos', 'qa-red') + qa('#/uti', '🫁', 'UTI')) + '</div>' +
-      homeProfissao(pf) +
+      '<div class="qa">' + qa('#/pcr', '🚨', 'PCR', 'qa-red') + qa('#/maleta/lib/atender', '👤', 'Atender') + qa('#/prescricao', '📝', 'Prescrição') + qa('#/uti', '🫁', 'UTI') + '</div>' +
+      homeProfissao() +
       secT('Explore o Plantonista') + homePilares(nDrog) +
       secT('Meu plantão', '<a class="sec-a" href="#/turno">Ver tudo ›</a>') + painelTurno() +
       secT('Consultar') +
@@ -1263,31 +1256,23 @@
       '<p class="disclaimer">Plataforma de apoio à prática, informação e estudo. Confira sempre a prescrição, a bula e os protocolos da instituição. <a href="#/sobre">Sobre</a></p>';
 
     document.getElementById('hh-search').onclick = function () { abrirPaleta(); };
-    $app.querySelectorAll('[data-pf-home]').forEach(function (b) { b.onclick = function () { escolherProfissao(b.getAttribute('data-pf-home')); toast('Perfil: ' + profissao().nome); viewHome(); }; });
-    var dep = document.getElementById('pf-depois'); if (dep) dep.onclick = function () { store.set('profissaoVista', true); viewHome(); toast('Você pode escolher depois em Ferramentas › Minha área'); };
   }
 
   // ---- página "Para você": conteúdo da área de atuação ----
   function viewPerfil(sub) {
-    var atual = profissao();
-    if (sub === 'escolher' || (!sub && !atual)) {
-      setHeader('Minha área de atuação', true);
-      $app.innerHTML = '<p class="lead">Escolha a sua área profissional. O Plantonista reorganiza a tela inicial e monta uma página com o conteúdo que mais se usa na sua profissão. Você pode trocar quando quiser; a escolha fica só neste aparelho.</p>' +
-        profissaoChips(atual && atual.id) + (atual ? '<button type="button" class="btn ghost" id="pf-limpar">Usar sem perfil (tela inicial padrão)</button>' : '');
-      $app.querySelectorAll('[data-pf]').forEach(function (b) { b.onclick = function () { escolherProfissao(b.getAttribute('data-pf')); toast('Perfil: ' + profissao().nome); location.hash = '#/perfil'; }; });
-      var lp = document.getElementById('pf-limpar'); if (lp) lp.onclick = function () { escolherProfissao(null); toast('Perfil removido'); location.hash = '#/'; };
+    if (!sub || sub === 'escolher') {
+      setHeader('Por profissão', true);
+      $app.innerHTML = '<p class="lead">Todo o conteúdo do Plantonista é aberto para qualquer profissional. Estas páginas reúnem, por profissão, o que mais se usa no dia a dia — use as que quiser.</p>' + areasHtml();
       return;
     }
-    var pf = sub ? PFS.porId(sub) : atual;
+    var pf = PFS.porId(sub);
     if (!pf) return viewNotFound();
-    var meu = atual && atual.id === pf.id;
-    setHeader(meu ? 'Para você' : pf.nome, true);
+    setHeader(pf.nome, true);
     var ES2 = window.Estudo, S2 = window.Simulacao;
     var trilhas = pf.trilhas.map(function (id) { return ES2.TRILHAS.filter(function (t) { return t.id === id; })[0]; }).filter(Boolean);
     var quiz = pf.quiz.map(function (id) { return S2.AREAS.filter(function (a) { return a[0] === id; })[0]; }).filter(Boolean);
-    $app.innerHTML = '<section class="pf-hero" style="--c:' + pf.cor + '"><span class="pf-hero-ic">' + pf.icon + '</span><div><small>' + (meu ? 'SEU PERFIL' : 'PERFIL') + '</small><h2>' + esc(pf.nome) + '</h2><p>' + esc(pf.desc) + '</p></div></section>' +
+    $app.innerHTML = '<section class="pf-hero" style="--c:' + pf.cor + '"><span class="pf-hero-ic">' + pf.icon + '</span><div><small>POR PROFISSÃO</small><h2>' + esc(pf.nome) + '</h2><p>' + esc(pf.desc) + '</p></div></section>' +
       '<div class="pf-troca">' + PFS.PERFIS.map(function (p) { return '<a href="#/perfil/' + p.id + '"' + (p.id === pf.id ? ' class="on" aria-current="page"' : '') + '>' + p.icon + ' ' + esc(p.curto) + '</a>'; }).join('') + '</div>' +
-      (meu ? '' : '<button type="button" class="btn" id="pf-usar">Usar o perfil ' + esc(pf.nome) + '</button>') +
       pf.grupos.map(function (g) { return '<h3 class="sub-h">' + g.ic + ' ' + esc(g.t) + '</h3><div class="list">' + g.itens.map(function (it) { return card(it[0], it[1], it[2], it[3]); }).join('') + '</div>'; }).join('') +
       '<div class="sec"><h3>🕒 Início do plantão — checklist</h3><ul class="checks">' + pf.rotina.map(function (r) { return '<li><label><input type="checkbox"> ' + esc(r) + '</label></li>'; }).join('') + '</ul>' +
         '<p class="note">Roteiro geral de organização. Siga as rotinas e os protocolos da sua instituição.</p></div>' +
@@ -1300,8 +1285,7 @@
         '<p class="note">Resumo informativo. Consulte o texto integral das normas e o seu conselho profissional.</p></details>' +
       '<details class="sec"><summary><b>📚 Fontes</b></summary><ul class="fontes">' + PFS.FONTES.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul></details>' +
       revisaoLinha('perfil:' + pf.id) +
-      '<div class="ref-btns"><a class="btn sm ghost" href="#/perfil/escolher">🔁 Trocar de perfil</a>' + reportarHtml('Perfil: ' + pf.nome) + '</div>';
-    var us = document.getElementById('pf-usar'); if (us) us.onclick = function () { escolherProfissao(pf.id); toast('Perfil: ' + pf.nome); viewPerfil(); };
+      '<div class="ref-btns"><a class="btn sm ghost" href="#/perfil">🧭 Outras profissões</a>' + reportarHtml('Área: ' + pf.nome) + '</div>';
   }
 
   // ---- Prescrição: montar (Medicina) e validar (Farmácia); receituário para consultório e alta ----
@@ -1313,7 +1297,7 @@
       r = { itens: [], idade: pac.idadeU !== 'meses' && pac.idade ? pac.idade : '', peso: pac.peso || '', creat: pac.creat || '', sexo: pac.sexo || '', clcr: '', alergias: Array.isArray(pac.alergias) ? pac.alergias.slice() : [] };
     }
     if (!Array.isArray(r.alergias)) r.alergias = [];
-    if (r.modo !== 'receita' && r.modo !== 'hospitalar') r.modo = (profissao() || {}).id === 'medicina' ? 'receita' : 'hospitalar';
+    if (r.modo !== 'receita' && r.modo !== 'hospitalar') r.modo = (store.get('prescritor', {}) || {}).registro ? 'receita' : 'hospitalar';
     return r;
   }
   function rxSalvar(r) { store.set('prescricao', r); }
@@ -1363,14 +1347,13 @@
 
   function viewPrescricao() {
     setHeader('Prescrição e receita', true);
-    var r = rxCarregar(), area = (profissao() || {}).id, editando = -1, pr = rxPrescritor();
+    var r = rxCarregar(), editando = -1, pr = rxPrescritor();
     var hosp = D.DRUGS.slice().sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); });
     var amb = RC.LISTA.slice().sort(function (a, b) { return (a.nome + a.apres).localeCompare(b.nome + b.apres, 'pt-BR'); });
     function fonte() { return r.modo === 'receita' ? amb.concat(hosp) : hosp; }
     function medDe(id) { return RC.porId(id) || D.DRUGS.filter(function (x) { return x.id === id; })[0] || null; }
     function campoP(k, rot, ph) { return '<div class="field"><label for="pr-' + k + '">' + rot + '</label><input class="txt" id="pr-' + k + '" data-pr="' + k + '" type="text" value="' + esc(pr[k] || '') + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '></div>'; }
-    $app.innerHTML = '<div class="head-row"><p class="lead">' + (area === 'farmacia' ? 'Triagem da prescrição: alergia, duplicidade, interações, incompatibilidades, função renal, via exclusiva, alta vigilância e antídotos.' :
-        'Monte a prescrição do internado ou a receita do consultório e da alta, com a checagem de segurança na hora.') + '</p>' + favButton('view:prescricao') + '</div>' +
+    $app.innerHTML = '<div class="head-row"><p class="lead">' + 'Monte a prescrição do internado ou a receita do consultório e da alta. A checagem de segurança (alergia, duplicidade, interações, função renal, via exclusiva, alta vigilância e antídotos) também serve para a validação farmacêutica.' + '</p>' + favButton('view:prescricao') + '</div>' +
       '<div class="seg rx-modo" role="radiogroup" aria-label="Tipo">' + [['receita', '🧾 Receita (consultório, alta)'], ['hospitalar', '🏥 Prescrição hospitalar']].map(function (m) {
         return '<label class="seg-opt"><input type="radio" name="rx-modo" value="' + m[0] + '"' + (r.modo === m[0] ? ' checked' : '') + '><span>' + m[1] + '</span></label>';
       }).join('') + '</div>' +
@@ -1393,7 +1376,7 @@
         '<form class="form" id="rx-form" onsubmit="return false" hidden></form>' +
         '<div id="rx-cls"></div></div>' +
       '<details class="sec rx-mod"><summary><b>📁 Modelos de prescrição</b> <small id="rx-mod-n"></small></summary><div id="rx-mod"></div></details>' +
-      '<h2>' + (area === 'farmacia' ? '⚗️ Validação farmacêutica' : '🛡️ O que conferir') + '</h2><div id="rx-val" aria-live="polite"></div>' +
+      '<h2>' + '🛡️ Validação: o que conferir' + '</h2><div id="rx-val" aria-live="polite"></div>' +
       '<div id="rx-tp"></div>' +
       '<div class="ref-btns"><a class="btn sm ghost" href="#/ajuste-renal">🫘 Ajuste renal</a><a class="btn sm ghost" href="#/alta-vigilancia">🔴 Alta vigilância</a><a class="btn sm ghost" href="#/compatibilidade">🔀 Interações</a><a class="btn sm ghost" href="#/antimicrobianos">🦠 Antimicrobianos</a></div>' +
       '<button type="button" class="btn ghost dangerb" id="rx-limpar">Nova prescrição (apaga os itens)</button>' +
@@ -3799,7 +3782,7 @@
   function viewFerramentas() {
     setHeader('Ferramentas', true);
     $app.innerHTML = '<div class="list">' +
-      card('#/perfil/escolher', (profissao() || { icon: '👤' }).icon, 'Minha área de atuação', profissao() ? profissao().nome + ' · trocar' : 'Escolha sua profissão para personalizar o app') +
+      card('#/perfil', '🧭', 'Por profissão', 'Atalhos de Enfermagem, Medicina, Farmácia, Fisioterapia e Estudo') +
       card('#/compatibilidade', '🔗', 'Interações e compatibilidade', 'Checar 2+ medicamentos ou uma maleta', 'view:compat') +
       card('#/hipodermoclise', '💧', 'Hipodermóclise', 'Hidratação e medicamentos por via SC', 'view:hipo') +
       card('#/revisao', '📚', 'Referências e revisão das fichas', 'Fontes, bulas Anvisa, ficha de conferência') +
@@ -4255,12 +4238,12 @@
   }
   // ---- texto pronto (formato conforme a área do perfil; dá para trocar na hora) ----
   var RS = window.Resumo, formatoSessao = null;
-  function formatoTexto() { var pf = profissao(); return formatoSessao || (pf && RS.FORMATOS.some(function (f) { return f.id === pf.id; }) ? pf.id : 'enfermagem'); }
+  function formatoTexto() { var f = formatoSessao || store.get('formato', null); return f && RS.FORMATOS.some(function (x) { return x.id === f; }) ? f : 'enfermagem'; }
   // texto atual e como redesenhar ao trocar o formato (cada tela registra o seu)
   var tpTexto = '', tpRerender = null;
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-tp-fmt]');
-    if (b) { formatoSessao = b.getAttribute('data-tp-fmt'); if (tpRerender) tpRerender(); return; }
+    if (b) { formatoSessao = b.getAttribute('data-tp-fmt'); store.set('formato', formatoSessao); if (tpRerender) tpRerender(); return; }
     if (e.target.closest && e.target.closest('#tp-copiar')) copiarTexto(tpTexto);
   });
   function txtDe(html) { var el = document.createElement('div'); el.innerHTML = html; return el.textContent.replace(/\s+/g, ' ').trim(); }
@@ -6623,7 +6606,7 @@
         ['#/escala-historico', '🗂️', 'Avaliações salvas'], ['#/laboratorio', '🧪', 'Valores laboratoriais']]],
       ['cuid', '📑', 'Protocolos e cuidado', [['#/protocolos', '📑', 'Protocolos'], ['#/pops', '📘', 'POPs de enfermagem'], ['#/processo-enfermagem', '🧾', 'Processo de Enfermagem']].concat(MOD.MODULOS.map(function (m) { return ['#/modulo/' + m.id, m.icon, m.nome]; }))],
       ['ciencia', '📚', 'Conhecimento técnico-científico', [['#/ciencia', '📚', 'Base científica (' + window.Ciencia.TEMAS.length + ' temas)'], ['#/ciencia/formulas', '🧮', 'Fórmulas interativas'], ['#/ciencia/glossario', '🔤', 'Glossário de siglas'], ['#/ciencia/trilhas', '🧭', 'Trilhas de estudo'], ['#/ciencia/caderno', '📝', 'Meu caderno']].concat(window.Ciencia.TEMAS.map(function (t) { return ['#/ciencia/tema/' + t.id, t.icon, t.nome]; }))],
-      ['plant', '🩺', 'Plantão', [['#/perfil', (profissao() || { icon: '👤' }).icon, profissao() ? 'Para você · ' + profissao().nome : 'Minha área de atuação'], ['#/turno', '🩺', 'Painel do plantão'], ['#/plantao', '🗓️', 'Agenda de medicações'], ['#/sbar', '📝', 'Passagem de plantão (SBAR)'], ['#/atender', '🏠', 'Atendimento / administração'], ['#/maletas', '🧰', 'Minhas maletas']]],
+      ['plant', '🩺', 'Plantão', [['#/perfil', '🧭', 'Por profissão'], ['#/turno', '🩺', 'Painel do plantão'], ['#/plantao', '🗓️', 'Agenda de medicações'], ['#/sbar', '📝', 'Passagem de plantão (SBAR)'], ['#/atender', '🏠', 'Atendimento / administração'], ['#/maletas', '🧰', 'Minhas maletas']]],
       ['app', '⚙️', 'Personalizar e app', [['#/favoritos', '★', 'Meus favoritos'], ['#/botao-emergencia', '🎛️', 'Personalizar botão de emergência'], ['#/instituicao', '🏥', 'Protocolos da instituição'], ['#/conteudo', '🛡️', 'Conteúdo, revisão e fontes'],
         ['#/ferramentas', '🛠️', 'Ferramentas'], ['#/sobre', 'ⓘ', 'Sobre, backup e dados']]]
     ];
@@ -6944,16 +6927,7 @@
     document.getElementById('btn-aceite').focus();
     document.getElementById('btn-aceite').onclick = function () {
       store.set('aceite', true);
-      if (profissao()) { modal.hidden = true; soltarAviso(); return; }
-      // primeiro acesso: segunda etapa — escolher a área de atuação
-      var caixa = modal.querySelector('.modal-box');
-      caixa.classList.add('pf-modal');
-      caixa.innerHTML = '<h2 id="mtitle">Qual é a sua área?</h2><p>O Plantonista organiza a tela inicial e monta uma página com o que mais se usa na sua profissão. Dá para trocar depois.</p>' +
-        profissaoChips(null) + '<button type="button" class="btn ghost" id="pf-pular">Pular por enquanto</button>';
-      function fechar(id) { escolherProfissao(id); modal.hidden = true; soltarAviso(); if (id) toast('Perfil: ' + profissao().nome); route(); }
-      caixa.querySelectorAll('[data-pf]').forEach(function (b) { b.onclick = function () { fechar(b.getAttribute('data-pf')); }; });
-      document.getElementById('pf-pular').onclick = function () { fechar(null); };
-      var pri = caixa.querySelector('[data-pf]'); if (pri) pri.focus();
+      modal.hidden = true; soltarAviso();
     };
   }
 

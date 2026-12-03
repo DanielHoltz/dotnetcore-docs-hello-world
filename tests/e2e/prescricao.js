@@ -25,8 +25,8 @@ const path = require('path');
 
   // Farmácia: validação
   const f = await pagina('farmacia', { paciente: null });
-  await f.goto(base + '#/'); await f.waitForTimeout(800);
-  ok('Farmácia: atalhos rápidos levam à validação, ajuste renal e alta vigilância', !!(await f.$('a[href="#/prescricao"]')) && !!(await f.$('a[href="#/ajuste-renal"]')) && !!(await f.$('a[href="#/alta-vigilancia"]')));
+  await f.goto(base + '#/perfil/farmacia'); await f.waitForTimeout(800);
+  ok('Página da Farmácia leva à validação, ajuste renal e alta vigilância', !!(await f.$('a[href="#/prescricao"]')) && !!(await f.$('a[href="#/ajuste-renal"]')) && !!(await f.$('a[href="#/alta-vigilancia"]')));
   await f.goto(base + '#/prescricao'); await f.waitForTimeout(700);
   ok('Prescrição vazia: mensagem e paciente aberto', /Nenhum item ainda/.test(await f.textContent('#rx-itens')) && !!(await f.$('details.rx-pac[open]')));
   await f.fill('#rx-idade', '80'); await f.fill('#rx-peso', '60'); await f.fill('#rx-creat', '2'); await f.check('input[name="rx-sexo"][value="m"]', { force: true });

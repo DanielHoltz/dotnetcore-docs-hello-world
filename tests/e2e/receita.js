@@ -7,7 +7,7 @@ const path = require('path');
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'] });
   await ctx.addInitScript(() => {
     if (sessionStorage.getItem('init')) return; sessionStorage.setItem('init', '1');
-    localStorage.setItem('enfcalc.aceite', 'true'); localStorage.setItem('enfcalc.profissao', JSON.stringify('medicina'));
+    localStorage.setItem('enfcalc.aceite', 'true'); 
   });
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
   const val = (s) => p.inputValue(s);
@@ -17,7 +17,9 @@ const path = require('path');
   }
 
   await p.goto(base + '#/prescricao'); await p.waitForTimeout(800);
-  ok('Medicina abre no modo Receita', await p.isChecked('input[name=rx-modo][value=receita]') && !(await p.$eval('#rx-presc', e => e.hidden)));
+  ok('Sem dados de prescritor, abre na prescrição hospitalar', await p.isChecked('input[name=rx-modo][value=hospitalar]'));
+  await p.check('input[name=rx-modo][value=receita]', { force: true }); await p.waitForTimeout(300);
+  ok('Trocar para Receita mostra os dados do prescritor', await p.isChecked('input[name=rx-modo][value=receita]') && !(await p.$eval('#rx-presc', e => e.hidden)));
   await p.click('#rx-presc summary');
   await p.fill('#pr-nome', 'Dra. Teste da Silva'); await p.fill('#pr-registro', '12345'); await p.fill('#pr-uf', 'SC');
   await p.fill('#pr-especialidade', 'Clínica médica'); await p.fill('#pr-cidade', 'Joinville'); await p.waitForTimeout(200);

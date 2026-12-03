@@ -1,4 +1,4 @@
-// Perfis profissionais: escolha no primeiro acesso, convite na tela inicial, página "Para você" e troca de perfil
+// Um usuário só: sem escolha de área; páginas por profissão abertas a todos
 const { chromium } = require('playwright');
 const path = require('path');
 (async () => {
@@ -6,70 +6,48 @@ const path = require('path');
   const b = await chromium.launch(), errs = [], res = [], ok = (n, c, x) => res.push((c ? '✅ ' : '❌ ') + n + (x ? ' — ' + x : ''));
   const shotDe = (p) => async (n) => { if (out) await p.screenshot({ path: path.join(out, n + '.png') }); };
   const estoura = (p) => p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
-  const perfilSalvo = (p) => p.evaluate(() => localStorage.getItem('enfcalc.profissao'));
 
-  // 1) primeiro acesso: aviso → escolha da área
+  // 1) primeiro acesso: só o aviso, sem perguntar a área
   const p = await b.newPage({ viewport: { width: 390, height: 844 } }); p.on('pageerror', e => errs.push(e.message));
   const shot = shotDe(p);
   await p.goto(base); await p.waitForTimeout(900);
   ok('Aviso inicial aparece', await p.isVisible('#disclaimer-modal'));
   await p.click('#btn-aceite'); await p.waitForTimeout(300);
-  ok('Segunda etapa pergunta a área', /Qual é a sua área/.test(await p.textContent('#disclaimer-modal')) && (await p.$$('#disclaimer-modal [data-pf]')).length === 5);
-  await shot('v30-perfil-escolha');
-  await p.click('#disclaimer-modal [data-pf="enfermagem"]'); await p.waitForTimeout(600);
-  ok('Modal fecha e salva o perfil', await p.isHidden('#disclaimer-modal') && (await perfilSalvo(p)) === '"enfermagem"');
-  ok('Início personalizado para a Enfermagem', /Processo de Enfermagem/.test(await p.textContent('.hh-sub')) && /Gotejamento/.test(await p.textContent('.qa')) && /Para você · Enfermagem/.test(await p.textContent('#app')));
-  ok('Seis destaques do perfil', (await p.$$('.pf-dest .pf-d')).length === 6);
+  ok('Aceitar fecha o aviso sem perguntar a área', await p.isHidden('#disclaimer-modal') && !(await p.$('[data-pf]')));
+  const home = await p.textContent('#app');
+  ok('Início único: atalhos gerais e seção Por profissão com as 5 áreas', /PCR/.test(await p.textContent('.qa')) && /Prescrição/.test(await p.textContent('.qa')) && /Por profissão/.test(home) && (await p.$$('.pf-areas .pf-area')).length === 5);
+  ok('Sem convite para escolher área', !(await p.$('.pf-convite')) && !/Para você/.test(home));
   ok('Sem estouro de largura no início', !(await estoura(p)));
-  await shot('v30-perfil-inicio');
+  await p.locator('.pf-areas').scrollIntoViewIfNeeded(); await shot('v38-inicio-areas');
 
-  await p.click('.sec-a[href="#/perfil"]'); await p.waitForTimeout(600);
-  ok('Página Para você da Enfermagem', /técnicos e auxiliares/.test(await p.textContent('.pf-hero')) && /Preparo e administração/.test(await p.textContent('#app')) && (await p.$$('.checks li')).length >= 5);
+  // 2) páginas por profissão: abertas, sem "usar perfil"
+  await p.click('.pf-area[href="#/perfil/enfermagem"]'); await p.waitForTimeout(600);
+  ok('Página da Enfermagem', /técnicos e auxiliares/.test(await p.textContent('.pf-hero')) && /Preparo e administração/.test(await p.textContent('#app')) && (await p.$$('.checks li')).length >= 5);
   ok('Legislação, fontes e revisão', /Lei nº 7\.498\/1986/.test(await p.textContent('#app')) && /pendente|Revisado/.test(await p.textContent('.rev-linha')));
-  ok('Sem estouro de largura na página do perfil', !(await estoura(p)));
-  await shot('v30-perfil-pagina');
-
+  ok('Sem botão de usar perfil', !(await p.$('#pf-usar')) && !/SEU PERFIL/.test(await p.textContent('.pf-hero')));
   await p.click('.pf-troca a[href="#/perfil/medicina"]'); await p.waitForTimeout(500);
-  ok('Ver outro perfil sem trocar', /Medicina/.test(await p.textContent('.pf-hero')) && !!(await p.$('#pf-usar')) && /Escores de decisão clínica/.test(await p.textContent('#app')) && (await perfilSalvo(p)) === '"enfermagem"');
-  await p.click('#pf-usar'); await p.waitForTimeout(500);
-  ok('Usar o perfil de Medicina', (await perfilSalvo(p)) === '"medicina"' && !(await p.$('#pf-usar')));
-  await p.goto(base + '#/'); await p.waitForTimeout(500);
-  ok('Início da Medicina com Emergência primeiro nos módulos', /Emergência/.test(await p.textContent('.hscroll .mod-c')) && /Vasoativos/.test(await p.textContent('.qa')));
+  ok('Navegar entre profissões', /Medicina/.test(await p.textContent('.pf-hero')) && /Escores de decisão clínica/.test(await p.textContent('#app')));
+  ok('Nada de perfil salvo', await p.evaluate(() => localStorage.getItem('enfcalc.profissao')) === null);
+  ok('Sem estouro de largura na página da área', !(await estoura(p)));
 
-  await p.goto(base + '#/perfil/escolher'); await p.waitForTimeout(400);
-  ok('Tela de troca marca o perfil atual', !!(await p.$('.pf-chip.on[data-pf="medicina"]')));
-  await p.click('#pf-limpar'); await p.waitForTimeout(500);
-  ok('Usar sem perfil volta ao início padrão', (await perfilSalvo(p)) === null && /PCR/.test(await p.textContent('.qa')) && !(await p.$('.pf-convite')));
-
-  await p.goto(base + '#/ferramentas'); await p.waitForTimeout(300);
-  ok('Ferramentas tem Minha área de atuação', !!(await p.$('a[href="#/perfil/escolher"]')));
-
-  // perfil antigo (por cargo) é migrado para a área
-  await p.evaluate(() => localStorage.setItem('enfcalc.profissao', '"tecnico"'));
   await p.goto(base + '#/perfil'); await p.waitForTimeout(500);
-  ok('Perfil antigo “técnico” vira a área Enfermagem', (await perfilSalvo(p)) === '"enfermagem"' && /Enfermagem/.test(await p.textContent('.pf-hero')));
+  ok('#/perfil lista todas as profissões', (await p.$$('.pf-areas .pf-area')).length === 5 && /aberto para qualquer profissional/.test(await p.textContent('#app')));
+  await p.goto(base + '#/perfil/escolher'); await p.waitForTimeout(400);
+  ok('Endereço antigo de escolha também lista as profissões', (await p.$$('.pf-areas .pf-area')).length === 5);
+  await p.goto(base + '#/ferramentas'); await p.waitForTimeout(300);
+  ok('Ferramentas leva a Por profissão', !!(await p.$('a[href="#/perfil"]')));
 
-  // 2) quem já usava o app: convite não bloqueante na tela inicial
+  // 3) quem tinha escolhido um perfil: a escolha some, mas vira o formato de texto preferido
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
-  await ctx.addInitScript(() => { if (!sessionStorage.getItem('ini')) { sessionStorage.setItem('ini', '1'); localStorage.setItem('enfcalc.aceite', 'true'); } });
+  await ctx.addInitScript(() => { if (!sessionStorage.getItem('ini')) { sessionStorage.setItem('ini', '1'); localStorage.setItem('enfcalc.aceite', 'true'); localStorage.setItem('enfcalc.profissao', '"medico"'); } });
   const q = await ctx.newPage(); q.on('pageerror', e => errs.push(e.message));
   await q.goto(base); await q.waitForTimeout(900);
-  ok('Usuário antigo vê o convite no início', !!(await q.$('.pf-convite')) && (await q.$$('[data-pf-home]')).length === 5);
-  await q.click('[data-pf-home="farmacia"]'); await q.waitForTimeout(500);
-  ok('Escolher pelo convite personaliza o início', !(await q.$('.pf-convite')) && /Farmácia/.test(await q.textContent('#app')) && /Validar/.test(await q.textContent('.qa')));
+  ok('Perfil antigo é removido e o início é o mesmo para todos', (await q.evaluate(() => localStorage.getItem('enfcalc.profissao'))) === null && (await q.$$('.pf-areas .pf-area')).length === 5);
+  ok('Perfil antigo vira o formato de texto (Medicina)', (await q.evaluate(() => localStorage.getItem('enfcalc.formato'))) === '"medicina"');
   ok('Sem estouro de largura no computador', !(await estoura(q)));
-  await shotDe(q)('v30-perfil-pc');
-
-  const r = await ctx.newPage(); r.on('pageerror', e => errs.push(e.message));
-  await r.goto(base + '#/perfil/estudante'); await r.waitForTimeout(800);
-  ok('Página do estudante com trilhas e quiz', /Trilhas de estudo/.test(await r.textContent('#app')) && (await r.$$('.sim-tab a')).length >= 8);
-
-  const ctx2 = await b.newContext({ viewport: { width: 390, height: 844 } });
-  await ctx2.addInitScript(() => localStorage.setItem('enfcalc.aceite', 'true'));
-  const s = await ctx2.newPage(); s.on('pageerror', e => errs.push(e.message));
-  await s.goto(base); await s.waitForTimeout(900);
-  await s.click('#pf-depois'); await s.waitForTimeout(400);
-  ok('“Agora não” esconde o convite', !(await s.$('.pf-convite')) && (await s.evaluate(() => localStorage.getItem('enfcalc.profissaoVista'))) === 'true');
+  await shotDe(q)('v38-inicio-pc');
+  await q.goto(base + '#/perfil/estudante'); await q.waitForTimeout(800);
+  ok('Página do estudante com trilhas e quiz', /Trilhas de estudo/.test(await q.textContent('#app')) && (await q.$$('.sim-tab a')).length >= 8);
 
   console.log(res.join('\n')); console.log('erros de página:', errs);
   await b.close();

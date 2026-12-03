@@ -7,7 +7,7 @@ const path = require('path');
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.addInitScript(() => {
     if (sessionStorage.getItem('init')) return; sessionStorage.setItem('init', '1');
-    localStorage.setItem('enfcalc.aceite', 'true'); localStorage.setItem('enfcalc.profissao', JSON.stringify('fisioterapeuta'));
+    localStorage.setItem('enfcalc.aceite', 'true'); localStorage.setItem('enfcalc.profissao', JSON.stringify('fisioterapia'));
   });
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
   const saida = async () => (await p.textContent('#calc-out')).replace(/\s+/g, ' ');
@@ -21,14 +21,12 @@ const path = require('path');
     return saida();
   }
 
-  // início com o perfil (o antigo "fisioterapeuta" vira a área Fisioterapia)
+  // início único com a Fisioterapia entre as profissões
   await p.goto(base + '#/'); await p.waitForTimeout(800);
-  const ini = await p.textContent('#app');
-  ok('Início no perfil Fisioterapia com atalhos', /Fisioterapia/.test(ini) && !!(await p.$('a[href="#/calc/tobin"]')) && !!(await p.$('a[href="#/escala/mrc"]')));
-  if (out) await p.screenshot({ path: path.join(out, 'v37-fisio-inicio.png') });
+  ok('Início mostra a Fisioterapia em Por profissão', !!(await p.$('.pf-area[href="#/perfil/fisioterapia"]')));
   await p.goto(base + '#/perfil/fisioterapia'); await p.waitForTimeout(700);
   const pg = await p.textContent('#app');
-  ok('Página da Fisioterapia com grupos e base legal', /Ventilação mecânica e desmame/.test(pg) && /Força e mobilidade na UTI/.test(pg) && /Decreto-Lei nº 938\/1969/.test(pg) && /COFFITO/.test(pg));
+  ok('Página da Fisioterapia com atalhos, grupos e base legal', !!(await p.$('a[href="#/calc/tobin"]')) && !!(await p.$('a[href="#/escala/mrc"]')) && /Ventilação mecânica e desmame/.test(pg) && /Força e mobilidade na UTI/.test(pg) && /Decreto-Lei nº 938\/1969/.test(pg) && /COFFITO/.test(pg));
   ok('Revisão profissional pendente na página', /Revisão profissional: pendente/.test(pg));
   if (out) await p.screenshot({ path: path.join(out, 'v37-fisio-perfil.png'), fullPage: true });
 
