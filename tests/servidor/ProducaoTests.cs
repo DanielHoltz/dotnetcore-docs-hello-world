@@ -39,3 +39,14 @@ public class ProducaoTests : IClassFixture<Fabrica>
         Assert.Equal(HttpStatusCode.OK, r.StatusCode);
     }
 }
+
+public class NeonTests
+{
+    [Fact]
+    public void Url_do_neon_funciona()
+    {
+        var (c, pg) = ConfigBanco.Resolver("postgresql://neondb_owner:abc123@ep-cool-name-a1b2c3-pooler.sa-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require", null);
+        Assert.True(pg);
+        Assert.Equal("Host=ep-cool-name-a1b2c3-pooler.sa-east-1.aws.neon.tech;Port=5432;Database=neondb;Username=neondb_owner;Password=abc123;SSL Mode=require", c);
+    }
+}

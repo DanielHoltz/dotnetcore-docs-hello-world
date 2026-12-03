@@ -2,7 +2,43 @@
 
 Este guia coloca no ar o servidor de contas e assinaturas, junto com o app web, num endereço próprio com HTTPS.
 
-## Hospedagem escolhida: Render
+## Começar sem custo (configuração atual do `render.yaml`)
+
+| Parte | Serviço grátis | Limite do grátis |
+|---|---|---|
+| Servidor + app web | Render, plano **free** | "Dorme" após 15 min sem acesso; o próximo acesso leva ~1 min para abrir. 750 h/mês (suficiente para 1 serviço). |
+| Banco PostgreSQL | **Neon**, plano Free | 1 GB por projeto (dá para dezenas de milhares de contas); 100 h de processamento/mês; desliga sozinho quando parado e liga em menos de 1 s |
+| E-mail | Brevo, plano grátis | 300 e-mails/dia |
+| Endereço | `plantonista.onrender.com` | Domínio próprio é opcional (~R$ 40/ano no registro.br) |
+
+**Custo: R$ 0.** Nenhum desses serviços cobra excedente no plano grátis. Se passar do limite, o serviço para até o mês seguinte; não chega fatura.
+
+**Serve para:** piloto, testes com a cooperativa e primeiros usuários.
+
+**Quando passar para o pago:** ao abrir as vendas. A "soneca" de 1 minuto passa má impressão para quem acabou de pagar. Os webhooks de pagamento esperam a resposta, mas Hotmart e Asaas repetem o envio se o servidor demorar. Para mudar, troque `plan: free` por `plan: starter` no painel do Render (US$ 7/mês); nada mais muda.
+
+> **Não use o banco grátis do Render:** ele é apagado depois de 30 dias. Por isso o banco fica no Neon.
+
+### Passo a passo (grátis)
+
+1. **Neon** (neon.com):
+   1. Crie a conta (pode entrar com o GitHub).
+   2. Crie um projeto chamado `plantonista` na região **AWS US East 1 (N. Virginia)**, a mesma do servidor. Assim cada consulta não precisa cruzar o continente.
+   3. Em **Connect**, copie a *connection string*. Ela começa com `postgresql://`.
+2. **Render** (render.com):
+   1. Crie a conta entrando com o GitHub.
+   2. Clique em **New → Blueprint**, escolha o repositório e o branch `claude/nurse-app-development-8iz78k`.
+   3. Preencha os campos:
+      - `ConnectionStrings__EnfCalc`: cole a connection string do Neon.
+      - `App__UrlBase`: `https://plantonista.onrender.com`.
+      - `Admin__Emails`: o seu e-mail.
+      - Campos de e-mail: podem ficar em branco por enquanto.
+   4. Clique em **Apply**.
+   5. Teste abrindo `https://plantonista.onrender.com/saude`. Deve aparecer `{"ok":true}`.
+   6. Se o Render pedir cartão para o plano free, ele não cobra nada enquanto o plano for free.
+3. **Brevo:** igual ao passo 2 da seção paga abaixo. Sem domínio próprio, dá para usar como remetente o seu e-mail pessoal verificado no Brevo. Funciona, mas cai mais no spam.
+
+## Quando quiser sair do grátis: Render pago
 
 **Por que o Render:**
 - Lê o repositório do GitHub e publica sozinho a cada atualização. O arquivo `render.yaml` já deixa tudo configurado.
@@ -48,6 +84,8 @@ Só me diga:
 
 ### 1. Publicar no Render (uns 15 minutos)
 
+> O `render.yaml` está na versão grátis. Para o pago: troque `plan: free` por `plan: starter`. Para o banco, você pode manter o Neon ou criar um PostgreSQL no Render (Basic-256mb) e colar a URL interna dele em `ConnectionStrings__EnfCalc`.
+
 1. Em render.com, clique em **New → Blueprint**.
 2. Escolha o repositório `dotnetcore-docs-hello-world` e o branch com o código mais recente (hoje: `claude/nurse-app-development-8iz78k`).
    - O Render lê o `render.yaml` e mostra o que vai criar: o serviço `plantonista` e o banco `plantonista-db`.
@@ -55,6 +93,7 @@ Só me diga:
 
 | Campo | O que colocar |
 |---|---|
+| `ConnectionStrings__EnfCalc` | URL do banco (Neon ou Render) |
 | `App__UrlBase` | Por enquanto, `https://plantonista.onrender.com`. Troque depois do passo 3. |
 | `Admin__Emails` | Seu e-mail. Ele ganha o painel **Administração** depois de confirmado. |
 | `Email__Usuario` | Login SMTP do Brevo (passo 2). Pode deixar em branco e preencher depois. |
@@ -128,7 +167,8 @@ Veja `publicacao-nas-lojas.md`.
   - Uma vez por mês, baixe um backup manual (**Export**) e guarde fora do Render.
 - **Nunca** coloque chaves, senhas ou tokens no repositório, em print ou em conversa. Só no painel do Render.
 - **Mudanças no banco:** hoje as tabelas são criadas só quando o banco está vazio (`EnsureCreated`). Antes da primeira mudança de tabela com o app já em uso, é preciso adotar migrations do EF Core. Eu faço isso quando chegar a hora.
-- **Gratuito:** o plano free do Render "dorme" após 15 minutos parado, e o banco free expira em 30 dias. Não use em produção.
+- **Grátis:** o servidor free do Render "dorme" após 15 minutos parado. O banco free do Render expira em 30 dias; use o Neon. Antes de abrir as vendas, passe o servidor para o Starter.
+- **Neon:** se o banco chegar perto de 1 GB, ele para de aceitar gravações. Acompanhe em **Neon → Usage**.
 
 ## Alternativas
 
