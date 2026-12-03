@@ -101,6 +101,13 @@ App de apoio ao plantão para profissionais de saúde, com foco na enfermagem (P
 
 As calculadoras novas ficam na categoria **Fisioterapia e reabilitação**. Todo o conteúdo novo aguarda revisão do conselho editorial (um fisioterapeuta).
 
+## Início, conversores, CID-10 e escala de plantões
+
+- **Início**: chave **Adulto/Pediatria** (store `faixa`) que define o modo inicial do Modo PCR, SRI, cardioversão e do atalho Urgências; abas **Conteúdo** (categorias em grade ou lista) e **Meu plantão** (atalhos, próximo plantão, turno, favoritos, recentes).
+- **Conversores** (`#/conversores`, `js/conversores.js`): massa, volume, gotejamento (20 gotas/mL), concentração (%, 1:x), mEq/mmol/mg por massa molar, temperatura, pressão, peso, altura e exames (glicose, creatinina, ureia/BUN, Hb, Ca, Mg, P, bilirrubina, lactato, lipídios).
+- **CID-10** (`#/cid`, `js/cid.js`, `data/cid10.json`): tabela oficial do DATASUS (revisão 2008, 14.233 códigos), carregada sob demanda e guardada pelo service worker para uso offline. Busca por código ou palavras sem acento; capítulos e agrupamentos.
+- **Minha escala** (`#/minha-escala`, `js/jornada.js`): calendário de plantões (D, N, 24 h, manhã, tarde), geração por padrão, horas do mês, próximo plantão no início, copiar o mês e exportar `.ics`. Só no aparelho.
+
 ## Cardioversão elétrica e passagem de plantão por local
 
 - **Cardioversão elétrica** (`#/cardioversao`, menu Emergência): energia inicial por ritmo (TSV e flutter 50–100 J; FA 120–200 J; TV monomórfica 100 J; QRS largo irregular → desfibrilação não sincronizada), pediatria 0,5–1 J/kg e depois 2 J/kg, checklist da equipe com horários, registro dos choques e texto para o prontuário. Fontes: AHA 2020 e atualização focada 2023. Dados em `js/cardioversao.js`.

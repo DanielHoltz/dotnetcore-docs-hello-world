@@ -1104,6 +1104,9 @@
     e.push({ key: 'view:historico-receitas', href: '#/historico-receitas', icon: '🗂️', title: 'Histórico de documentos', desc: 'Receitas, exames e atestados por paciente (opcional, no aparelho)', search: 'historico receitas pacientes repetir receita uso continuo' });
     e.push({ key: 'view:ajuste-renal', href: '#/ajuste-renal', icon: '🫘', title: 'Ajuste renal de doses', desc: 'Clearance de creatinina e medicamentos que pedem ajuste', search: 'ajuste renal clearance creatinina cockcroft gault insuficiencia renal dose kdigo farmacia' });
     e.push({ key: 'view:alta-vigilancia', href: '#/alta-vigilancia', icon: '🔴', title: 'Medicamentos de alta vigilância', desc: 'Lista do app, antídotos e barreiras de segurança', search: 'alta vigilancia mpp potencialmente perigosos ismp dupla checagem antidoto farmacia' });
+    e.push({ key: 'view:conversores', href: '#/conversores', icon: '🔄', title: 'Conversores de unidades', desc: 'mg↔mcg, mEq↔mg, gotas↔mL/h, °F↔°C, exames', search: 'conversor conversao unidades mg mcg mEq mmol gotas microgotas ml/h temperatura fahrenheit celsius mmhg kpa cmh2o glicose mmol creatinina umol ureia bun hemoglobina calcio magnesio libra polegada porcentagem razao 1:1000' });
+    e.push({ key: 'view:cid', href: '#/cid', icon: '📖', title: 'CID-10', desc: 'Busca de códigos por nome ou código (DATASUS)', search: 'cid cid10 cid-10 codigo diagnostico classificacao internacional doencas datasus' });
+    e.push({ key: 'view:minha-escala', href: '#/minha-escala', icon: '📅', title: 'Minha escala de plantões', desc: 'Calendário de plantões, 12x36, horas do mês', search: 'escala de plantoes plantao calendario 12x36 24x48 24x72 jornada folga horas mes agenda ics' });
     e.push({ key: 'view:cardioversao', href: '#/cardioversao', icon: '⚡', title: 'Cardioversão elétrica', desc: 'Energia por ritmo e checklist da equipe', search: 'cardioversao eletrica sincronizada sinc choque taquicardia fa flutter tsv tv energia joules checklist' });
     e.push({ key: 'view:choque', href: '#/choque', icon: '🩸', title: 'Choque — checklist rápido', desc: 'Reconhecer, estabilizar, tipo, tratar e reavaliar', search: 'choque checklist hipotensao hipoperfusao septico hipovolemico cardiogenico obstrutivo anafilatico indice de choque lactato pam noradrenalina' });
     e.push({ key: 'view:sri', href: '#/sri', icon: '🫁', title: 'Intubação — sequência rápida', desc: 'Doses por peso em mg e mL', search: 'intubacao sri iot etomidato cetamina rocuronio succinilcolina via aerea' });
@@ -1309,46 +1312,71 @@
     var favEntries = f.map(function (k) { return mapaH[k]; }).filter(Boolean);
     var nDrog = (D.DRUGS.length + BX.EXTRAS.length + CT.total).toLocaleString('pt-BR');
     var hoje = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-    var pf = profissao();
+    var pf = profissao(), aba = store.get('homeAba', 'conteudo') === 'plantao' ? 'plantao' : 'conteudo', vista = store.get('homeVista', 'grade') === 'lista' ? 'lista' : 'grade';
     $app.innerHTML =
       '<section class="home-hero"><svg class="ecg" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 H170 l10 -4 l8 4 H220 l8 -26 l10 48 l9 -30 l6 8 H330 l12 -6 l10 6 H600"/></svg>' +
         '<div class="hh-top"><span id="hh-status" class="hh-status on" role="status" aria-live="polite">Online</span>' + contaChip() + '<span class="hh-clock" id="hh-clock">--:--</span></div>' +
-        (loadInst() ? '<p class="hh-inst">🏥 ' + esc(loadInst().nome) + '</p>' : '') + '<p class="hh-data">' + esc(hoje) + '</p><h2 class="hh-t">' + saudacao() + '! O que você precisa agora?</h2><p class="hh-sub">' + esc(pf ? pf.sub : 'Cálculos, medicamentos, protocolos e estudo para o seu plantão — em um só lugar.') + '</p>' +
+        (loadInst() ? '<p class="hh-inst">🏥 ' + esc(loadInst().nome) + '</p>' : '') + '<p class="hh-data">' + esc(hoje) + '</p><h2 class="hh-t">' + saudacao() + '!</h2><p class="hh-sub">' + esc(pf ? pf.sub : 'Cálculos, medicamentos, protocolos e estudo para o seu plantão — em um só lugar.') + '</p>' +
+        '<div class="faixa" role="radiogroup" aria-label="Paciente">' + [['a', '🧑', 'Adulto'], ['p', '🧒', 'Pediatria']].map(function (x) { var on = (faixaPed() ? 'p' : 'a') === x[0]; return '<button type="button" role="radio" data-faixa="' + x[0] + '" aria-checked="' + on + '"' + (on ? ' class="on"' : '') + '>' + x[1] + ' ' + x[2] + '</button>'; }).join('') + '</div>' +
         '<button type="button" class="hh-search" id="hh-search"><span>🔍</span><span class="hh-ph">Medicamento, nome comercial, cálculo, protocolo…</span><kbd>/</kbd></button>' +
-        (function () { var cs = store.get('codigos', {}); return '<div class="emerg-strip" aria-label="Emergência">' + [['#/pcr', '🚨', 'PCR', 'pcr'], ['#/codigo/sepse', '🦠', 'Sepse', 'sepse'], ['#/codigo/avc', '🧠', 'AVC', 'avc'], ['#/codigo/iam', '❤️', 'IAM', 'iam'], ['#/codigo/trauma', '🚑', 'Trauma', 'trauma']].map(function (x) {
+        (function () { var cs = store.get('codigos', {}); return '<div class="emerg-strip" aria-label="Emergência">' + [['#/pcr', '🚨', 'PCR', 'pcr'], ['#/codigo/sepse', '🦠', 'Sepse', 'sepse'], ['#/codigo/avc', '🧠', 'AVC', 'avc'], ['#/codigo/iam', '❤️', 'IAM', 'iam'], ['#/codigo/trauma', '🚑', 'Trauma', 'trauma'], ['#/protocolo/cad', '🩸', 'CAD', '']].map(function (x) {
           var at = x[3] === 'pcr' ? (function () { var p = store.get('pcr', null); return p && p.inicio && !p.fim; })() : (cs[x[3]] && cs[x[3]].inicio && !cs[x[3]].fim);
           return '<a href="' + x[0] + '"' + (at ? ' class="ativo"' : '') + '><span>' + x[1] + '</span>' + x[2] + '</a>'; }).join('') + '</div>'; })() +
         '<div class="hh-stats"><span><b data-count="' + (D.DRUGS.length + BX.EXTRAS.length + CT.total) + '">' + nDrog + '</b> medicamentos</span><span><b data-count="' + PR.PROTOCOLOS.length + '">' + PR.PROTOCOLOS.length + '</b> protocolos</span><span><b data-count="' + D.SCALES.length + '">' + D.SCALES.length + '</b> escalas</span><span><b data-count="' + (CALCS.length + 2) + '">' + (CALCS.length + 2) + '</b> cálculos</span></div></section>' +
       '<div id="search-res"></div>' +
+      '<div class="home-tabs" role="tablist" aria-label="Início">' + [['conteudo', '▦', 'Conteúdo'], ['plantao', '🩺', 'Meu plantão']].map(function (x) {
+        return '<button type="button" role="tab" id="ht-' + x[0] + '" data-aba="' + x[0] + '" aria-selected="' + (aba === x[0]) + '" aria-controls="hp-' + x[0] + '"' + (aba === x[0] ? ' class="on"' : '') + '><span aria-hidden="true">' + x[1] + '</span> ' + x[2] + '</button>'; }).join('') + '</div>' +
       '<div id="home-main" class="home-grid"><div class="home-col">' +
-      '<div class="qa">' + qa('#/pcr', '🚨', 'PCR', 'qa-red') + qa('#/maleta/lib/atender', '👤', 'Atender') + qa('#/prescricao', '📝', 'Prescrição') + qa('#/uti', '🫁', 'UTI') + '</div>' +
-      homeProfissao() +
-      secT('Explore o Plantonista') + homePilares(nDrog) +
-      secT('Meu plantão', '<a class="sec-a" href="#/turno">Ver tudo ›</a>') + painelTurno() +
-      secT('Consultar') +
-      '<div class="tiles">' +
-        tileG('#/drogas', '💊', 'Bulário', nDrog + ' medicamentos · ' + todasMarcas().length.toLocaleString('pt-BR') + ' nomes comerciais', '#0f766e') +
-        tileG('#/calculadoras', '🧮', 'Cálculos', CALCS.length + 2 + ' calculadoras', '#2563eb') +
-        tileG('#/protocolos', '📑', 'Protocolos', PR.PROTOCOLOS.length + ' condutas', '#7c3aed') +
-        tileG('#/escalas', '📋', 'Escalas', D.SCALES.length + ' escalas clínicas', '#c2410c') +
-      '</div>' +
-      '<div class="pills">' +
-        '<a class="pill" href="#/aplicacao">💉 Aplicação de medicamentos</a><a class="pill" href="#/aplicacao/sonda">🧷 Posso triturar?</a><a class="pill" href="#/codigos">⏱️ Códigos</a><a class="pill" href="#/assistente-vm">🫁 Ventilação inicial</a><a class="pill" href="#/gasometria">🧪 Gasometria</a><a class="pill" href="#/queimados">🔥 Queimados</a><a class="pill" href="#/ciencia">📚 Base científica</a><a class="pill" href="#/ciencia/formulas">🧮 Fórmulas</a><a class="pill" href="#/antimicrobianos">🦠 Antibióticos e resistência</a><a class="pill" href="#/processo-enfermagem">🧾 Processo de Enfermagem</a><a class="pill" href="#/pops">📘 POPs</a><a class="pill" href="#/laboratorio">🧪 Exames</a><a class="pill" href="#/ecg">📈 ECG</a><a class="pill" href="#/classes">🧭 Classes</a><a class="pill" href="#/emergencia">🚑 Emergência</a><a class="pill" href="#/compatibilidade">🔗 Interações</a>' +
-        '<a class="pill" href="#/hipodermoclise">💧 Hipodermóclise</a><a class="pill" href="#/sbar">📝 Passagem SBAR</a><a class="pill" href="#/ferramentas">⚙️ Mais</a>' +
-      '</div>' +
-      secT('Por área de atuação') +
-      '<div class="hscroll">' + PFS.ordenarModulos(MOD.MODULOS, pf && pf.id).map(function (m) {
-        return '<a class="mod-c" href="#/modulo/' + m.id + '"><span class="mod-ic">' + m.icon + '</span><b>' + esc(m.nome) + '</b><small>' + esc(m.desc) + '</small></a>';
-      }).join('') + '</div>' +
-      '</div><aside class="home-aside" aria-label="Destaques e atalhos pessoais">' +
+      '<section id="hp-conteudo" role="tabpanel" aria-labelledby="ht-conteudo"' + (aba !== 'conteudo' ? ' hidden' : '') + '>' +
+        '<div class="cat-head"><h2>Categorias</h2><div class="vista" role="radiogroup" aria-label="Exibir como">' + [['lista', '☰', 'Lista'], ['grade', '▦', 'Grade']].map(function (x) {
+          return '<button type="button" role="radio" data-vista="' + x[0] + '" aria-checked="' + (vista === x[0]) + '"' + (vista === x[0] ? ' class="on"' : '') + '>' + x[1] + ' ' + x[2] + '</button>'; }).join('') + '</div></div>' +
+        '<div class="tiles cats' + (vista === 'lista' ? ' lista' : '') + '">' + homeCategorias(nDrog).map(function (c) { return tileG(c[0], c[1], c[2], c[3], c[4]); }).join('') + '</div>' +
+        homeProfissao() +
+        secT('Explore o Plantonista') + homePilares(nDrog) +
+      '</section>' +
+      '<section id="hp-plantao" role="tabpanel" aria-labelledby="ht-plantao"' + (aba !== 'plantao' ? ' hidden' : '') + '>' +
+        '<div class="qa">' + qa('#/pcr', '🚨', 'PCR', 'qa-red') + qa('#/maleta/lib/atender', '👤', 'Atender') + qa('#/prescricao', '📝', 'Prescrição') + qa('#/sbar', '🔁', 'Passagem') + '</div>' +
+        '<div class="list">' + proximoPlantaoHtml() + '</div>' +
+        secT('Turno', '<a class="sec-a" href="#/turno">Ver tudo ›</a>') + painelTurno() +
+        (favEntries.length ? secT('★ Favoritos', '<a class="sec-link" href="#/favoritos">' + (favEntries.length > 6 ? 'ver todos (' + favEntries.length + ')' : 'organizar') + '</a>') + '<div class="list">' + favEntries.slice(0, 6).map(function (e) { return card(e.href, e.icon, e.title, e.desc); }).join('') + '</div>' :
+          secT('★ Favoritos') + '<p class="note">Toque na ☆ de qualquer tela para guardá-la aqui.</p>') +
+        homeRecentes(entries) +
+      '</section>' +
+      '</div><aside class="home-aside" aria-label="Destaques">' +
       homeDoDia() +
-      (favEntries.length ? secT('★ Favoritos', '<a class="sec-link" href="#/favoritos">' + (favEntries.length > 6 ? 'ver todos (' + favEntries.length + ')' : 'organizar') + '</a>') + '<div class="list">' + favEntries.slice(0, 6).map(function (e) { return card(e.href, e.icon, e.title, e.desc); }).join('') + '</div>' : '') +
-      homeRecentes(entries) +
       simBanner(true) +
       '</aside></div>' +
       '<p class="disclaimer">Plataforma de apoio à prática, informação e estudo. Confira sempre a prescrição, a bula e os protocolos da instituição. <a href="#/sobre">Sobre</a></p>';
 
     document.getElementById('hh-search').onclick = function () { abrirPaleta(); };
+    $app.querySelectorAll('[data-aba]').forEach(function (b) { b.onclick = function () { store.set('homeAba', b.getAttribute('data-aba')); var y = window.scrollY; viewHome(); window.scrollTo(0, y); }; });
+    $app.querySelectorAll('[data-vista]').forEach(function (b) { b.onclick = function () { store.set('homeVista', b.getAttribute('data-vista')); var y = window.scrollY; viewHome(); window.scrollTo(0, y); }; });
+    $app.querySelectorAll('[data-faixa]').forEach(function (b) { b.onclick = function () { store.set('faixa', b.getAttribute('data-faixa')); var y = window.scrollY; viewHome(); window.scrollTo(0, y); toast(b.getAttribute('data-faixa') === 'p' ? 'Pediatria: as telas de emergência abrem no modo pediátrico.' : 'Adulto: as telas de emergência abrem no modo adulto.'); }; });
+  }
+  function homeCategorias(nDrog) {
+    var ped = faixaPed();
+    return [
+      ['#/drogas', '💊', 'Bulário', nDrog + ' medicamentos', '#0f766e'],
+      ['#/calculadoras', '🧮', 'Cálculos', CALCS.length + 2 + ' calculadoras', '#2563eb'],
+      ['#/protocolos', '📑', 'Protocolos', PR.PROTOCOLOS.length + ' condutas', '#7c3aed'],
+      ['#/escalas', '📋', 'Escalas clínicas', D.SCALES.length + ' escalas', '#c2410c'],
+      [ped ? '#/emergencia-ped' : '#/emergencia', '🚑', 'Urgências', ped ? 'Pediatria: doses por peso' : 'Condutas e códigos', '#dc2626'],
+      ['#/sri', '🫁', 'Intubação', 'Sequência rápida e doses', '#be123c'],
+      ['#/aplicacao', '💉', 'Diluição e aplicação', 'Preparo, vias e tempo', '#0891b2'],
+      ['#/antimicrobianos', '🦠', 'Antibióticos', 'Espectro e resistência', '#15803d'],
+      ['#/gasometria', '🧪', 'Gasometria', 'Interpretação passo a passo', '#9333ea'],
+      ['#/ecg', '📈', 'ECG', 'Ritmos e leitura', '#e11d48'],
+      ['#/laboratorio', '🔬', 'Exames', 'Valores de referência', '#0369a1'],
+      ['#/conversores', '🔄', 'Conversores', 'mg, mEq, gotas, °C…', '#ea580c'],
+      ['#/cid', '📖', 'CID-10', 'Busca de códigos', '#475569'],
+      ['#/protocolo/intox', '☠️', 'Intoxicações', 'Conduta e antídotos', '#b45309'],
+      ['#/minha-escala', '📅', 'Minha escala', 'Calendário de plantões', '#0d9488'],
+      ['#/sbar', '🔁', 'Passagem', 'SBAR por local', '#4f46e5'],
+      ['#/pops', '📘', 'POPs', 'Procedimentos', '#1d4ed8'],
+      ['#/processo-enfermagem', '🧾', 'Processo de Enfermagem', 'Etapas e registro', '#a21caf'],
+      ['#/ciencia', '🔬', 'Base científica', 'Fisiologia e fórmulas', '#0e7490'],
+      ['#/ferramentas', '⚙️', 'Mais', 'Todas as ferramentas', '#64748b']
+    ];
   }
 
   // ---- página "Para você": conteúdo da área de atuação ----
@@ -2002,7 +2030,7 @@
   // ---- Cardioversão elétrica sincronizada ----
   function viewCardioversao() {
     setHeader('Cardioversão elétrica', true);
-    var CV = window.Cardioversao, st = store.get('cardioversao', null) || { inicio: null, marcados: {}, ritmo: 'tsv', ped: false, peso: '', choques: [] };
+    var CV = window.Cardioversao, st = store.get('cardioversao', null) || { inicio: null, marcados: {}, ritmo: 'tsv', ped: faixaPed(), peso: '', choques: [] };
     if (!st.marcados) st.marcados = {}; if (!st.choques) st.choques = [];
     function hora(iso) { return new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
     function salvar() { store.set('cardioversao', st); }
@@ -2047,7 +2075,182 @@
         });
       };
       document.getElementById('cv-novo').onclick = function () {
-        ask({ titulo: 'Novo atendimento', msg: 'Apagar o registro atual da cardioversão neste aparelho?', ok: 'Apagar' }).then(function (ok) { if (!ok) return; st = { inicio: null, marcados: {}, ritmo: 'tsv', ped: false, peso: '', choques: [] }; store.del('cardioversao'); render(); });
+        ask({ titulo: 'Novo atendimento', msg: 'Apagar o registro atual da cardioversão neste aparelho?', ok: 'Apagar' }).then(function (ok) { if (!ok) return; st = { inicio: null, marcados: {}, ritmo: 'tsv', ped: faixaPed(), peso: '', choques: [] }; store.del('cardioversao'); render(); });
+      };
+    }
+    render();
+  }
+
+  // ---- Faixa etária preferida (Adulto/Pediatria): define o padrão das telas de emergência ----
+  function faixaPed() { return store.get('faixa', 'a') === 'p'; }
+
+  // ---- Conversores de unidades ----
+  function fmtConv(v) {
+    if (v == null || !isFinite(v)) return '—';
+    var a = Math.abs(v);
+    if (a === 0) return '0';
+    if (a >= 1e6 || a < 1e-4) return v.toExponential(3).replace('.', ',').replace('e+', ' × 10^').replace('e-', ' × 10^-');
+    var dec = a >= 100 ? 1 : a >= 1 ? 2 : 4;
+    return v.toLocaleString('pt-BR', { maximumFractionDigits: dec });
+  }
+  function viewConversores(gid) {
+    setHeader('Conversores', true);
+    var CV = window.Conversores, st = store.get('conversor', null) || {};
+    var g = CV.grupo(gid) || CV.grupo(st.g) || CV.GRUPOS[0];
+    var de = st.g === g.id && st.de ? st.de : g.un[0][0], valor = st.g === g.id && st.v != null ? st.v : '1', ion = st.ion || 'k';
+    function salvar() { store.set('conversor', { g: g.id, de: de, v: valor, ion: ion }); }
+    function saida() {
+      var r = CV.converter(g.id, num(String(valor)), de, ion), el = document.getElementById('cv-out');
+      if (!r) { el.innerHTML = '<p class="note">Informe um valor válido.</p>'; return; }
+      el.innerHTML = '<ul class="conv-l">' + r.filter(function (x) { return x.id !== de; }).map(function (x) {
+        return '<li><b class="mono">' + (x.razao ? (x.v ? '1:' + fmtConv(x.v) : '—') : fmtConv(x.v)) + '</b><span>' + esc(x.razao ? 'razão' : x.rot) + '</span></li>';
+      }).join('') + '</ul>';
+    }
+    $app.innerHTML = '<div class="head-row"><p class="lead">Converta doses, volumes, gotejamento, concentrações e exames entre as unidades mais usadas.</p>' + favButton('view:conversores') + '</div>' +
+      '<div class="conv-g" role="tablist" aria-label="Tipo de conversão">' + CV.GRUPOS.map(function (x) {
+        return '<a href="#/conversores/' + x.id + '" class="pill' + (x.id === g.id ? ' on' : '') + '"' + (x.id === g.id ? ' aria-current="page"' : '') + '>' + x.icon + ' ' + esc(x.nome) + '</a>';
+      }).join('') + '</div>' +
+      '<div class="sec"><h3>' + g.icon + ' ' + esc(g.nome) + '</h3>' +
+        (g.ions ? '<div class="field"><label for="cv-ion">Substância</label><select id="cv-ion">' + CV.IONS.map(function (i) { return '<option value="' + i.id + '"' + (i.id === ion ? ' selected' : '') + '>' + esc(i.nome) + '</option>'; }).join('') + '</select></div>' : '') +
+        '<div class="row2"><div class="field"><label for="cv-v">Valor</label><input id="cv-v" class="txt" type="text" inputmode="decimal" value="' + esc(String(valor)) + '"></div>' +
+        '<div class="field"><label for="cv-de">De</label><select id="cv-de">' + g.un.map(function (u) { return '<option value="' + u[0] + '"' + (u[0] === de ? ' selected' : '') + '>' + esc(u[1]) + '</option>'; }).join('') + '</select></div></div>' +
+        '<div id="cv-out" aria-live="polite"></div>' +
+        (g.nota ? '<p class="note">' + esc(g.nota) + '</p>' : '') +
+        (g.ions ? '<p class="note" id="cv-mm"></p>' : '') + '</div>' +
+      '<details class="sec"><summary><b>📚 Fontes</b></summary><ul class="fontes">' + CV.FONTES.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul></details>' +
+      '<p class="note">Confira o resultado antes de usar em uma prescrição ou preparo.</p>' + revisaoLinha('conversores');
+    var iv = document.getElementById('cv-v'), sd = document.getElementById('cv-de'), si = document.getElementById('cv-ion');
+    function mm() { var e = document.getElementById('cv-mm'); if (e) { var i = CV.ion(ion); e.textContent = 'Massa molar: ' + String(i.mm).replace('.', ',') + ' g/mol · valência ' + i.val + '. 1 g = ' + fmtConv(1000 / i.mm * i.val) + ' mEq.'; } }
+    iv.oninput = function () { valor = iv.value; salvar(); saida(); };
+    sd.onchange = function () { de = sd.value; salvar(); saida(); };
+    if (si) si.onchange = function () { ion = si.value; salvar(); saida(); mm(); };
+    salvar(); saida(); mm();
+  }
+
+  // ---- CID-10 (tabela do DATASUS, carregada sob demanda e guardada para uso offline) ----
+  var cidIx = null, cidCarga = null;
+  function cidCarregar() {
+    if (cidIx) return Promise.resolve(cidIx);
+    if (!cidCarga) cidCarga = fetch('data/cid10.json').then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (d) { cidIx = window.CID.indice(d); return cidIx; }, function (e) { cidCarga = null; throw e; });
+    return cidCarga;
+  }
+  function viewCID(sub, arg) {
+    setHeader('CID-10', true);
+    var X = window.CID;
+    $app.innerHTML = '<div class="head-row"><p class="lead">Busque pelo código (J18.9, i10) ou por palavras do diagnóstico, sem precisar de acento. Toque num código para copiar.</p>' + favButton('view:cid') + '</div>' +
+      '<div class="field"><label for="cid-q" class="sr-only">Buscar na CID-10</label><input id="cid-q" class="txt" type="search" placeholder="Ex.: pneumonia, infarto agudo, J18" autocomplete="off" value="' + esc(sub === 'busca' && arg ? decodeURIComponent(arg) : '') + '"></div>' +
+      '<div id="cid-res" aria-live="polite">' + ecgCarregando('Carregando a CID-10') + '</div>' +
+      '<details class="sec"><summary><b>📚 Fonte</b></summary><p class="note">' + esc(X.FONTE) + '</p><p class="note">Versão 2008 da tabela do DATASUS: códigos criados depois (como os de COVID-19) podem não aparecer. Confirme o código exigido pelo seu serviço.</p></details>';
+    var q = document.getElementById('cid-q'), res = document.getElementById('cid-res');
+    function item(c, ix) {
+      var o = X.onde(ix.dados, c[0]);
+      return '<li><button type="button" class="cid-i" data-cid="' + esc(c[0]) + '" data-desc="' + esc(c[1]) + '"><b class="mono">' + esc(c[0]) + '</b><span>' + esc(c[1]) + (o.cap ? '<small>Cap. ' + esc(o.cap[0]) + ' · ' + esc(o.grp ? o.grp[2] : o.cap[3]) + '</small>' : '') + '</span></button></li>';
+    }
+    function render(ix) {
+      var t = q.value.trim();
+      if (sub === 'cap' && arg && !t) {
+        var c = X.capitulo(ix.dados, arg); if (!c) { res.innerHTML = '<p class="note">Capítulo não encontrado.</p>'; return; }
+        res.innerHTML = '<p class="sub-h">Capítulo ' + esc(c.cap[0]) + ' · ' + esc(c.cap[1]) + '–' + esc(c.cap[2]) + ' — ' + esc(c.cap[3]) + '</p>' + c.grupos.map(function (g) {
+          return '<details class="sec cid-grp"><summary><b>' + esc(g.de) + '–' + esc(g.ate) + '</b> ' + esc(g.nome) + ' <small>(' + g.itens.length + ')</small></summary><ul class="cid-l">' + g.itens.map(function (x) { return item(x, ix); }).join('') + '</ul></details>';
+        }).join('') + '<a class="btn sm ghost" href="#/cid">‹ Todos os capítulos</a>';
+        return;
+      }
+      if (!t) {
+        res.innerHTML = '<h3 class="sub-h">Capítulos</h3><div class="list">' + ix.dados.cap.map(function (c) { return card('#/cid/cap/' + c[0], '<span class="cid-rom">' + c[0] + '</span>', c[3], c[1] + '–' + c[2]); }).join('') + '</div>';
+        return;
+      }
+      var r = X.buscar(ix, t, 60);
+      res.innerHTML = r.length ? '<p class="note">' + (r.length >= 60 ? 'Primeiros 60 resultados — refine a busca.' : r.length + ' resultado' + (r.length > 1 ? 's' : '')) + '</p><ul class="cid-l">' + r.map(function (c) { return item(c, ix); }).join('') + '</ul>' : '<p class="note">Nada encontrado para “' + esc(t) + '”. Tente outra palavra ou o código.</p>';
+    }
+    res.onclick = function (e) {
+      var b = e.target.closest('[data-cid]'); if (!b) return;
+      copiarTexto(b.getAttribute('data-cid') + ' — ' + b.getAttribute('data-desc'));
+    };
+    cidCarregar().then(function (ix) {
+      if (!document.body.contains(res)) return;
+      var tm = null; q.oninput = function () { clearTimeout(tm); tm = setTimeout(function () { render(ix); }, 120); };
+      render(ix); if (!q.value && !(sub === 'cap')) q.focus();
+    }, function () { res.innerHTML = '<div class="alert warn">Não foi possível carregar a CID-10. Conecte-se uma vez à internet para guardá-la no aparelho.</div>'; });
+  }
+
+  // ---- Minha escala de plantões (só no aparelho) ----
+  function jornadaLista() { var l = store.get('jornada', []); return Array.isArray(l) ? l : []; }
+  function proximoPlantaoHtml() {
+    var J = window.Jornada, px = J && J.proximo(jornadaLista(), new Date());
+    if (!px) return card('#/minha-escala', '📅', 'Minha escala de plantões', 'Cadastre seus plantões e veja o próximo aqui');
+    var dia = px.inicio.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'numeric' }), h = function (d) { return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
+    return card('#/minha-escala', '📅', px.emAndamento ? 'Plantão em andamento' : 'Próximo plantão', (px.emAndamento ? 'até ' + h(px.fim) : dia + ' · ' + h(px.inicio) + '–' + h(px.fim)) + ' · ' + px.tipo.nome + (px.item.local ? ' · ' + px.item.local : ''));
+  }
+  function viewMinhaEscala() {
+    setHeader('Minha escala', true);
+    var J = window.Jornada, hoje = new Date(), ano = hoje.getFullYear(), mes = hoje.getMonth() + 1;
+    var cfg = store.get('jornadaCfg', null) || { pincel: 'D', local: '' };
+    var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    function salvarCfg() { store.set('jornadaCfg', cfg); }
+    function render() {
+      var lista = jornadaLista(), m = {}; lista.forEach(function (x) { m[x.d] = x; });
+      var prim = new Date(ano, mes - 1, 1), dias = new Date(ano, mes, 0).getDate(), hojeS = J.d2s(hoje), r = J.resumoMes(lista, ano, mes);
+      var cel = []; for (var i = 0; i < prim.getDay(); i++) cel.push('<span class="jd vazio"></span>');
+      for (var d = 1; d <= dias; d++) {
+        var s = ano + '-' + ('0' + mes).slice(-2) + '-' + ('0' + d).slice(-2), x = m[s], t = x && J.tipo(x.t);
+        cel.push('<button type="button" class="jd' + (t ? ' t-' + t.id : '') + (s === hojeS ? ' hoje' : '') + '" data-jd="' + s + '" aria-label="' + d + ' de ' + MESES[mes - 1] + (t ? ': ' + t.nome + (x.local ? ', ' + esc(x.local) : '') : ': folga') + '"><b>' + d + '</b>' + (t ? '<i>' + t.curto + '</i>' : '') + '</button>');
+      }
+      $app.innerHTML = '<div class="head-row"><p class="lead">Marque seus plantões no calendário ou gere a escala pelo padrão. Fica só neste aparelho.</p>' + favButton('view:minha-escala') + '</div>' +
+        '<div class="list">' + proximoPlantaoHtml() + '</div>' +
+        '<div class="jm-nav"><button type="button" class="icon-btn" id="jm-ant" aria-label="Mês anterior">‹</button><b>' + MESES[mes - 1].charAt(0).toUpperCase() + MESES[mes - 1].slice(1) + ' de ' + ano + '</b><button type="button" class="icon-btn" id="jm-prox" aria-label="Próximo mês">›</button></div>' +
+        '<p class="jm-res" id="jm-res">' + (r.n ? '<b>' + r.n + '</b> plantõ' + (r.n > 1 ? 'es' : 'ão') + ' · <b>' + r.horas + ' h</b>' + (r.noturnos ? ' · ' + r.noturnos + ' noturno' + (r.noturnos > 1 ? 's' : '') : '') : 'Nenhum plantão neste mês') + '</p>' +
+        '<div class="jcal" role="grid" aria-label="Calendário"><span class="jw">D</span><span class="jw">S</span><span class="jw">T</span><span class="jw">Q</span><span class="jw">Q</span><span class="jw">S</span><span class="jw">S</span>' + cel.join('') + '</div>' +
+        '<div class="sec"><h3>✏️ Marcar ao tocar no dia</h3><div class="jp" role="radiogroup" aria-label="Tipo de plantão">' + J.TIPOS.map(function (t) {
+          return '<button type="button" class="jp-b t-' + t.id + (cfg.pincel === t.id ? ' on' : '') + '" data-jp="' + t.id + '" aria-pressed="' + (cfg.pincel === t.id) + '"><i>' + t.curto + '</i>' + esc(t.nome) + ' <small>' + t.ini + ' · ' + t.h + ' h</small></button>';
+        }).join('') + '<button type="button" class="jp-b' + (cfg.pincel === '' ? ' on' : '') + '" data-jp="" aria-pressed="' + (cfg.pincel === '') + '"><i>✕</i>Apagar</button></div>' +
+          '<div class="field"><label for="jm-local">Local (opcional)</label><input id="jm-local" class="txt" type="text" list="jm-locais" value="' + esc(cfg.local || '') + '" placeholder="Ex.: UTI adulto, Hospital X"><datalist id="jm-locais">' +
+            lista.map(function (x) { return x.local; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).map(function (v) { return '<option value="' + esc(v) + '">'; }).join('') + '</datalist></div>' +
+          '<p class="note">Tocar de novo num dia com o mesmo tipo apaga o plantão.</p></div>' +
+        '<details class="sec" id="jg"><summary><b>⚙️ Gerar escala pelo padrão</b></summary>' +
+          '<div class="row2"><div class="field"><label for="jg-ini">Primeiro plantão</label><input id="jg-ini" type="date" value="' + J.d2s(hoje) + '"></div>' +
+          '<div class="field"><label for="jg-meses">Gerar por</label><select id="jg-meses"><option value="1">1 mês</option><option value="2">2 meses</option><option value="3" selected>3 meses</option><option value="6">6 meses</option></select></div></div>' +
+          '<div class="row2"><div class="field"><label for="jg-pad">Padrão</label><select id="jg-pad">' + J.PADROES.map(function (p) { return '<option value="' + p.id + '">' + esc(p.nome) + '</option>'; }).join('') + '</select></div>' +
+          '<div class="field" id="jg-tf"><label for="jg-tipo">Turno</label><select id="jg-tipo">' + J.TIPOS.filter(function (t) { return t.h >= 12; }).map(function (t) { return '<option value="' + t.id + '">' + esc(t.nome) + '</option>'; }).join('') + '</select></div></div>' +
+          '<button type="button" class="btn" id="jg-ok">Gerar e juntar ao calendário</button><p class="note">Dias que já têm plantão marcado são substituídos pelo padrão.</p></details>' +
+        '<div class="ref-btns"><button type="button" class="btn sm ghost" id="jm-copiar">📋 Copiar o mês</button><button type="button" class="btn sm ghost" id="jm-ics">📆 Exportar para a agenda (.ics)</button><button type="button" class="btn sm ghost dangerb" id="jm-limpar">🗑️ Limpar o mês</button></div>';
+      document.getElementById('jm-ant').onclick = function () { mes--; if (mes < 1) { mes = 12; ano--; } render(); };
+      document.getElementById('jm-prox').onclick = function () { mes++; if (mes > 12) { mes = 1; ano++; } render(); };
+      $app.querySelectorAll('[data-jp]').forEach(function (b) { b.onclick = function () { cfg.pincel = b.getAttribute('data-jp'); salvarCfg(); var y = window.scrollY; render(); window.scrollTo(0, y); }; });
+      var lc = document.getElementById('jm-local'); lc.oninput = function () { cfg.local = lc.value.trim(); salvarCfg(); };
+      $app.querySelectorAll('[data-jd]').forEach(function (b) {
+        b.onclick = function () {
+          var s = b.getAttribute('data-jd'), l = jornadaLista().filter(function (x) { return x.d !== s; }), ant = m[s];
+          if (cfg.pincel && !(ant && ant.t === cfg.pincel)) { var n = { d: s, t: cfg.pincel }; if (cfg.local) n.local = cfg.local; l = J.mesclar(l, [n]); }
+          store.set('jornada', l); var y = window.scrollY; render(); window.scrollTo(0, y);
+        };
+      });
+      var pad = document.getElementById('jg-pad'); pad.onchange = function () { document.getElementById('jg-tf').hidden = !!J.padrao(pad.value).seq; };
+      document.getElementById('jg-ok').onclick = function () {
+        var ini = document.getElementById('jg-ini').value; if (!ini) { toast('Informe a data do primeiro plantão.', true); return; }
+        var fimD = new Date(+ini.slice(0, 4), +ini.slice(5, 7) - 1 + +document.getElementById('jg-meses').value, 0, 12);
+        var novos = J.gerar(ini, J.d2s(fimD), pad.value, document.getElementById('jg-tipo').value);
+        if (cfg.local) novos.forEach(function (x) { x.local = cfg.local; });
+        store.set('jornada', J.mesclar(jornadaLista(), novos)); ano = +ini.slice(0, 4); mes = +ini.slice(5, 7);
+        toast(novos.length + ' plantões adicionados.'); render();
+      };
+      function doMes() { var pre = ano + '-' + ('0' + mes).slice(-2) + '-'; return jornadaLista().filter(function (x) { return x.d.indexOf(pre) === 0; }); }
+      document.getElementById('jm-copiar').onclick = function () {
+        var l = doMes(); if (!l.length) { toast('Nenhum plantão neste mês.', true); return; }
+        copiarTexto('MINHA ESCALA — ' + MESES[mes - 1] + ' de ' + ano + '\n' + l.map(function (x) {
+          var t = J.tipo(x.t), dt = new Date(+x.d.slice(0, 4), +x.d.slice(5, 7) - 1, +x.d.slice(8, 10));
+          return dt.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }) + ' — ' + t.nome + ' (' + t.ini + ', ' + t.h + ' h)' + (x.local ? ' · ' + x.local : '');
+        }).join('\n') + '\nTotal: ' + l.length + ' plantões · ' + r.horas + ' h');
+      };
+      document.getElementById('jm-ics').onclick = function () {
+        var l = doMes(); if (!l.length) { toast('Nenhum plantão neste mês.', true); return; }
+        salvarArquivo(J.ics(l), 'plantoes-' + ano + '-' + ('0' + mes).slice(-2) + '.ics', 'Minha escala de plantões', 'text/calendar');
+      };
+      document.getElementById('jm-limpar').onclick = function () {
+        var n = doMes().length; if (!n) { toast('Nenhum plantão neste mês.', true); return; }
+        ask({ titulo: 'Limpar o mês', msg: 'Apagar os ' + n + ' plantões de ' + MESES[mes - 1] + '?', ok: 'Apagar', perigo: true }).then(function (ok) {
+          if (!ok) return; var pre = ano + '-' + ('0' + mes).slice(-2) + '-'; store.set('jornada', jornadaLista().filter(function (x) { return x.d.indexOf(pre) !== 0; })); render();
+        });
       };
     }
     render();
@@ -4777,16 +4980,16 @@
   }
 
   // Exporta um arquivo JSON: compartilhar (celular) → baixar; no modo incorporado, copia o conteúdo
-  function salvarArquivo(json, name, titulo) {
+  function salvarArquivo(json, name, titulo, tipo) {
     if (EMBED) {
       try { navigator.clipboard.writeText(json).then(function () { toast('Conteúdo copiado. Cole num arquivo de texto “' + name + '” para guardar ou enviar.'); }, function () { toast('Não foi possível copiar aqui. Use o app instalado para exportar.', true); }); }
       catch (e) { toast('Não foi possível copiar aqui. Use o app instalado para exportar.', true); }
       return;
     }
     var file;
-    try { file = new File([json], name, { type: 'application/json' }); } catch (e) { file = null; }
+    try { file = new File([json], name, { type: tipo || 'application/json' }); } catch (e) { file = null; }
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: titulo }).catch(function () {}); return; }
-    var url = URL.createObjectURL(new Blob([json], { type: 'application/json' })), a = document.createElement('a');
+    var url = URL.createObjectURL(new Blob([json], { type: tipo || 'application/json' })), a = document.createElement('a');
     a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     toast('Arquivo “' + name + '” salvo.');
@@ -5650,9 +5853,9 @@
           '<li><b>Respiração e pulso</b> (carotídeo; braquial no lactente) ao mesmo tempo, em até 10 s.</li>' +
           '<li>Sem pulso ou respiração agônica (gasping): <b>inicie compressões</b> e toque em INICIAR.</li></ol></div>' +
         '<form class="form" id="pcr-f" onsubmit="return false"><div class="field"><span class="lbl">Paciente</span><div class="seg">' +
-          '<label class="seg-opt"><input type="radio" name="pcr-m" value="adulto" checked><span>Adulto</span></label>' +
-          '<label class="seg-opt"><input type="radio" name="pcr-m" value="ped"><span>Pediátrico</span></label></div></div>' +
-          '<div class="field" id="pcr-pf" hidden><label for="pcr-p">Peso (kg)</label><div class="input-wrap"><input id="pcr-p" type="text" inputmode="decimal" value="' + (pac.peso ? esc(String(pac.peso).replace('.', ',')) : '') + '"><span class="unit">kg</span></div><small>Sem peso? <a href="#/emergencia-ped">Estime pela idade em Emergência pediátrica</a>.</small></div>' +
+          '<label class="seg-opt"><input type="radio" name="pcr-m" value="adulto"' + (faixaPed() ? '' : ' checked') + '><span>Adulto</span></label>' +
+          '<label class="seg-opt"><input type="radio" name="pcr-m" value="ped"' + (faixaPed() ? ' checked' : '') + '><span>Pediátrico</span></label></div></div>' +
+          '<div class="field" id="pcr-pf"' + (faixaPed() ? '' : ' hidden') + '><label for="pcr-p">Peso (kg)</label><div class="input-wrap"><input id="pcr-p" type="text" inputmode="decimal" value="' + (pac.peso ? esc(String(pac.peso).replace('.', ',')) : '') + '"><span class="unit">kg</span></div><small>Sem peso? <a href="#/emergencia-ped">Estime pela idade em Emergência pediátrica</a>.</small></div>' +
         '</form><button class="btn pcr-start" id="pcr-go" type="button">▶ INICIAR PCR</button>' +
         '<div class="sec"><h3>O que o modo PCR faz</h3><p>Mostra a <b>próxima ação</b> do algoritmo conforme o ritmo, cronometra os ciclos de 2 min e a janela da adrenalina, calcula energia e doses (inclusive por peso), lista as causas reversíveis com a conduta, os papéis da equipe e os cuidados pós-RCE, e gera o registro para o prontuário.</p></div>' +
         '<div class="ref-btns"><a class="btn sm ghost" href="#/protocolo/pcr-adulto">📑 Protocolo PCR adulto</a><a class="btn sm ghost" href="#/protocolo/pcr-ped">🧸 Protocolo PCR pediátrica</a></div>' +
@@ -5848,7 +6051,7 @@
       '<form class="form" id="sri-f" onsubmit="return false" autocomplete="off">' +
         '<div class="field two"><div><label for="sri-p">Peso</label><div class="input-wrap"><input id="sri-p" type="text" inputmode="decimal" value="' + (pac.peso ? esc(String(pac.peso).replace('.', ',')) : '70') + '"><span class="unit">kg</span></div></div>' +
         '<div><label for="sri-a">Altura</label><div class="input-wrap"><input id="sri-a" type="text" inputmode="decimal" value="' + (pac.altura ? esc(String(pac.altura).replace('.', ',')) : '') + '" placeholder="p/ ventilação"><span class="unit">cm</span></div></div></div>' +
-        '<div class="field"><span class="lbl">Paciente</span><div class="seg"><label class="seg-opt"><input type="radio" name="sri-m" value="a" checked><span>Adulto</span></label><label class="seg-opt"><input type="radio" name="sri-m" value="p"><span>Pediátrico</span></label></div></div>' +
+        '<div class="field"><span class="lbl">Paciente</span><div class="seg"><label class="seg-opt"><input type="radio" name="sri-m" value="a"' + (faixaPed() ? '' : ' checked') + '><span>Adulto</span></label><label class="seg-opt"><input type="radio" name="sri-m" value="p"' + (faixaPed() ? ' checked' : '') + '><span>Pediátrico</span></label></div></div>' +
         '<div class="field" id="sri-sx"><span class="lbl">Sexo (peso predito)</span><div class="seg"><label class="seg-opt"><input type="radio" name="sri-s" value="m"' + (pac.sexo === 'm' ? ' checked' : '') + '><span>Masculino</span></label><label class="seg-opt"><input type="radio" name="sri-s" value="f"' + (pac.sexo === 'f' ? ' checked' : '') + '><span>Feminino</span></label></div></div>' +
         '<div class="field" id="sri-idw" hidden><label for="sri-id">Idade</label><div class="input-wrap"><input id="sri-id" type="text" inputmode="decimal" value=""><span class="unit">anos</span></div></div>' +
       '</form>' +
@@ -6799,10 +7002,10 @@
       ['med', '💊', 'Medicamentos', [['#/drogas', '💊', 'Bulário'], ['#/aplicacao', '💉', 'Aplicação de medicamentos'], ['#/aplicacao/sonda', '🧷', 'Posso triturar? (sonda)'], ['#/aplicacao/certos', '✅', 'Checklist dos 9 certos'], ['#/aplicacao/conserv', '🗓️', 'Estabilidade e proteção da luz'], ['#/classes', '🧭', 'Classes de medicamentos'], ['#/antimicrobianos', '🦠', 'Antibióticos e resistência'], ['#/compatibilidade', '🔗', 'Interações e compatibilidade em Y'],
         ['#/hipodermoclise', '💧', 'Hipodermóclise'], ['#/scanner', '📷', 'Ler código de barras da caixa'], ['#/conferencia', '✅', 'Conferência das fichas'], ['#/prescricao', '🧾', 'Receita e prescrição'], ['#/exames', '🧪', 'Pedido de exames'], ['#/atestado', '📄', 'Atestado e declarações'], ['#/ajuste-renal', '🫘', 'Ajuste renal de doses'], ['#/alta-vigilancia', '🔴', 'Alta vigilância']]],
       ['calc', '🧮', 'Cálculos e avaliação', [['#/calculadoras', '🧮', 'Todas as calculadoras'], ['#/calc/gotejamento', '💧', 'Gotejamento'], ['#/escalas', '📋', 'Escalas clínicas'], ['#/escala/glasgow', '🧠', 'Glasgow'], ['#/escala/news2', '📊', 'NEWS2'],
-        ['#/escala-historico', '🗂️', 'Avaliações salvas'], ['#/laboratorio', '🧪', 'Valores laboratoriais']]],
+        ['#/escala-historico', '🗂️', 'Avaliações salvas'], ['#/laboratorio', '🧪', 'Valores laboratoriais'], ['#/conversores', '🔄', 'Conversores de unidades'], ['#/cid', '📖', 'CID-10']]],
       ['cuid', '📑', 'Protocolos e cuidado', [['#/protocolos', '📑', 'Protocolos'], ['#/pops', '📘', 'POPs de enfermagem'], ['#/processo-enfermagem', '🧾', 'Processo de Enfermagem']].concat(MOD.MODULOS.map(function (m) { return ['#/modulo/' + m.id, m.icon, m.nome]; }))],
       ['ciencia', '📚', 'Conhecimento técnico-científico', [['#/ciencia', '📚', 'Base científica (' + window.Ciencia.TEMAS.length + ' temas)'], ['#/ciencia/formulas', '🧮', 'Fórmulas interativas'], ['#/ciencia/glossario', '🔤', 'Glossário de siglas'], ['#/ciencia/trilhas', '🧭', 'Trilhas de estudo'], ['#/ciencia/caderno', '📝', 'Meu caderno']].concat(window.Ciencia.TEMAS.map(function (t) { return ['#/ciencia/tema/' + t.id, t.icon, t.nome]; }))],
-      ['plant', '🩺', 'Plantão', [['#/perfil', '🧭', 'Por profissão'], ['#/turno', '🩺', 'Painel do plantão'], ['#/plantao', '🗓️', 'Agenda de medicações'], ['#/sbar', '📝', 'Passagem de plantão (SBAR)'], ['#/atender', '🏠', 'Atendimento / administração'], ['#/maletas', '🧰', 'Minhas maletas']]],
+      ['plant', '🩺', 'Plantão', [['#/perfil', '🧭', 'Por profissão'], ['#/turno', '🩺', 'Painel do plantão'], ['#/plantao', '🗓️', 'Agenda de medicações'], ['#/minha-escala', '📅', 'Minha escala de plantões'], ['#/sbar', '📝', 'Passagem de plantão (SBAR)'], ['#/atender', '🏠', 'Atendimento / administração'], ['#/maletas', '🧰', 'Minhas maletas']]],
       ['app', '⚙️', 'Personalizar e app', [['#/favoritos', '★', 'Meus favoritos'], ['#/botao-emergencia', '🎛️', 'Personalizar botão de emergência'], ['#/instituicao', '🏥', 'Protocolos da instituição'], ['#/conteudo', '🛡️', 'Conteúdo, revisão e fontes'],
         ['#/ferramentas', '🛠️', 'Ferramentas'], ['#/sobre', 'ⓘ', 'Sobre, backup e dados']]]
     ];
@@ -7008,7 +7211,7 @@
     window.scrollTo(0, 0);
     pararPCRTimers();
     tpRerender = null; tpTexto = ''; rxAtual = null; document.body.classList.remove('rc-imprimir'); if (ROTAS_DOC.indexOf(parts[0]) < 0) { rxPacTransito = ''; rxAtTransito = null; }
-    var rk = { protocolo: 'prot:' + parts[1], sri: 'view:sri', hipodermoclise: 'view:hipo', calc: 'calc:' + parts[1], droga: 'droga:' + parts[1], escala: 'escala:' + parts[1], pcr: 'view:pcr', 'emergencia-ped': 'view:emergped', compatibilidade: 'view:compat', infusao: 'view:infusao', modulo: 'mod:' + parts[1], scanner: 'view:scanner', classes: 'view:classes', plantao: 'view:plantao', sbar: 'view:sbar', antimicrobianos: 'view:antimicrobianos', pop: 'pop:' + parts[1], 'processo-enfermagem': 'view:pe', laboratorio: 'view:lab', ecg: 'view:ecg', ventilador: 'view:vent', 'assistente-vm': 'view:avm', codigo: 'cod:' + parts[1], choque: 'view:choque', cardioversao: 'view:cardioversao', prescricao: 'view:prescricao', exames: 'view:exames', atestado: 'view:atestado', 'historico-receitas': 'view:historico-receitas', 'ajuste-renal': 'view:ajuste-renal', 'alta-vigilancia': 'view:alta-vigilancia', gasometria: 'view:gaso', queimados: 'view:queim', monitor: 'view:monitor', treino: 'view:treino' }[parts[0]];
+    var rk = { protocolo: 'prot:' + parts[1], sri: 'view:sri', hipodermoclise: 'view:hipo', calc: 'calc:' + parts[1], droga: 'droga:' + parts[1], escala: 'escala:' + parts[1], pcr: 'view:pcr', 'emergencia-ped': 'view:emergped', compatibilidade: 'view:compat', infusao: 'view:infusao', modulo: 'mod:' + parts[1], scanner: 'view:scanner', classes: 'view:classes', plantao: 'view:plantao', sbar: 'view:sbar', antimicrobianos: 'view:antimicrobianos', pop: 'pop:' + parts[1], 'processo-enfermagem': 'view:pe', laboratorio: 'view:lab', ecg: 'view:ecg', ventilador: 'view:vent', 'assistente-vm': 'view:avm', codigo: 'cod:' + parts[1], choque: 'view:choque', cardioversao: 'view:cardioversao', conversores: 'view:conversores', cid: 'view:cid', 'minha-escala': 'view:minha-escala', prescricao: 'view:prescricao', exames: 'view:exames', atestado: 'view:atestado', 'historico-receitas': 'view:historico-receitas', 'ajuste-renal': 'view:ajuste-renal', 'alta-vigilancia': 'view:alta-vigilancia', gasometria: 'view:gaso', queimados: 'view:queim', monitor: 'view:monitor', treino: 'view:treino' }[parts[0]];
     if (rk && (parts[1] || rk.indexOf('view:') === 0)) addRecente(rk);
     var bloqueado = !window.Conta.liberado(location.hash || '#/');
     if (bloqueado) viewPaywall(parts[0]); else switch (parts[0]) {
@@ -7021,6 +7224,9 @@
       case 'perfil': viewPerfil(parts[1]); break;
       case 'choque': viewChoque(); break;
       case 'cardioversao': viewCardioversao(); break;
+      case 'conversores': viewConversores(parts[1]); break;
+      case 'cid': viewCID(parts[1], parts[2]); break;
+      case 'minha-escala': viewMinhaEscala(); break;
       case 'prescricao': viewPrescricao(); break;
       case 'receita': viewReceita(); break;
       case 'exames': viewExames(); break;

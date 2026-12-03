@@ -1867,3 +1867,65 @@ body { background: radial-gradient(900px 420px at 110% -10%, rgba(6, 182, 212, .
 .sb-sug .pill { font: inherit; font-size: .8rem; cursor: pointer; }
 .sb-docs { display: none; }
 .sb-pre { white-space: pre-wrap; font: inherit; font-size: 10.5pt; border-top: 1px solid #ccc; padding-top: 8px; margin: 8px 0; break-inside: avoid; }
+
+/* ---- início: faixa etária, abas e categorias ---- */
+.faixa { display: inline-flex; gap: 4px; padding: 4px; margin: 0 0 12px; border-radius: 999px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .16); }
+.faixa button { border: 0; border-radius: 999px; padding: 7px 14px; font: 600 .86rem Inter, system-ui, sans-serif; color: #cbd5e1; background: transparent; cursor: pointer; }
+.faixa button.on { background: #fff; color: var(--navy, #0f172a); box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
+.emerg-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.home-tabs { display: grid; grid-template-columns: 1fr 1fr; margin: 14px 0 4px; border-bottom: 1px solid var(--line); }
+.home-tabs button { border: 0; background: none; padding: 12px 6px; font: 700 .95rem Inter, system-ui, sans-serif; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; }
+.home-tabs button.on { color: var(--text); border-bottom-color: var(--primary); }
+.cat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 10px; }
+.cat-head h2 { margin: 0; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.vista { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--surface-2, rgba(127, 127, 127, .1)); }
+.vista button { border: 0; border-radius: 999px; padding: 6px 12px; font: 600 .8rem Inter, system-ui, sans-serif; color: var(--muted); background: transparent; cursor: pointer; }
+.vista button.on { background: var(--surface); color: var(--primary); box-shadow: var(--shadow); }
+.tiles.cats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.cats .tile { min-height: 0; padding: 12px 4px 10px; align-items: center; text-align: center; gap: 0; }
+.cats .tile::after { display: none; }
+.cats .tile-ic { margin: 0 0 6px; width: 46px; height: 46px; }
+.cats .tile b { font-size: .74rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.cats .tile small { display: none; }
+.tiles.cats.lista { grid-template-columns: 1fr; gap: 6px; }
+.cats.lista .tile { flex-direction: row; align-items: center; text-align: left; gap: 12px; padding: 10px 12px; }
+.cats.lista .tile-ic { margin: 0; width: 40px; height: 40px; flex: none; }
+.cats.lista .tile b { font-size: .95rem; }
+.cats.lista .tile small { display: block; margin-left: auto; text-align: right; }
+@media (min-width: 700px) { .tiles.cats { grid-template-columns: repeat(5, minmax(0, 1fr)); } .tiles.cats.lista { grid-template-columns: 1fr 1fr; } }
+
+/* ---- conversores ---- */
+.conv-g { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: thin; }
+.conv-g .pill { white-space: nowrap; flex: none; }
+.conv-g .pill.on { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+.conv-l { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.conv-l li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--primary-soft); }
+.conv-l b { font-size: 1.15rem; overflow-wrap: anywhere; }
+.conv-l span { color: var(--muted); font-size: .85rem; text-align: right; }
+
+/* ---- CID-10 ---- */
+.cid-l { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 6px; }
+.cid-i { width: 100%; display: grid; grid-template-columns: 62px 1fr; gap: 10px; align-items: start; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.cid-i b { color: var(--primary); }
+.cid-i small { display: block; color: var(--muted); font-size: .74rem; margin-top: 2px; }
+.cid-rom { font: 700 .8rem Inter, system-ui, sans-serif; }
+.cid-grp summary small { color: var(--muted); }
+
+/* ---- minha escala de plantões ---- */
+.jm-nav { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 2px; }
+.jm-nav b { font-size: 1.05rem; }
+.jm-nav .icon-btn { color: var(--text); background: var(--surface); border: 1px solid var(--line); }
+.jm-res { text-align: center; color: var(--muted); margin: 0 0 8px; }
+.jcal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.jw { text-align: center; font-size: .72rem; font-weight: 700; color: var(--muted); padding: 2px 0; }
+.jd { aspect-ratio: 1 / 1.05; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; padding: 0; cursor: pointer; }
+.jd.vazio { border: 0; background: none; cursor: default; }
+.jd b { font-size: .85rem; font-weight: 600; }
+.jd i, .jp-b i { font-style: normal; font: 800 .68rem Inter, system-ui, sans-serif; padding: 1px 5px; border-radius: 6px; color: #fff; background: var(--tc, #64748b); }
+.jd.hoje { outline: 2px solid var(--primary); outline-offset: -2px; }
+.jd[class*=" t-"] { background: color-mix(in srgb, var(--tc) 14%, var(--surface)); border-color: color-mix(in srgb, var(--tc) 40%, var(--line)); }
+.t-D { --tc: #d97706; } .t-N { --tc: #4338ca; } .t-I { --tc: #be123c; } .t-M { --tc: #0891b2; } .t-T { --tc: #15803d; }
+.jp { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; margin-bottom: 10px; }
+.jp-b { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 9px 10px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); color: var(--text); font: 600 .86rem Inter, system-ui, sans-serif; text-align: left; cursor: pointer; }
+.jp-b small { width: 100%; color: var(--muted); font-weight: 500; font-size: .72rem; }
+.jp-b.on { border-color: var(--primary); background: var(--primary-soft); }

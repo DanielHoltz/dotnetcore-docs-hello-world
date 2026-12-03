@@ -11,7 +11,7 @@ const path = require('path');
   const estoura = () => p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
 
   await p.goto(base + '#/'); await p.waitForTimeout(500);
-  await p.click('.pill[href="#/ciencia"]'); await p.waitForTimeout(500);
+  await p.click('.cats a[href="#/ciencia"]'); await p.waitForTimeout(500);
   ok('Abre a Base científica pela tela inicial, dentro da aba Protocolos', (await p.evaluate(() => location.hash)) === '#/ciencia' && /active/.test(await p.$eval('.tabbar a[href="#/protocolos"]', a => a.className)));
   ok('Lista os 36 temas', (await p.$$('.ci-card')).length >= 36);
   await shot('v16-ciencia');

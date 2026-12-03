@@ -14,7 +14,7 @@ const path = require('path');
   await shot('v11-splash');
   await p.waitForTimeout(1400);
   ok('Abertura some depois de montar a tela', !(await p.$('#splash')));
-  ok('Faixa de emergência na tela inicial', (await p.$$('.emerg-strip a')).length === 5);
+  ok('Faixa de emergência na tela inicial', (await p.$$('.emerg-strip a')).length === 6);
 
   await p.click('.tile >> nth=0'); await p.waitForTimeout(60);
   ok('QRS percorre a barra na troca de tela', await p.$eval('#rota-ecg', e => e.classList.contains('rodando')));
