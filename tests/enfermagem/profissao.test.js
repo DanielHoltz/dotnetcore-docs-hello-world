@@ -26,17 +26,22 @@ function confere(href) {
   if (sub) { assert.ok(ids[rota], 'sem validação para ' + href); assert.ok(ids[rota].has(sub), 'conteúdo inexistente: ' + href); }
 }
 
-test('cinco perfis com ids únicos e campos completos', () => {
-  assert.deepStrictEqual(PF.PERFIS.map(p => p.id), ['enfermeiro', 'tecnico', 'medico', 'farmaceutico', 'estudante']);
+test('quatro áreas com ids únicos e campos completos', () => {
+  assert.deepStrictEqual(PF.PERFIS.map(p => p.id), ['enfermagem', 'medicina', 'farmacia', 'estudante']);
   PF.PERFIS.forEach(p => {
     ['nome', 'curto', 'icon', 'cor', 'desc', 'sub', 'rotuloTexto'].forEach(k => assert.ok(p[k], p.id + ' sem ' + k));
     assert.strictEqual(p.qa.length, 4, p.id + ': 4 atalhos rápidos');
     assert.ok(p.grupos.length >= 4, p.id + ': ao menos 4 grupos');
     assert.ok(p.rotina.length >= 5 && p.legal.length >= 2, p.id);
   });
-  assert.strictEqual(PF.porId('medico').rotuloTexto, 'Prescrição sugerida');
-  assert.strictEqual(PF.porId('tecnico').rotuloTexto, 'Resumo do preparo e da administração');
+  assert.strictEqual(PF.porId('medicina').rotuloTexto, 'Prescrição sugerida');
+  assert.strictEqual(PF.porId('enfermagem').rotuloTexto, 'Resumo do preparo e da administração');
   assert.strictEqual(PF.porId('xyz'), null);
+  // perfis antigos por cargo viram a área
+  assert.strictEqual(PF.porId('enfermeiro').id, 'enfermagem');
+  assert.strictEqual(PF.porId('tecnico').id, 'enfermagem');
+  assert.strictEqual(PF.porId('medico').id, 'medicina');
+  assert.strictEqual(PF.porId('farmaceutico').id, 'farmacia');
   assert.ok(!PF.valido(null) && PF.valido('estudante'));
 });
 
@@ -56,7 +61,7 @@ test('trilhas, quiz e módulos recomendados existem', () => {
 });
 
 test('ordenar módulos, destaques e atalhos sem repetição', () => {
-  const ord = PF.ordenarModulos(MOD.MODULOS, 'medico');
+  const ord = PF.ordenarModulos(MOD.MODULOS, 'medicina');
   assert.strictEqual(ord[0].id, 'emergencia');
   assert.strictEqual(ord.length, MOD.MODULOS.length);
   assert.deepStrictEqual(PF.ordenarModulos(MOD.MODULOS, null).map(m => m.id), MOD.MODULOS.map(m => m.id));
