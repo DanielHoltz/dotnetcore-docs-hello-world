@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EnfCalc.Servidor;
 
-/// <summary>Conta de acesso ao EnfCalc. Senha guardada apenas como hash (ASP.NET Core Identity).</summary>
+/// <summary>Conta de acesso ao Plantonista. Senha guardada apenas como hash (ASP.NET Core Identity).</summary>
 public class Usuario : IdentityUser
 {
     public string Nome { get; set; } = "";
@@ -47,7 +47,7 @@ public class Parceiro
     public int Id { get; set; }
     /// <summary>Código público, em maiúsculas (ex.: JULIA10).</summary>
     public string Codigo { get; set; } = "";
-    /// <summary>Conta do EnfCalc do parceiro (ele vê o painel ao entrar).</summary>
+    /// <summary>Conta do Plantonista do parceiro (ele vê o painel ao entrar).</summary>
     public string UsuarioId { get; set; } = "";
     public string Nome { get; set; } = "";
     /// <summary>% sobre cada pagamento do indicado.</summary>

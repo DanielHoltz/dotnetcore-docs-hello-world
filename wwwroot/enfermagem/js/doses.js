@@ -1,5 +1,5 @@
 /*
- * EnfCalc — doses de referência, grupos, interações, alergias e antídotos
+ * Plantonista — doses de referência, grupos, interações, alergias e antídotos
  * usados no "modo atendimento" das maletas.
  *
  * ATENÇÃO: referência para apoio à conferência, NÃO substitui a prescrição.

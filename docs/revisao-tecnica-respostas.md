@@ -1,4 +1,4 @@
-# Revisão técnica do EnfCalc — respostas e correções
+# Revisão técnica do Plantonista — respostas e correções
 
 Revisão recebida sobre o commit `39e5642` (22 achados de software). Abaixo, o que foi feito em cada item e como verificar.
 Testes de unidade: `npm test` (agora roda todos os arquivos). Testes de navegador: `npm start` em um terminal e `npm run test:e2e` em outro.

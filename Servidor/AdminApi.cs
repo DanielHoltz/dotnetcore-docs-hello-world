@@ -93,7 +93,7 @@ public static class AdminApi
             if (p is null)
             {
                 var u = await um.FindByEmailAsync(RegrasAcesso.NormalizarEmail(r.Email));
-                if (u is null) return Erro("Não há conta com este e-mail. Peça ao parceiro para criar a conta no EnfCalc primeiro.");
+                if (u is null) return Erro("Não há conta com este e-mail. Peça ao parceiro para criar a conta no Plantonista primeiro.");
                 if (await db.Parceiros.AnyAsync(x => x.UsuarioId == u.Id)) return Erro("Esta conta já tem um código de parceiro.");
                 p = new Parceiro { Codigo = codigo, UsuarioId = u.Id, Nome = u.Nome };
                 db.Parceiros.Add(p);

@@ -1,5 +1,5 @@
 /*
- * EnfCalc — motor de cálculos (funções puras, sem DOM).
+ * Plantonista — motor de cálculos (funções puras, sem DOM).
  * Pode ser usado no navegador (window.Calc) e no Node (require) para testes.
  */
 (function (root) {

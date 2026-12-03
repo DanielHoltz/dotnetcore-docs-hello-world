@@ -1,5 +1,5 @@
 /*
- * EnfCalc — emergência: estimativas pediátricas (APLS/PALS) e apoio ao modo PCR (AHA).
+ * Plantonista — emergência: estimativas pediátricas (APLS/PALS) e apoio ao modo PCR (AHA).
  * Funções puras. Valores de referência — seguir o protocolo do serviço.
  */
 (function (root) {

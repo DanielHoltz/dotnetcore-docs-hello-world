@@ -1,5 +1,5 @@
 /*
- * EnfCalc — urgência, emergência e UTI: ventilação mecânica, gasometria, queimados, códigos de emergência e treino.
+ * Plantonista — urgência, emergência e UTI: ventilação mecânica, gasometria, queimados, códigos de emergência e treino.
  * Funções puras (testáveis no Node). Modelos simplificados para apoio e ensino; condutas seguem o protocolo da instituição.
  */
 (function (root) {

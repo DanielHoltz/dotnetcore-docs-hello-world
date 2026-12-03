@@ -1,5 +1,5 @@
-/* EnfCalc service worker — funciona offline (cache do app shell, atualização em segundo plano) */
-var CACHE = 'enfcalc-v54';
+/* Plantonista service worker — funciona offline (cache do app shell, atualização em segundo plano) */
+var CACHE = 'enfcalc-v55';
 // essenciais para o app abrir offline; cada arquivo é guardado individualmente (uma falha não impede a instalação)
 var ASSETS = [
   './', 'index.html', 'css/styles.css', 'js/calc.js', 'js/data.js', 'js/maletas.js', 'js/doses.js', 'js/paciente.js', 'js/revisoes.js', 'js/emergencia.js', 'js/bulario.js', 'js/bulario_extra.js', 'js/apresentacoes.js', 'js/protocolos.js', 'js/perfis.js', 'js/modulos.js', 'js/catalogo.js', 'js/antimicrobianos.js', 'js/uti.js', 'js/graficos.js', 'js/conteudo.js', 'js/editorial.js', 'js/ciencia.js', 'js/estudo.js', 'js/pratica.js', 'js/conservacao.js', 'js/simulacao.js', 'js/conta.js', 'js/loja.js', 'js/app.js', 'js/ui.js',
@@ -52,7 +52,7 @@ self.addEventListener('fetch', function (e) {
         return res;
       }).catch(function () {
         if (hit) return hit;
-        if (e.request.mode === 'navigate') return cache.match('index.html').then(function (idx) { return idx || new Response('<!doctype html><meta charset="utf-8"><title>EnfCalc offline</title><p style="font:16px system-ui;padding:24px">Sem conexão e o app ainda não foi guardado para uso offline. Conecte-se uma vez e abra o EnfCalc novamente.</p>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }); });
+        if (e.request.mode === 'navigate') return cache.match('index.html').then(function (idx) { return idx || new Response('<!doctype html><meta charset="utf-8"><title>Plantonista offline</title><p style="font:16px system-ui;padding:24px">Sem conexão e o app ainda não foi guardado para uso offline. Conecte-se uma vez e abra o Plantonista novamente.</p>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }); });
         return new Response('', { status: 504, statusText: 'Offline' });
       });
       return hit || net;

@@ -1,6 +1,6 @@
-# EnfCalc — Calculadora de Enfermagem
+# Plantonista — apoio ao plantão (cálculos, medicamentos, protocolos e estudo)
 
-App para profissionais de enfermagem (PWA: funciona offline e instala na tela inicial do celular), em `wwwroot/enfermagem/`. A raiz do site redireciona para ele.
+App de apoio ao plantão para profissionais de saúde, com foco na enfermagem (PWA: funciona offline e instala na tela inicial do celular), em `wwwroot/enfermagem/`. A raiz do site redireciona para ele.
 
 ## Funcionalidades
 

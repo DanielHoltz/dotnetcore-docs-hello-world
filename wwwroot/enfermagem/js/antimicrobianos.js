@@ -1,5 +1,5 @@
 /*
- * EnfCalc — guia de antimicrobianos por perfil de resistência (texto próprio).
+ * Plantonista — guia de antimicrobianos por perfil de resistência (texto próprio).
  * Base: IDSA Guidance on the Treatment of Antimicrobial-Resistant Gram-Negative Infections (2024),
  * IDSA MRSA (2011), IDSA/SHEA C. difficile (2021), Anvisa (prevenção de IRAS), BrCAST.
  * Uso: apoio à equipe de enfermagem para entender o antibiograma, as precauções e a administração.

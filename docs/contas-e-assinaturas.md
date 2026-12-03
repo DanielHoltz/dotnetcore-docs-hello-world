@@ -1,4 +1,4 @@
-# Contas e assinaturas do EnfCalc
+# Contas e assinaturas do Plantonista
 
 Este guia explica como o login e as assinaturas funcionam e o que configurar para começar a vender.
 
@@ -74,7 +74,7 @@ curl -X POST https://SEU-DOMINIO/api/admin/importar \
   --data-binary @clientes.csv
 ```
 
-A resposta informa quantos foram importados e quais linhas têm erro. Depois, avise os clientes para criarem a conta no EnfCalc com o e-mail da compra.
+A resposta informa quantos foram importados e quais linhas têm erro. Depois, avise os clientes para criarem a conta no Plantonista com o e-mail da compra.
 
 > **Eduzz:** por enquanto, só por importação de planilha. O webhook automático pode ser adicionado no mesmo padrão dos outros.
 
@@ -87,7 +87,7 @@ A resposta informa quantos foram importados e quais linhas têm erro. Depois, av
 
 ## LGPD
 
-- **Dados guardados:** nome, e-mail, data do aceite dos termos e status da assinatura. O CPF é enviado ao Asaas na assinatura direta e não fica no banco do EnfCalc.
+- **Dados guardados:** nome, e-mail, data do aceite dos termos e status da assinatura. O CPF é enviado ao Asaas na assinatura direta e não fica no banco do Plantonista.
 - **Exclusão:** o titular exclui a própria conta em "Minha conta" (exige a senha).
 - **Antes de abrir as vendas:**
   - publicar a política de privacidade e os termos de uso definitivos;

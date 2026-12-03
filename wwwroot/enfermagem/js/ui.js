@@ -1,5 +1,5 @@
 /*
- * EnfCalc — camada de interação: toque com ondulação e vibração leve, transições entre telas,
+ * Plantonista — camada de interação: toque com ondulação e vibração leve, transições entre telas,
  * entrada escalonada dos cartões, contadores animados, swipe entre abas, tema claro/escuro,
  * relógio, status offline e atalhos de teclado. Não altera dados; só a experiência.
  */

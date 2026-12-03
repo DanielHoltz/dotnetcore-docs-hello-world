@@ -78,14 +78,14 @@ O app nativo mostra:
 ## Passo a passo
 
 ### 1. RevenueCat (gratuito até um faturamento mensal; confira os planos no site)
-1. Crie o projeto **EnfCalc** e adicione os dois apps:
-   - Android: pacote `br.com.enfcalc.app`;
-   - iOS: bundle `br.com.enfcalc.app`.
+1. Crie o projeto **Plantonista** e adicione os dois apps:
+   - Android: pacote `br.com.plantonista.app`;
+   - iOS: bundle `br.com.plantonista.app`.
    - Troque o id em `app-nativo/capacitor.config.json` se quiser outro. Ele não muda depois de publicado.
 2. Crie o **entitlement** `premium`.
 3. Cadastre os produtos (iguais aos das lojas, passo 2) e ligue-os ao `premium`:
-   - `enfcalc_premium_mensal`;
-   - `enfcalc_premium_anual`.
+   - `plantonista_premium_mensal`;
+   - `plantonista_premium_anual`.
 4. Crie uma **offering** padrão com os pacotes Mensal e Anual.
 5. Configure o **webhook**:
    - URL: `https://SEU-DOMINIO/api/webhooks/revenuecat`;
@@ -101,7 +101,7 @@ O app nativo mostra:
 ### 2. Lojas
 **Google Play Console** (conta de organização, taxa única):
 1. Crie o app.
-2. Em **Monetização → Assinaturas**, crie `enfcalc_premium_mensal` e `enfcalc_premium_anual`.
+2. Em **Monetização → Assinaturas**, crie `plantonista_premium_mensal` e `plantonista_premium_anual`.
 3. Crie uma *service account* e conecte no RevenueCat. O RevenueCat explica o passo a passo.
 4. Use a faixa de **teste interno** e os testadores de licença.
 

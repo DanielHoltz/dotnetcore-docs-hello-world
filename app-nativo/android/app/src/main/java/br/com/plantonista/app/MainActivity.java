@@ -1,4 +1,4 @@
-package br.com.enfcalc.app;
+package br.com.plantonista.app;
 
 import com.getcapacitor.BridgeActivity;
 

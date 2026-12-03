@@ -1,5 +1,5 @@
 /*
- * EnfCalc — bulário ampliado: fichas RESUMIDAS (texto próprio, de referência).
+ * Plantonista — bulário ampliado: fichas RESUMIDAS (texto próprio, de referência).
  * Sem cálculo de dose por paciente; quando há "ap", a ficha permite calcular o volume a aspirar.
  * Conferir sempre a bula oficial (Anvisa), a prescrição e o protocolo institucional.
  * Campos: id, nome, classe, cat, via, apres, ind, enf, alerta?, hv? (alta vigilância), ap? [[rótulo, qtd, unidade, mL]]

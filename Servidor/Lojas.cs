@@ -9,7 +9,7 @@ namespace EnfCalc.Servidor;
 /// <summary>
 /// Assinaturas feitas dentro dos apps da Google Play e da App Store, via RevenueCat
 /// (valida os recibos das duas lojas e avisa o servidor por webhook).
-/// O app configura o RevenueCat com o id da conta do EnfCalc (app_user_id = Usuario.Id).
+/// O app configura o RevenueCat com o id da conta do Plantonista (app_user_id = Usuario.Id).
 /// </summary>
 public static class RevenueCat
 {

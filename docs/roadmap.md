@@ -1,4 +1,4 @@
-# EnfCalc — roadmap para ser referência no mercado
+# Plantonista — roadmap para ser referência no mercado
 
 Situação em 18/11/2026 (conteúdo v2026.11.2). Legenda: ✅ feito no app · 🧱 estrutura pronta, falta ação humana · ⏳ pendente.
 

@@ -51,7 +51,7 @@ public class AsaasCliente
         {
             ["customer"] = clienteId, ["billingType"] = forma, ["cycle"] = "MONTHLY", ["value"] = valor,
             ["nextDueDate"] = DateTime.UtcNow.ToString("yyyy-MM-dd"),
-            ["description"] = _cfg["Assinatura:Descricao"] ?? "EnfCalc Premium — assinatura mensal"
+            ["description"] = _cfg["Assinatura:Descricao"] ?? "Plantonista Premium — assinatura mensal"
         };
         if (!string.IsNullOrEmpty(walletParceiro) && percentualParceiro > 0)
             corpo["split"] = new[] { new { walletId = walletParceiro, percentualValue = percentualParceiro } };

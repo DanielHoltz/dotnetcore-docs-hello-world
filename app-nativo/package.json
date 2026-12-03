@@ -1,8 +1,8 @@
 {
-  "name": "enfcalc-app-nativo",
+  "name": "plantonista-app-nativo",
   "private": true,
   "version": "1.0.0",
-  "description": "Apps do EnfCalc para Google Play e App Store (Capacitor) com assinatura pela loja (RevenueCat).",
+  "description": "Apps do Plantonista para Google Play e App Store (Capacitor) com assinatura pela loja (RevenueCat).",
   "scripts": {
     "preparar": "node preparar.js",
     "android": "node preparar.js && npx cap sync android && npx cap open android",

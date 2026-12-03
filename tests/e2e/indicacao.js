@@ -27,7 +27,7 @@ const path = require('path');
   // administrador
   const adm = await contexto(1280);
   await adm.goto(base + '#/'); await adm.waitForTimeout(800);
-  const r0 = await cadastrar(adm, 'Dono EnfCalc', 'dono@e2e.com');
+  const r0 = await cadastrar(adm, 'Dono Plantonista', 'dono@e2e.com');
   if (!r0.ok()) { await adm.request.post(origem + '/api/conta/entrar', { headers: { 'X-EnfCalc': '1' }, data: { email: 'dono@e2e.com', senha: 'senhaforte1' } }); await adm.reload(); await adm.waitForTimeout(800); }
   await adm.goto(base + '#/conta'); await adm.waitForTimeout(1200);
   ok('Minha conta mostra Administração', /Administração/.test(await adm.textContent('#app')));

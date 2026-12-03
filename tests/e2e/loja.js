@@ -16,8 +16,8 @@ const path = require('path');
         logIn: async (o) => { window.__rc = o.appUserID; },
         logOut: async () => {},
         getOfferings: async () => ({ current: { availablePackages: [
-          { identifier: '$rc_monthly', packageType: 'MONTHLY', product: { title: 'EnfCalc Premium mensal', description: '', priceString: 'R$ 29,90' } },
-          { identifier: '$rc_annual', packageType: 'ANNUAL', product: { title: 'EnfCalc Premium anual', description: '', priceString: 'R$ 249,90' } }] } }),
+          { identifier: '$rc_monthly', packageType: 'MONTHLY', product: { title: 'Plantonista Premium mensal', description: '', priceString: 'R$ 29,90' } },
+          { identifier: '$rc_annual', packageType: 'ANNUAL', product: { title: 'Plantonista Premium anual', description: '', priceString: 'R$ 249,90' } }] } }),
         purchasePackage: async () => {
           if (canc) { const e = new Error('Purchase was cancelled.'); e.code = '1'; e.userCancelled = true; throw e; }
           await fetch('/api/webhooks/revenuecat', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer rc-e2e' },

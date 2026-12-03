@@ -1,4 +1,4 @@
-/* EnfCalc — interface (SPA com rotas por hash) */
+/* Plantonista — interface (SPA com rotas por hash) */
 (function () {
   'use strict';
 
@@ -761,7 +761,7 @@
   function setHeader(title, back) {
     $title.textContent = title;
     $back.hidden = !back;
-    document.title = title === 'EnfCalc' ? 'EnfCalc — Enfermagem: prática, informação e estudo' : title + ' · EnfCalc';
+    document.title = title === 'Plantonista' ? 'Plantonista — cálculos, medicamentos, protocolos e estudo para o plantão' : title + ' · Plantonista';
     var anun = document.getElementById('sr-rota'); if (anun && anun.textContent !== title) anun.textContent = title;
     var pcrSt = store.get('pcr', null), pb = document.getElementById('pcr-btn');
     if (pb) pb.classList.toggle('on', !!(pcrSt && pcrSt.inicio && !pcrSt.fim));
@@ -1068,7 +1068,7 @@
   }
 
   function viewHome() {
-    setHeader('EnfCalc', false);
+    setHeader('Plantonista', false);
     var entries = allEntries();
     var f = favs();
     var mapaH = {}; entries.forEach(function (e) { if (!mapaH[e.key]) mapaH[e.key] = e; });
@@ -1078,7 +1078,7 @@
     $app.innerHTML =
       '<section class="home-hero"><svg class="ecg" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 H170 l10 -4 l8 4 H220 l8 -26 l10 48 l9 -30 l6 8 H330 l12 -6 l10 6 H600"/></svg>' +
         '<div class="hh-top"><span id="hh-status" class="hh-status on" role="status" aria-live="polite">Online</span>' + contaChip() + '<span class="hh-clock" id="hh-clock">--:--</span></div>' +
-        (loadInst() ? '<p class="hh-inst">🏥 ' + esc(loadInst().nome) + '</p>' : '') + '<p class="hh-data">' + esc(hoje) + '</p><h2 class="hh-t">' + saudacao() + '! O que você precisa agora?</h2><p class="hh-sub">Prática, informação e estudo em enfermagem — em um só lugar.</p>' +
+        (loadInst() ? '<p class="hh-inst">🏥 ' + esc(loadInst().nome) + '</p>' : '') + '<p class="hh-data">' + esc(hoje) + '</p><h2 class="hh-t">' + saudacao() + '! O que você precisa agora?</h2><p class="hh-sub">Cálculos, medicamentos, protocolos e estudo para o seu plantão — em um só lugar.</p>' +
         '<button type="button" class="hh-search" id="hh-search"><span>🔍</span><span class="hh-ph">Medicamento, nome comercial, cálculo, protocolo…</span><kbd>/</kbd></button>' +
         (function () { var cs = store.get('codigos', {}); return '<div class="emerg-strip" aria-label="Emergência">' + [['#/pcr', '🚨', 'PCR', 'pcr'], ['#/codigo/sepse', '🦠', 'Sepse', 'sepse'], ['#/codigo/avc', '🧠', 'AVC', 'avc'], ['#/codigo/iam', '❤️', 'IAM', 'iam'], ['#/codigo/trauma', '🚑', 'Trauma', 'trauma']].map(function (x) {
           var at = x[3] === 'pcr' ? (function () { var p = store.get('pcr', null); return p && p.inicio && !p.fim; })() : (cs[x[3]] && cs[x[3]].inicio && !cs[x[3]].fim);
@@ -1087,7 +1087,7 @@
       '<div id="search-res"></div>' +
       '<div id="home-main" class="home-grid"><div class="home-col">' +
       '<div class="qa">' + qa('#/pcr', '🚨', 'PCR', 'qa-red') + qa('#/maleta/lib/atender', '👤', 'Atender') + qa('#/codigos', '⏱️', 'Códigos', 'qa-red') + qa('#/uti', '🫁', 'UTI') + '</div>' +
-      secT('Explore o EnfCalc') + homePilares(nDrog) +
+      secT('Explore o Plantonista') + homePilares(nDrog) +
       secT('Meu plantão', '<a class="sec-a" href="#/turno">Ver tudo ›</a>') + painelTurno() +
       secT('Consultar') +
       '<div class="tiles">' +
@@ -1193,11 +1193,11 @@
     var ctx = b.getAttribute('data-reportar');
     ask({ titulo: 'Reportar erro', msg: 'Descreva o problema (sem dados de paciente). O relato inclui a tela e a versão do conteúdo.', input: true, ph: 'Ex.: diluição diferente da bula, dose errada, texto confuso', ok: 'Gerar relato' }).then(function (t) {
       if (t == null) return;
-      var txt = 'Relato de erro — EnfCalc\nConteúdo: ' + ctx + '\nTela: ' + location.hash + '\nVersão do conteúdo: ' + ED.versao + ' (' + ED.data + ')\nData: ' + new Date().toLocaleString('pt-BR') +
+      var txt = 'Relato de erro — Plantonista\nConteúdo: ' + ctx + '\nTela: ' + location.hash + '\nVersão do conteúdo: ' + ED.versao + ' (' + ED.data + ')\nData: ' + new Date().toLocaleString('pt-BR') +
         '\n\nDescrição: ' + (t.trim() || '(sem descrição)') + '\n\nNavegador: ' + navigator.userAgent;
-      if (ED.contato && /@/.test(ED.contato)) location.href = 'mailto:' + ED.contato + '?subject=' + encodeURIComponent('Erro no EnfCalc — ' + ctx) + '&body=' + encodeURIComponent(txt);
+      if (ED.contato && /@/.test(ED.contato)) location.href = 'mailto:' + ED.contato + '?subject=' + encodeURIComponent('Erro no Plantonista — ' + ctx) + '&body=' + encodeURIComponent(txt);
       else if (ED.contato) { window.open(ED.contato, '_blank', 'noopener'); copiarTexto(txt); }
-      else compartilharTexto(txt, 'Relato de erro — EnfCalc');
+      else compartilharTexto(txt, 'Relato de erro — Plantonista');
     });
   });
 
@@ -1232,7 +1232,7 @@
       '<div class="sec"><h3>🧰 Material</h3><ul class="checks">' + p.material.map(function (m, i) { return '<li><label><input type="checkbox"> ' + esc(m) + '</label></li>'; }).join('') + '</ul></div>' +
       '<div class="sec"><h3>👣 Passo a passo</h3><ol class="steps">' + p.passos.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div>' +
       '<div class="sec alerta-sec"><h3>⚠️ Cuidados</h3><ul class="pcr-list">' + p.cuidados.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div>' +
-      '<p class="note">Fonte: ' + esc(p.fonte) + ' Texto resumido próprio do EnfCalc.</p><div class="ref-btns">' + reportarHtml('POP: ' + p.nome) + '</div>';
+      '<p class="note">Fonte: ' + esc(p.fonte) + ' Texto resumido próprio do Plantonista.</p><div class="ref-btns">' + reportarHtml('POP: ' + p.nome) + '</div>';
   }
 
   // ---- Processo de Enfermagem (Resolução COFEN 736/2024) ----
@@ -1327,7 +1327,7 @@
       rd.onload = function () {
         try {
           var d = JSON.parse(rd.result);
-          if (d.formato !== 'enfcalc-instituicao-1' || !d.nome) throw new Error('Arquivo não é um pacote institucional do EnfCalc.');
+          if (d.formato !== 'enfcalc-instituicao-1' || !d.nome) throw new Error('Arquivo não é um pacote institucional do Plantonista.');
           var limpo = { formato: d.formato, nome: String(d.nome).slice(0, 120), versao: String(d.versao || '').slice(0, 40), responsavel: String(d.responsavel || '').slice(0, 120),
             contatos: (d.contatos || []).slice(0, 30).map(function (c) { return [String(c[0]).slice(0, 60), String(c[1]).slice(0, 80)]; }),
             protocolos: (d.protocolos || []).slice(0, 100).map(function (p) { return { titulo: String(p.titulo).slice(0, 140), texto: String(p.texto || '').slice(0, 20000) }; }), medicamentos: {} };
@@ -1367,12 +1367,12 @@
       '<p class="note">"Conferidas" = posologia conferida automaticamente com bula FDA/DailyMed ou Manual MSD (ver <a href="#/conferencia">relatório</a>). Não substitui a revisão de profissional habilitado nem a bula brasileira.</p>' +
       '<h3 class="sub-h">📝 Como o conteúdo é revisado</h3><ol class="steps">' + ED.processo.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ol>' +
       '<h3 class="sub-h">🗂️ Histórico de versões</h3>' + ED.historico.map(function (h) { return '<div class="lab-r"><span>v' + esc(h[1]) + ' · ' + esc(fmtData(h[0])) + '</span><b>' + esc(h[2]) + '</b></div>'; }).join('') +
-      '<h3 class="sub-h">🔒 Privacidade (LGPD)</h3><div class="sec"><p>O EnfCalc <b>não tem servidor nem coleta dados</b>: paciente, registros, agenda, avaliações e maletas ficam só neste aparelho e só saem se você copiar, compartilhar ou exportar. Não há cadastro, rastreamento nem anúncios. Use identificação mínima (ex.: número do leito) e apague os dados ao fim do plantão em <a href="#/sobre">Sobre</a>.</p></div>' +
+      '<h3 class="sub-h">🔒 Privacidade (LGPD)</h3><div class="sec"><p>O Plantonista <b>não tem servidor nem coleta dados</b>: paciente, registros, agenda, avaliações e maletas ficam só neste aparelho e só saem se você copiar, compartilhar ou exportar. Não há cadastro, rastreamento nem anúncios. Use identificação mínima (ex.: número do leito) e apague os dados ao fim do plantão em <a href="#/sobre">Sobre</a>.</p></div>' +
       '<h3 class="sub-h">⚖️ Natureza do aplicativo</h3><div class="sec"><p>Ferramenta de <b>apoio e consulta</b> para profissionais de saúde. Não substitui prescrição, bula, protocolo institucional nem julgamento clínico. O enquadramento regulatório (Anvisa — software como dispositivo médico) está em avaliação.</p></div>' +
       '<h3 class="sub-h">🧯 Erros técnicos registrados neste aparelho</h3>' + (erros.length ? '<div class="sec">' + erros.slice(0, 10).map(function (e) { return '<p class="note">' + esc(new Date(e.t).toLocaleString('pt-BR') + ' · ' + e.r + ' · ' + e.m) + '</p>'; }).join('') + '<button class="btn sm ghost" id="err-copy" type="button">📋 Copiar para enviar ao suporte</button></div>' : '<p class="note">Nenhum erro técnico registrado. 👍</p>') +
       '<div class="ref-btns">' + reportarHtml('Geral') + '</div>';
     var ec = document.getElementById('err-copy');
-    if (ec) ec.onclick = function () { copiarTexto('Erros técnicos EnfCalc v' + ED.versao + '\n' + erros.map(function (e) { return e.t + ' ' + e.r + ' ' + e.m; }).join('\n')); };
+    if (ec) ec.onclick = function () { copiarTexto('Erros técnicos Plantonista v' + ED.versao + '\n' + erros.map(function (e) { return e.t + ' ' + e.r + ' ' + e.m; }).join('\n')); };
   }
 
   // =================== Urgência, emergência e UTI: ventilador, códigos, gasometria, queimados, monitor e treino ===================
@@ -1509,7 +1509,7 @@
     document.getElementById('cod-copy').onclick = function () {
       var txt = C0.nome.toUpperCase() + ' — ' + new Date(s.inicio).toLocaleDateString('pt-BR') + '\nHora zero: ' + hhmmT(s.inicio) + (s.uvb ? ' · Último momento visto bem: ' + hhmmT(s.uvb) : '') + (s.fim ? ' · Encerrado: ' + hhmmT(s.fim) : '') + '\n' +
         C0.passos.map(function (p) { var f = s.feitos[p[0]]; return '- ' + p[1] + ': ' + (f != null ? hhmmT(f) + ' (' + Math.round(min(f)) + ' min' + (p[2] != null ? (min(f) <= p[2] ? ', dentro da meta' : ', FORA da meta de ' + p[2] + ' min') : '') + ')' : 'não registrado'); }).join('\n') +
-        '\n\nRegistro de apoio gerado pelo EnfCalc; transcrever para o prontuário.';
+        '\n\nRegistro de apoio gerado pelo Plantonista; transcrever para o prontuário.';
       copiarTexto(txt);
     };
     var fim = document.getElementById('cod-fim'); if (fim) fim.onclick = function () { s.fim = Date.now(); salvar(); limparTimersView(); viewCodigo(id); };
@@ -1706,7 +1706,7 @@
   function viewPaywall(area) {
     setHeader('Conteúdo premium', true);
     var c = CT_.conta(), nomeArea = { ciencia: 'A Base técnico-científica', simuladores: 'A Simulação e treino', sim: 'A Simulação e treino', ventilador: 'O simulador de ventilação', monitor: 'O simulador de monitor', treino: 'O treino', droga: 'A ficha completa do medicamento', calc: 'Esta calculadora', escala: 'Esta escala', protocolo: 'Este protocolo', infusao: 'A infusão contínua', uti: 'A área de UTI', sri: 'A sequência rápida de intubação', aplicacao: 'A aplicação de medicamentos', pop: 'Este POP', turno: 'O painel do plantão', plantao: 'A agenda do plantão', sbar: 'A passagem de plantão', 'assistente-vm': 'O assistente de ventilação' }[area] || 'Esta área';
-    $app.innerHTML = '<section class="pw"><div class="pw-ic">🔒</div><span class="ci-tag">EnfCalc PREMIUM</span><h2>' + esc(nomeArea) + ' é do plano Premium</h2>' +
+    $app.innerHTML = '<section class="pw"><div class="pw-ic">🔒</div><span class="ci-tag">Plantonista PREMIUM</span><h2>' + esc(nomeArea) + ' é do plano Premium</h2>' +
       '<ul class="pw-lista">' + CT_.BENEFICIOS.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' +
       (c ? '<a class="btn pw-cta" href="#/conta/assinar">⭐ Assinar agora</a>' : '<a class="btn pw-cta" href="#/conta/criar">Criar conta e assinar</a><a class="btn ghost" href="#/conta/entrar">Já tenho conta — entrar</a>') +
       (LJ.nativo() ? '' : '<p class="pw-nota">Comprou na <b>Hotmart, Kiwify ou Eduzz</b>? Crie a conta com o <b>mesmo e-mail da compra</b>: o acesso é liberado automaticamente.</p>') + '</section>' +
@@ -1718,7 +1718,7 @@
     function q(k) { var m = new RegExp('(?:^|&)' + k + '=([^&]*)').exec(qs); return m ? decodeURIComponent(m[1]) : ''; }
     if (CT_.modoDemo()) {
       setHeader('Conta', true);
-      $app.innerHTML = '<div class="sec"><h3>Versão de demonstração</h3><p>Contas e assinaturas funcionam na versão oficial do EnfCalc (com servidor). Nesta versão de demonstração todo o conteúdo está liberado.</p></div>';
+      $app.innerHTML = '<div class="sec"><h3>Versão de demonstração</h3><p>Contas e assinaturas funcionam na versão oficial do Plantonista (com servidor). Nesta versão de demonstração todo o conteúdo está liberado.</p></div>';
       return;
     }
     var c = CT_.conta();
@@ -1821,7 +1821,7 @@
   // assinatura dentro do app (Google Play / App Store): as lojas exigem a compra pelo próprio sistema delas
   function viewAssinarLoja() {
     var c = CT_.conta() || {}, loja = LJ.nomeLoja();
-    $app.innerHTML = '<section class="pw"><div class="pw-ic">⭐</div><span class="ci-tag">EnfCalc PREMIUM</span><h2>Assine o Premium</h2><ul class="pw-lista">' + CT_.BENEFICIOS.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' +
+    $app.innerHTML = '<section class="pw"><div class="pw-ic">⭐</div><span class="ci-tag">Plantonista PREMIUM</span><h2>Assine o Premium</h2><ul class="pw-lista">' + CT_.BENEFICIOS.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' +
       '<div id="lj-prod" class="lj-prod"><p class="pw-nota">Carregando os planos da ' + esc(loja) + '…</p></div>' +
       '<button type="button" class="btn ghost" id="lj-rest">Restaurar compras</button>' +
       '<p class="pw-nota lj-legal">Assinatura com renovação automática, cobrada na sua conta da ' + esc(loja) + ' ao confirmar a compra. Renova sozinha, a menos que seja cancelada até 24 horas antes do fim do período. Gerencie ou cancele nas configurações da ' + esc(loja) + '. <a href="#/sobre">Termos de uso e política de privacidade</a>.</p></section><div id="ct-msg" aria-live="polite"></div>';
@@ -1851,7 +1851,7 @@
     if (LJ.nativo()) return viewAssinarLoja();
     var s = CT_.servidor() || {}, c = CT_.conta() || {}, preco = s.precoMensal ? brl(s.precoMensal) : '';
     var comDesc = s.precoMensal && c.desconto > 0 ? brl(Math.round(s.precoMensal * (100 - c.desconto)) / 100) : '';
-    $app.innerHTML = '<section class="pw"><div class="pw-ic">⭐</div><span class="ci-tag">EnfCalc PREMIUM</span><h2>' + (comDesc ? '<s class="pw-de">' + preco + '</s> ' + comDesc + ' por mês' : preco ? preco + ' por mês' : 'Assinatura mensal') + '</h2>' +
+    $app.innerHTML = '<section class="pw"><div class="pw-ic">⭐</div><span class="ci-tag">Plantonista PREMIUM</span><h2>' + (comDesc ? '<s class="pw-de">' + preco + '</s> ' + comDesc + ' por mês' : preco ? preco + ' por mês' : 'Assinatura mensal') + '</h2>' +
       (comDesc ? '<p class="pw-nota">Desconto de ' + esc(fmt(c.desconto, 0)) + '% pelo código ' + esc(c.indicacao) + '</p>' : '') + '<ul class="pw-lista">' + CT_.BENEFICIOS.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul></section>' +
       (s.assinaturaDireta ? '<div class="ct-box"><h3>Pagar aqui (Pix, cartão ou boleto)</h3><form id="ct-f" class="form" onsubmit="return false">' +
           campo('ct-cpf', 'CPF (para emitir a cobrança)', 'text', 'inputmode="numeric" autocomplete="off" maxlength="14"') +
@@ -1899,7 +1899,7 @@
   function linkIndicacao(codigo) { return location.origin + location.pathname + '?ref=' + encodeURIComponent(codigo); }
   function exigeServidor(titulo) {
     setHeader(titulo, true);
-    if (CT_.modoDemo()) { $app.innerHTML = '<div class="sec"><h3>Versão de demonstração</h3><p>Esta área funciona na versão oficial do EnfCalc (com servidor de contas).</p></div>'; return false; }
+    if (CT_.modoDemo()) { $app.innerHTML = '<div class="sec"><h3>Versão de demonstração</h3><p>Esta área funciona na versão oficial do Plantonista (com servidor de contas).</p></div>'; return false; }
     if (!CT_.conta()) { store.set('contaDepois', location.hash); viewEntrar('entrar'); return false; }
     return true;
   }
@@ -1936,16 +1936,16 @@
     CT_.api('parceiro').then(function (r) {
       if (!aindaEm('#/indicacao')) return;
       if (!r.ok) {
-        $app.innerHTML = '<section class="pw"><div class="pw-ic">🤝</div><span class="ci-tag">PROGRAMA DE INDICAÇÃO</span><h2>Indique o EnfCalc e ganhe por assinatura</h2>' +
+        $app.innerHTML = '<section class="pw"><div class="pw-ic">🤝</div><span class="ci-tag">PROGRAMA DE INDICAÇÃO</span><h2>Indique o Plantonista e ganhe por assinatura</h2>' +
           '<ul class="pw-lista"><li>Você recebe um código personalizado e um link para divulgar.</li><li>Quem assina pelo seu código ganha desconto.</li><li>Você ganha um percentual de cada mensalidade paga.</li></ul>' +
-          '<p class="pw-nota">' + esc(r.status === 404 ? 'Sua conta ainda não participa. Fale com a equipe do EnfCalc para receber o seu código.' : CT_.erroDe(r)) + '</p></section>';
+          '<p class="pw-nota">' + esc(r.status === 404 ? 'Sua conta ainda não participa. Fale com a equipe do Plantonista para receber o seu código.' : CT_.erroDe(r)) + '</p></section>';
         return;
       }
       var p = r.json, link = linkIndicacao(p.codigo), s = p.saldo;
-      var txtZap = 'Uso o EnfCalc no plantão: calculadoras, bulário, protocolos e simulação. Com o meu código ' + p.codigo + (p.desconto > 0 ? ' você ganha ' + fmt(p.desconto, 0) + '% de desconto' : '') + ': ' + link;
+      var txtZap = 'Uso o Plantonista no plantão: calculadoras, bulário, protocolos e simulação. Com o meu código ' + p.codigo + (p.desconto > 0 ? ' você ganha ' + fmt(p.desconto, 0) + '% de desconto' : '') + ': ' + link;
       $app.innerHTML =
         '<section class="ind-hero"><small>Seu código</small><div class="ind-cod">' + esc(p.codigo) + '</div>' +
-          (p.ativo ? '' : '<div class="alert warn">Código pausado pela equipe do EnfCalc.</div>') +
+          (p.ativo ? '' : '<div class="alert warn">Código pausado pela equipe do Plantonista.</div>') +
           '<div class="ind-link"><input class="txt" id="in-link" readonly value="' + esc(link) + '" aria-label="Seu link de indicação"></div>' +
           '<div class="ref-btns"><button type="button" class="btn" id="in-cp-link">🔗 Copiar link</button><button type="button" class="btn ghost" id="in-cp-cod">Copiar código</button>' +
           '<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(txtZap) + '">WhatsApp ↗</a></div></section>' +
@@ -1953,7 +1953,7 @@
         '<div class="sec"><h3>Como funciona</h3><ul class="pw-lista ind-regras">' +
           '<li>Você ganha <b>' + esc(fmt(p.comissao, 0)) + '%</b> de cada mensalidade paga pelos seus indicados' + (p.meses > 0 ? ', nas primeiras <b>' + p.meses + '</b> mensalidades' : ', enquanto eles continuarem assinando') + '.</li>' +
           (p.desconto > 0 ? '<li>Quem assina pelo seu código paga <b>' + brl(p.precoComDesconto) + '</b> por mês em vez de ' + brl(p.precoMensal) + ' (' + esc(fmt(p.desconto, 0)) + '% de desconto).</li>' : '') +
-          '<li>A comissão fica disponível <b>' + p.diasLiberacao + ' dias</b> após o pagamento (prazo de reembolso). ' + (p.split ? 'Ela cai automaticamente na sua carteira Asaas.' : 'O pagamento é feito por Pix pela equipe do EnfCalc.') + '</li>' +
+          '<li>A comissão fica disponível <b>' + p.diasLiberacao + ' dias</b> após o pagamento (prazo de reembolso). ' + (p.split ? 'Ela cai automaticamente na sua carteira Asaas.' : 'O pagamento é feito por Pix pela equipe do Plantonista.') + '</li>' +
           '<li>Reembolsos e chargebacks cancelam a comissão daquela mensalidade.</li><li>Vale para assinaturas feitas no app (Asaas). Indicações pelo link valem por 60 dias.</li></ul></div>' +
         '<h2>Comissões</h2>' + (p.comissoes.length ? '<div class="ind-tab">' + p.comissoes.map(function (c) {
           return '<div class="ind-row"><div><b>' + esc(c.cliente) + '</b><small>' + esc(dataBR(c.em)) + ' · ' + esc(c.descricao) + (c.status === 'pendente' ? ' · libera em ' + esc(dataBR(c.liberaEm)) : c.pagaEm ? ' · paga em ' + esc(dataBR(c.pagaEm)) : '') + '</small></div><div class="ind-v"><b>' + brl(c.valor) + '</b>' + stCom(c.status) + '</div></div>';
@@ -1973,7 +1973,7 @@
     if (!exigeServidor('Administração')) return;
     aba = ADM_ABAS.some(function (a) { return a[0] === aba; }) ? aba : 'resumo';
     var c = CT_.conta();
-    if (!c.admin) { $app.innerHTML = '<div class="alert bad">Acesso restrito ao administrador do EnfCalc.</div>'; return; }
+    if (!c.admin) { $app.innerHTML = '<div class="alert bad">Acesso restrito ao administrador do Plantonista.</div>'; return; }
     $app.innerHTML = '<nav class="adm-tabs" aria-label="Seções da administração">' + ADM_ABAS.map(function (a) { return '<a href="#/admin/' + a[0] + '"' + (a[0] === aba ? ' class="on" aria-current="page"' : '') + '>' + a[1] + '</a>'; }).join('') + '</nav><div id="adm"><p class="note">Carregando…</p></div>';
     ({ resumo: admResumo, parceiros: admParceiros, comissoes: admComissoes, acessos: admAcessos })[aba]();
   }
@@ -1995,13 +1995,13 @@
     var el = admEl(); if (!el) return;
     el.innerHTML = '<div class="ct-box adm-box"><h3 id="pa-tit">Novo parceiro</h3><form id="pa-f" class="form" onsubmit="return false">' +
       campo('pa-cod', 'Código (ex.: JULIA10)', 'text', 'maxlength="20" autocapitalize="characters" required') +
-      campo('pa-email', 'E-mail da conta do parceiro no EnfCalc', 'email', 'required') +
+      campo('pa-email', 'E-mail da conta do parceiro no Plantonista', 'email', 'required') +
       '<div class="adm-3">' + campo('pa-com', 'Comissão (%)', 'number', 'min="0" max="90" step="0.5" value="30"') + campo('pa-desc', 'Desconto ao cliente (%)', 'number', 'min="0" max="90" step="0.5" value="10"') + campo('pa-meses', 'Meses (0 = sempre)', 'number', 'min="0" max="120" value="0"') + '</div>' +
       campo('pa-pix', 'Chave Pix (pagamento manual)', 'text', 'maxlength="140"') + campo('pa-wallet', 'Wallet ID do Asaas (split automático, opcional)', 'text', 'maxlength="60"') +
       campo('pa-obs', 'Observação', 'text', 'maxlength="300"') +
       '<label class="ct-aceite"><input type="checkbox" id="pa-ativo" checked> Código ativo</label><div id="pa-msg" aria-live="polite"></div>' +
       '<div class="ref-btns"><button class="btn" id="pa-ok" type="submit">Salvar parceiro</button><button class="btn ghost" id="pa-novo" type="button">Limpar</button></div></form>' +
-      '<p class="note">O parceiro precisa ter uma conta no EnfCalc com este e-mail. Para editar, toque em “Editar” na lista (o código não muda).</p></div><h2>Parceiros</h2><div id="pa-lista"><p class="note">Carregando…</p></div>';
+      '<p class="note">O parceiro precisa ter uma conta no Plantonista com este e-mail. Para editar, toque em “Editar” na lista (o código não muda).</p></div><h2>Parceiros</h2><div id="pa-lista"><p class="note">Carregando…</p></div>';
     var lista = [];
     function preencher(p) {
       document.getElementById('pa-tit').textContent = p ? 'Editar ' + p.codigo : 'Novo parceiro';
@@ -2581,14 +2581,14 @@
         '<p class="note">Abra qualquer tema da Base científica e use o campo “Minhas anotações” no fim da página.</p>') +
       '<div class="ref-btns"><button type="button" class="btn ghost" id="cad-copiar">📋 Copiar tudo</button><button type="button" class="btn ghost" id="cad-comp">📤 Compartilhar</button></div>';
     function texto() {
-      var n = store.get('notas', {}), out = ['MEU CADERNO — EnfCalc', ''];
+      var n = store.get('notas', {}), out = ['MEU CADERNO — Plantonista', ''];
       if (n.livre && n.livre.t) out.push('Anotações livres:', n.livre.t, '');
       Object.keys(n).filter(function (k) { return k !== 'livre' && n[k].t; }).forEach(function (k) { var t = CI.TEMAS.filter(function (x) { return x.id === k; })[0]; if (t) out.push('■ ' + t.nome, n[k].t, ''); });
       return out.join('\n');
     }
     ligarNota(document.getElementById('cad-livre'), 'livre', document.getElementById('cad-st'));
     document.getElementById('cad-copiar').onclick = function () { copiarTexto(texto()); };
-    document.getElementById('cad-comp').onclick = function () { compartilharTexto(texto(), 'Meu caderno — EnfCalc'); };
+    document.getElementById('cad-comp').onclick = function () { compartilharTexto(texto(), 'Meu caderno — Plantonista'); };
   }
   function ligarNota(ta, chave, st) {
     var t = null;
@@ -2718,7 +2718,7 @@
   function viewTrilhaResumo(t) {
     var ctx = ctxEstudo(), pr = ES.progressoTrilha(t, ctx), notas = store.get('notas', {});
     setHeader('Resumo da trilha', true);
-    $app.innerHTML = '<div class="tr-resumo"><header><b>✚ EnfCalc</b><span>Resumo de estudo · ' + esc(new Date().toLocaleDateString('pt-BR')) + '</span></header>' +
+    $app.innerHTML = '<div class="tr-resumo"><header><b>✚ Plantonista</b><span>Resumo de estudo · ' + esc(new Date().toLocaleDateString('pt-BR')) + '</span></header>' +
       '<h2>' + t.icon + ' ' + esc(t.nome) + '</h2><p>' + esc(t.desc) + ' — <b>' + pr.feitos + ' de ' + pr.total + ' etapas (' + pr.pct + '%)</b></p>' +
       '<table class="ci-tab"><tbody>' + t.passos.map(function (p) { var inf = passoInfo(p), feito = ES.passoFeito(p, ctx), nota = '';
         if (p[0] === 'caso' && ctx.casos[p[1]]) nota = 'melhor nota ' + ctx.casos[p[1]].best + '%';
@@ -2726,7 +2726,7 @@
         return '<tr><th scope="row">' + (feito ? '✓' : '○') + ' ' + esc(inf[2]) + '</th><td>' + esc(inf[3]) + (nota ? ' · ' + esc(nota) : '') + '</td></tr>'; }).join('') + '</tbody></table>' +
       (function () { var ns = t.passos.filter(function (p) { return p[0] === 'tema' && notas[p[1]] && notas[p[1]].t; });
         return ns.length ? '<h3>Minhas anotações</h3>' + ns.map(function (p) { var tm = CI.TEMAS.filter(function (x) { return x.id === p[1]; })[0]; return '<div class="sec"><b>' + esc(tm.nome) + '</b><p class="pre">' + esc(notas[p[1]].t) + '</p></div>'; }).join('') : ''; })() +
-      '<p class="note">Registro pessoal de estudo gerado pelo EnfCalc — não é certificado.</p></div>' +
+      '<p class="note">Registro pessoal de estudo gerado pelo Plantonista — não é certificado.</p></div>' +
       '<div class="ref-btns no-print"><button type="button" class="btn" id="tr-print">🖨️ Imprimir / salvar PDF</button><a class="btn ghost" href="#/ciencia/trilha/' + t.id + '">Voltar à trilha</a></div>';
     document.getElementById('tr-print').onclick = function () { window.print(); };
   }
@@ -3230,7 +3230,7 @@
       li('🎯 Indicações', x.ind) + li('📦 Apresentações usuais', x.apres) + li('🩺 Cuidados de enfermagem', x.enf) +
       (x.alerta ? '<div class="sec alerta-sec"><h3>⚠️ Atenção</h3><p>' + esc(x.alerta) + '</p></div>' : '') +
       comoAtuaHtml(cc) + protRelHtml(x.id) +
-      '<p class="note">📄 Ficha resumida, sem cálculo de dose por paciente. Resumo elaborado para o EnfCalc; não reproduz nem substitui a bula do fabricante.</p>';
+      '<p class="note">📄 Ficha resumida, sem cálculo de dose por paciente. Resumo elaborado para o Plantonista; não reproduz nem substitui a bula do fabricante.</p>';
     var calc = aps.length ? '<p class="lead">Selecione a apresentação e informe a dose prescrita para saber quanto aspirar.</p><form class="form" id="dform" onsubmit="return false"></form><div id="dout" aria-live="polite"></div>'
       : '<div class="sec"><h3>💉 Sem apresentação líquida cadastrada</h3><p>Use a regra de três com a concentração do produto em mãos.</p></div><div class="ref-btns"><a class="btn sm" href="#/calc/dose/' + esc(x.id) + '">💉 Calcular dose (regra de três)</a></div>';
     var abas = [['resumo', '📋 Resumo', resumo], ['calcular', '💉 Calcular', calc], ['aplicar', '🩺 Como aplicar', aplicarHtml(x.via + ' ' + (x.apres || ''), x.id)], ['classe', '🧭 Classe', classeAbaHtml(cc, cc ? '' : x.classe, x.id)]];
@@ -3269,7 +3269,7 @@
             i.com.map(function (x) { return '<a href="#/droga/' + esc(x) + '">' + esc(nm(x)) + '</a>'; }).join(', ') + '<p>' + esc(i.txt) + '</p></div>';
         }).join('') : '<p class="note">Nenhuma interação cadastrada com outros medicamentos do bulário.</p>') +
         protRelHtml(id) + '<div class="ref-btns">' + msdLinkHtml(d.nome) + '</div>' +
-        '<p class="note">Resumo de referência elaborado para o EnfCalc; não reproduz nem substitui a bula do fabricante. Confira na bula oficial (aba Fontes).</p>')
+        '<p class="note">Resumo de referência elaborado para o Plantonista; não reproduz nem substitui a bula do fabricante. Confira na bula oficial (aba Fontes).</p>')
       : '<p class="empty-msg">Resumo de bula ainda não disponível.</p>';
     var addKit = '<div class="sec addkit"><h3>🧰 Adicionar a uma maleta</h3>' + (ms.length
       ? '<div class="row"><select id="kit-sel" aria-label="Maleta">' + ms.map(function (m) {
@@ -3513,7 +3513,7 @@
         return '<a class="cv-item" href="#/droga/' + esc(d.id) + '" data-luz="' + (a.luz ? 1 : 0) + '" data-n="' + esc(norm(d.nome)) + '"><b>' + esc(d.nome) + '</b>' +
           (a.chips.length ? '<span class="cv-chips">' + a.chips.map(function (c) { return '<span class="cv-chip cv-' + c[0] + '">' + c[1] + ' ' + esc(c[2]) + '</span>'; }).join('') + '</span>' : '') +
           '<small>' + esc(d.estabilidade) + '</small></a>'; }).join('') + '</div>' +
-      '<p class="note">Texto das fichas do EnfCalc. Conferência com a bula da Anvisa: pendente — confirme sempre na bula do fabricante do produto em uso.</p>';
+      '<p class="note">Texto das fichas do Plantonista. Conferência com a bula da Anvisa: pendente — confirme sempre na bula do fabricante do produto em uso.</p>';
   }
   function drugSheetHtml(d, noCalc) {
     function sec(t, v, ic) { return v ? '<div class="sec"><h3>' + ic + ' ' + t + '</h3><p>' + esc(v) + '</p></div>' : ''; }
@@ -4022,7 +4022,7 @@
           dd('Administração', d.administracao) + dd('Estabilidade', d.estabilidade) + dd('Cuidados', d.obs) +
           dd('📌 Protocolo local', it.nota) + dd('Validade', it.validade ? it.validade.split('-').reverse().join('/') : '') + '</dl></article>';
       }).join('') +
-      '<p class="disclaimer">EnfCalc — material de apoio. Confira prescrição, bula e protocolos institucionais.</p></div>';
+      '<p class="disclaimer">Plantonista — material de apoio. Confira prescrição, bula e protocolos institucionais.</p></div>';
   }
 
   // ---- Referências e revisão ----
@@ -4081,7 +4081,7 @@
       '<h2>Fichas</h2><div class="list">' + lista.map(function (d) {
         return '<a class="card" href="#/droga/' + esc(d.id) + '"><span class="card-ic">' + (R.revisao(d.id) ? '✅' : '⏳') + '</span><span class="card-t"><b>' + esc(d.nome) + '</b><small>' + esc(d.classe) + '</small></span><span class="chev">›</span></a>';
       }).join('') + '</div></div>' +
-      '<div class="ficha print-only"><header><h2>Ficha de conferência — EnfCalc' + (m ? ' · ' + esc(m.nome) : '') + '</h2><p>Conferir cada item com a bula profissional Anvisa do fabricante utilizado. Gerado em ' + new Date().toLocaleDateString('pt-BR') + '.</p></header>' +
+      '<div class="ficha print-only"><header><h2>Ficha de conferência — Plantonista' + (m ? ' · ' + esc(m.nome) : '') + '</h2><p>Conferir cada item com a bula profissional Anvisa do fabricante utilizado. Gerado em ' + new Date().toLocaleDateString('pt-BR') + '.</p></header>' +
       lista.map(function (d) {
         var dz = DB.DOSES[d.id];
         return '<article class="ficha-item"><h3>' + esc(d.nome) + ' <small>' + esc(d.apresentacao) + '</small></h3><dl>' +
@@ -4378,11 +4378,11 @@
   function textoResumo(m) {
     var pf = P.perfil(loadPaciente()), reg = loadRegistro();
     var al = pf.alergias.map(function (a) { var x = DB.ALERGIAS.filter(function (y) { return y.id === a; })[0]; return x ? x.nome : a; });
-    return 'EnfCalc — resumo do atendimento (' + new Date().toLocaleDateString('pt-BR') + ')\n' +
+    return 'Plantonista — resumo do atendimento (' + new Date().toLocaleDateString('pt-BR') + ')\n' +
       'Paciente: ' + pacienteResumo(pf) + (al.length ? ' · Alergias: ' + al.join(', ') : '') + '\n' +
       (m && !m.lib ? 'Maleta: ' + m.nome + '\n' : '') + '\n' +
       reg.map(function (e) { return hhmm(e.t) + ' — ' + e.nome + ' ' + e.dose + (e.prep ? ': ' + e.prep : '') + (e.certos ? ' [9 certos conferidos]' : ''); }).join('\n') +
-      '\n\nGerado pelo EnfCalc (ferramenta de apoio; confira a prescrição).';
+      '\n\nGerado pelo Plantonista (ferramenta de apoio; confira a prescrição).';
   }
   function compartilharTexto(txt, titulo) {
     if (navigator.share && !EMBED) { navigator.share({ title: titulo, text: txt }).catch(function () {}); return; }
@@ -4743,13 +4743,13 @@
       };
     } else {
       $('pcr-share').onclick = function () {
-        var txt = 'EnfCalc — registro de PCR (' + new Date(st.inicio).toLocaleDateString('pt-BR') + ')\n' +
+        var txt = 'Plantonista — registro de PCR (' + new Date(st.inicio).toLocaleDateString('pt-BR') + ')\n' +
           'Paciente: ' + (ped ? 'pediátrico, ' + fmt(st.peso, 1) + ' kg' : 'adulto') + '\nInício: ' + new Date(st.inicio).toLocaleTimeString('pt-BR') + ' · Duração: ' + E.mmss((st.fim - st.inicio) / 1000) +
           '\nRitmos: ' + (st.ritmos.length ? st.ritmos.map(function (r) { return E.RITMOS[r]; }).join(' → ') : 'não registrados') +
           '\nCiclos: ' + st.nCiclos + ' · Adrenalinas: ' + st.nAdr + ' · Choques: ' + st.nChoques + ' · Antiarrítmico: ' + st.nAmio +
           (st.causas.length ? '\nCausas consideradas: ' + st.causas.map(function (i) { return E.CAUSAS[i]; }).join(', ') : '') + '\n\n' +
           st.eventos.map(function (e) { return new Date(e.t).toLocaleTimeString('pt-BR') + ' (' + rel(e.t) + ') — ' + e.txt; }).join('\n') +
-          '\n\nRegistro de apoio gerado pelo EnfCalc; transcrever para o prontuário.';
+          '\n\nRegistro de apoio gerado pelo Plantonista; transcrever para o prontuário.';
         compartilharTexto(txt, 'Registro de PCR');
       };
       $('pcr-nova').onclick = function () { ask({ titulo: 'Nova PCR', msg: 'Apagar este registro de PCR? Copie o resumo antes, se ainda não copiou.', ok: 'Apagar', perigo: true }).then(function (sim) { if (sim) { store.set('pcr', null); viewPCR(); } }); };
@@ -4883,7 +4883,7 @@
       });
       var cp = document.getElementById('sri-copy');
       if (cp) cp.onclick = function () {
-        compartilharTexto('EnfCalc — intubação em sequência rápida (' + new Date(seq.inicio).toLocaleDateString('pt-BR') + ')\nPeso: ' + fmt(pesoAtual(), 1) + ' kg\n' +
+        compartilharTexto('Plantonista — intubação em sequência rápida (' + new Date(seq.inicio).toLocaleDateString('pt-BR') + ')\nPeso: ' + fmt(pesoAtual(), 1) + ' kg\n' +
           ps.map(function (p, i) { return (seq.feitos[i] ? seq.feitos[i] : '—') + ' · ' + p.txt; }).join('\n') + '\n\nRegistro de apoio; transcrever para o prontuário.', 'Registro da intubação');
       };
       var rs = document.getElementById('sri-reset');
@@ -5604,7 +5604,7 @@
 
   function viewAbout() {
     setHeader('Sobre', true);
-    $app.innerHTML = '<div class="sec"><h3>EnfCalc</h3><p>Calculadora de bolso para profissionais de enfermagem: gotejamento, regra de três, reconstituição, diluições, drogas vasoativas, transformação de soro, eletrólitos, pediatria, escalas e avaliações clínicas. Funciona offline e pode ser instalada na tela inicial do celular.</p></div>' +
+    $app.innerHTML = '<div class="sec"><h3>Plantonista</h3><p>Calculadora de bolso para profissionais de enfermagem: gotejamento, regra de três, reconstituição, diluições, drogas vasoativas, transformação de soro, eletrólitos, pediatria, escalas e avaliações clínicas. Funciona offline e pode ser instalada na tela inicial do celular.</p></div>' +
       '<div class="alert warn">⚠️ <b>Aviso importante:</b> este aplicativo é uma ferramenta de apoio e não substitui o julgamento clínico, a prescrição médica, a bula do fabricante nem os protocolos institucionais. Diluições e doses variam entre fabricantes e serviços. Realize dupla checagem de medicamentos de alta vigilância.</div>' +
       '<div class="sec"><h3>Instalar no celular</h3><p>Android (Chrome): menu ⋮ → “Instalar app” ou “Adicionar à tela inicial”.<br>iPhone (Safari): botão Compartilhar → “Adicionar à Tela de Início”.</p></div>' +
       '<div class="sec"><h3>Fontes e revisão</h3><p><a href="#/conteudo">Conteúdo, conselho editorial, histórico de versões e privacidade</a> · <a href="#/instituicao">Pacote da minha instituição</a>.</p><p>As fichas são uma compilação de referências usuais e indicam se já foram revisadas por farmacêutico. Cada ficha tem link para a bula oficial no Bulário da Anvisa. <a href="#/revisao">Ver painel de revisão e referências</a>.</p></div>' +
@@ -5615,7 +5615,7 @@
       '<p class="note">Apaga: paciente em atendimento, registro de administração, agenda do plantão, passagem SBAR, avaliações de escalas, registro de PCR, favoritos, recentes, leituras de código de barras e preferências de filtros. As maletas ficam (faça backup antes, se quiser apagar tudo).</p>';
     document.getElementById('bk-exp').onclick = function () {
       var bk = M.exportarBackup(loadMaletas(), favs()); bk.estudo = {}; ES.CHAVES_ESTUDO.forEach(function (k) { var v = store.get(k, null); if (v != null) bk.estudo[k] = v; });
-      salvarArquivo(JSON.stringify(bk, null, 2), 'enfcalc-backup-' + new Date().toISOString().slice(0, 10) + '.json', 'Backup EnfCalc');
+      salvarArquivo(JSON.stringify(bk, null, 2), 'plantonista-backup-' + new Date().toISOString().slice(0, 10) + '.json', 'Backup Plantonista');
     };
     document.getElementById('bk-imp').onchange = function (e) {
       var f = e.target.files[0];
@@ -5700,7 +5700,7 @@
     function item(a) { var at = hash === a[0]; return '<a href="' + esc(a[0]) + '" class="gav-i' + (at ? ' atual' : '') + '"' + (at ? ' aria-current="page"' : '') + ' data-busca="' + esc(norm(a[2])) + '"><span>' + a[1] + '</span>' + esc(a[2]) + '</a>'; }
     var g = document.createElement('div'); g.id = 'gaveta'; g.className = 'gaveta';
     g.innerHTML = '<div class="gav-fundo"></div><nav class="gav-painel" role="dialog" aria-modal="true" aria-label="Menu">' +
-      '<div class="gav-topo"><div class="gav-logo">✚ EnfCalc<small>prática · informação · estudo</small></div>' + contaChip() + '<button type="button" class="icon-btn gav-x" aria-label="Fechar menu">✕</button></div>' +
+      '<div class="gav-topo"><div class="gav-logo">✚ Plantonista<small>plantão · medicamentos · estudo</small></div>' + contaChip() + '<button type="button" class="icon-btn gav-x" aria-label="Fechar menu">✕</button></div>' +
       '<svg class="gav-ecg" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14 H110 l4 -3 l4 3 H130 l3 -12 l5 20 l3 -10 l2 2 H160 l6 -4 l6 4 H300"/></svg>' +
       '<div class="gav-busca"><input id="gav-q" type="search" placeholder="Filtrar o menu…" aria-label="Filtrar o menu" autocomplete="off"></div>' +
       '<div class="gav-corpo">' +
@@ -6000,7 +6000,7 @@
     navigator.serviceWorker.addEventListener('controllerchange', function () {
       if (!tinhaSW || document.getElementById('upd-bar')) return;
       var b = document.createElement('div'); b.id = 'upd-bar'; b.className = 'upd-bar';
-      b.innerHTML = '✨ Nova versão do EnfCalc instalada. <button type="button" class="btn sm">Atualizar agora</button>';
+      b.innerHTML = '✨ Nova versão do Plantonista instalada. <button type="button" class="btn sm">Atualizar agora</button>';
       b.querySelector('button').onclick = function () { location.reload(); };
       document.body.appendChild(b);
     });

@@ -1,6 +1,6 @@
 # Programa de indicação, liberação de acesso e códigos de acesso
 
-Este guia explica como funciona o programa de parceiros do EnfCalc e como operar o painel do administrador.
+Este guia explica como funciona o programa de parceiros do Plantonista e como operar o painel do administrador.
 
 ## Visão geral
 
@@ -13,7 +13,7 @@ Este guia explica como funciona o programa de parceiros do EnfCalc e como operar
 
 ## Como o parceiro entra no programa
 
-1. O parceiro cria uma conta comum no EnfCalc.
+1. O parceiro cria uma conta comum no Plantonista.
 2. Em **Administração → Parceiros**, você cadastra:
    - o código: 3 a 20 letras, números ou hífen (não pode começar com `ENF-`);
    - o e-mail da conta;
@@ -68,7 +68,7 @@ Você pode editar a comissão, o desconto e o Pix depois, ou pausar o código. O
 - No split, o percentual incide sobre o valor líquido e vale enquanto a assinatura existir; o limite de meses não se aplica.
 - Teste no sandbox antes de ativar.
 
-**Hotmart e Kiwify:** use o programa de afiliados das próprias plataformas. O código do EnfCalc vale para as assinaturas feitas no app (Asaas).
+**Hotmart e Kiwify:** use o programa de afiliados das próprias plataformas. O código do Plantonista vale para as assinaturas feitas no app (Asaas).
 
 ## Liberar acesso e códigos de acesso
 
@@ -111,7 +111,7 @@ A chave `Admin__Chave` continua valendo para chamadas por `curl` (cabeçalho `X-
 
 ## Minuta de regulamento para parceiros (revisar com advogado e contador)
 
-1. **Adesão:** o parceiro é convidado pelo EnfCalc e recebe um código pessoal e intransferível.
+1. **Adesão:** o parceiro é convidado pelo Plantonista e recebe um código pessoal e intransferível.
 2. **Comissão:**
    - O parceiro recebe o percentual combinado sobre o valor líquido de cada mensalidade efetivamente paga por clientes que usaram seu código, pelo período combinado.
    - Não há comissão sobre pagamentos estornados, reembolsados ou contestados.
@@ -120,11 +120,11 @@ A chave `Admin__Chave` continua valendo para chamadas por `curl` (cabeçalho `X-
    - O parceiro é responsável pelos tributos sobre o que recebe. Pode ser exigida nota fiscal (MEI) ou RPA.
 4. **Divulgação proibida:**
    - spam;
-   - anúncios com a marca EnfCalc sem autorização;
+   - anúncios com a marca Plantonista sem autorização;
    - promessas falsas;
    - uso do app como substituto de prescrição ou de protocolo institucional;
    - autoindicação ou cadastros falsos.
-5. **Suspensão:** o EnfCalc pode pausar o código e reter comissões em caso de fraude ou violação destas regras.
+5. **Suspensão:** o Plantonista pode pausar o código e reter comissões em caso de fraude ou violação destas regras.
 6. **Alterações:** percentuais e regras podem mudar com aviso prévio de 30 dias. As comissões já geradas são mantidas.
 7. **Dados:** o parceiro não recebe dados pessoais dos clientes, apenas indicadores mascarados.
 

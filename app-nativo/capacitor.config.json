@@ -1,13 +1,23 @@
 {
-  "appId": "br.com.enfcalc.app",
-  "appName": "EnfCalc",
+  "appId": "br.com.plantonista.app",
+  "appName": "Plantonista",
   "webDir": "www",
   "backgroundColor": "#0b1220",
-  "server": { "androidScheme": "https" },
-  "android": { "allowMixedContent": false },
-  "ios": { "contentInset": "automatic" },
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "automatic"
+  },
   "plugins": {
-    "CapacitorHttp": { "enabled": true },
-    "CapacitorCookies": { "enabled": true }
+    "CapacitorHttp": {
+      "enabled": true
+    },
+    "CapacitorCookies": {
+      "enabled": true
+    }
   }
 }

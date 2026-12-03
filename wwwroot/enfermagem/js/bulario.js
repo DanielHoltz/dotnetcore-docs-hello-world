@@ -1,5 +1,5 @@
 /*
- * EnfCalc — bulário resumido (texto próprio, de referência).
+ * Plantonista — bulário resumido (texto próprio, de referência).
  * Não reproduz bulas de fabricantes. Conferir sempre a bula oficial (Anvisa) e a prescrição.
  *
  * BULA[id] = { cat, ind (indicações), contra (contraindicações), adv (efeitos adversos principais),

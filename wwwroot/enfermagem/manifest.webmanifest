@@ -1,7 +1,7 @@
 {
-  "name": "EnfCalc — Enfermagem: prática, informação e estudo",
-  "short_name": "EnfCalc",
-  "description": "Plataforma de enfermagem — prática, informação e estudo: cálculos e diluições, base técnico-científica, simulação, casos clínicos, bulário com 2.400+ medicamentos, protocolos, escalas, modo PCR guiado, antibióticos e resistência, Processo de Enfermagem e POPs. Funciona offline.",
+  "name": "Plantonista — cálculos, medicamentos, protocolos e estudo para o plantão",
+  "short_name": "Plantonista",
+  "description": "Apoio ao plantão para a equipe de saúde, com foco na enfermagem: cálculos e diluições, base técnico-científica, simulação, casos clínicos, bulário com 2.400+ medicamentos, protocolos, escalas, modo PCR guiado, antibióticos e resistência, Processo de Enfermagem e POPs. Funciona offline.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",

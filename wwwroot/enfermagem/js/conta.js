@@ -1,5 +1,5 @@
 /*
- * EnfCalc — conta e assinatura no app.
+ * Plantonista — conta e assinatura no app.
  * - Onde existe o servidor de contas (/api/conta/status responde), as áreas pagas exigem assinatura.
  * - Onde não existe (GitHub Pages, demonstração, testes), o app funciona em modo demonstração com tudo liberado.
  * - Offline: vale o último status verificado (até VERIFICACAO_DIAS dias e dentro da validade + carência).

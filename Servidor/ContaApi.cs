@@ -87,7 +87,7 @@ public static class ContaApi
                 var token = await um.GeneratePasswordResetTokenAsync(u);
                 var baseUrl = cfg["App:UrlBase"] ?? $"{req.Scheme}://{req.Host}";
                 var link = $"{baseUrl.TrimEnd('/')}/enfermagem/#/conta/redefinir?email={Uri.EscapeDataString(u.Email!)}&token={Uri.EscapeDataString(token)}";
-                await email.EnviarAsync(u.Email!, "EnfCalc — redefinir senha",
+                await email.EnviarAsync(u.Email!, "Plantonista — redefinir senha",
                     $"Olá, {u.Nome}!\n\nPara criar uma nova senha, abra o link abaixo (válido por tempo limitado):\n{link}\n\nSe você não pediu, ignore esta mensagem.");
             }
             return Results.Ok(new { ok = true });

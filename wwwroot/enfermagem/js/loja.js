@@ -1,8 +1,8 @@
 /*
- * EnfCalc — compra dentro dos apps da Google Play e da App Store (via RevenueCat).
+ * Plantonista — compra dentro dos apps da Google Play e da App Store (via RevenueCat).
  * Só funciona no app nativo (Capacitor) com a chave pública do RevenueCat em window.ENFCALC
  * (arquivo js/config-app.js gerado pelo app-nativo/preparar.js). No navegador, Loja.disponivel() é falso.
- * O RevenueCat é configurado com o id da conta do EnfCalc: o servidor recebe o webhook e libera o Premium.
+ * O RevenueCat é configurado com o id da conta do Plantonista: o servidor recebe o webhook e libera o Premium.
  */
 (function (root) {
   'use strict';

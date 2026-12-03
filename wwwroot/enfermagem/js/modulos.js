@@ -1,5 +1,5 @@
 /*
- * EnfCalc — módulos por área de atuação: agrupam atalhos, protocolos, calculadoras,
+ * Plantonista — módulos por área de atuação: agrupam atalhos, protocolos, calculadoras,
  * medicamentos e escalas que mais se usam em cada cenário.
  * Estrutura: { id, nome, icon, desc, atalhos: [[href, ícone, título, descrição]], protocolos: [ids],
  *              calcs: [ids], drogas: [ids], cats: [categorias do bulário], escalas: [ids] }
