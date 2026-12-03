@@ -56,7 +56,7 @@ const path = require('path');
   await q.goto(base); await q.waitForTimeout(900);
   ok('Usuário antigo vê o convite no início', !!(await q.$('.pf-convite')) && (await q.$$('[data-pf-home]')).length === 4);
   await q.click('[data-pf-home="farmacia"]'); await q.waitForTimeout(500);
-  ok('Escolher pelo convite personaliza o início', !(await q.$('.pf-convite')) && /Farmácia/.test(await q.textContent('#app')) && /Estabilidade/.test(await q.textContent('.qa')));
+  ok('Escolher pelo convite personaliza o início', !(await q.$('.pf-convite')) && /Farmácia/.test(await q.textContent('#app')) && /Validar/.test(await q.textContent('.qa')));
   ok('Sem estouro de largura no computador', !(await estoura(q)));
   await shotDe(q)('v30-perfil-pc');
 

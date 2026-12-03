@@ -1339,6 +1339,76 @@
       items: [{ label: 'Situação atual', opts: [[100, 'Normal, sem queixas'], [90, 'Atividade normal, sinais ou sintomas mínimos'], [80, 'Atividade normal com esforço'], [70, 'Cuida de si, incapaz de atividade normal ou trabalho'], [60, 'Precisa de ajuda ocasional'], [50, 'Precisa de ajuda considerável e cuidados médicos frequentes'], [40, 'Incapacitado, precisa de cuidados especiais'], [30, 'Gravemente incapacitado, internação indicada'], [20, 'Muito doente, suporte ativo necessário'], [10, 'Moribundo'], [0, 'Óbito']] }],
       interp: function (s) {
         return s >= 80 ? { score: s, txt: 'Capaz de atividade normal', level: 'ok' } : s >= 50 ? { score: s, txt: 'Incapaz de trabalhar; cuida de si com ajuda variável', level: 'warn' } : { score: s, txt: 'Incapaz de cuidar de si', level: 'bad' };
+      } },
+
+    { id: 'heart', cat: 'cardio', nome: 'HEART', desc: 'Risco de evento cardíaco maior na dor torácica no pronto-socorro',
+      fonte: 'Six AJ, Backus BE, Kelder JC. Neth Heart J 2008; Backus BE et al., Int J Cardiol 2013',
+      items: [
+        { label: 'História (anamnese)', opts: [[0, 'Pouco suspeita'], [1, 'Moderadamente suspeita'], [2, 'Muito suspeita']] },
+        { label: 'ECG', opts: [[0, 'Normal'], [1, 'Alteração inespecífica da repolarização'], [2, 'Infradesnivelamento de ST significativo']] },
+        { label: 'Idade', opts: [[0, '< 45 anos'], [1, '45 a 64 anos'], [2, '≥ 65 anos']] },
+        { label: 'Fatores de risco (HAS, DM, dislipidemia, tabagismo, obesidade, história familiar)', opts: [[0, 'Nenhum conhecido'], [1, '1 ou 2 fatores'], [2, '≥ 3 fatores ou doença aterosclerótica conhecida']] },
+        { label: 'Troponina', opts: [[0, '≤ limite da normalidade'], [1, '1 a 3 × o limite'], [2, '> 3 × o limite']] }
+      ],
+      interp: function (s) {
+        return s <= 3 ? { score: s, txt: 'Baixo risco (0–3)', level: 'ok' } : s <= 6 ? { score: s, txt: 'Risco intermediário (4–6)', level: 'warn' } : { score: s, txt: 'Alto risco (7–10)', level: 'bad' };
+      } },
+
+    { id: 'perc', cat: 'cardio', nome: 'PERC (TEP)', desc: 'Critérios para afastar TEP em paciente de baixa probabilidade clínica',
+      fonte: 'Kline JA et al., J Thromb Haemost 2004; ESC 2019',
+      items: [
+        { label: 'Idade ≥ 50 anos', opts: [[0, 'Não'], [1, 'Sim']] },
+        { label: 'Frequência cardíaca ≥ 100 bpm', opts: [[0, 'Não'], [1, 'Sim']] },
+        { label: 'SpO₂ < 95% em ar ambiente', opts: [[0, 'Não'], [1, 'Sim']] },
+        { label: 'Edema unilateral de membro inferior', opts: [[0, 'Não'], [1, 'Sim']] },
+        { label: 'Hemoptise', opts: [[0, 'Não'], [1, 'Sim']] },
+        { label: 'Cirurgia ou trauma nas últimas 4 semanas', opts: [[0, 'Não'], [1, 'Sim']] },
+        { label: 'TEP ou TVP prévios', opts: [[0, 'Não'], [1, 'Sim']] },
+        { label: 'Uso de hormônio (estrogênio, anticoncepcional, reposição)', opts: [[0, 'Não'], [1, 'Sim']] }
+      ],
+      interp: function (s) {
+        return s === 0 ? { score: s, txt: 'PERC negativo: com baixa probabilidade clínica, TEP pode ser afastado sem D-dímero', level: 'ok' } : { score: s, txt: 'PERC positivo (' + s + ' critério' + (s > 1 ? 's' : '') + '): não afasta TEP; seguir a investigação', level: 'warn' };
+      } },
+
+    { id: 'abcd2', cat: 'neuro', nome: 'ABCD²', desc: 'Risco precoce de AVC após ataque isquêmico transitório (AIT)',
+      fonte: 'Johnston SC et al., Lancet 2007',
+      items: [
+        { label: 'Idade ≥ 60 anos', opts: [[0, 'Não'], [1, 'Sim']] },
+        { label: 'PA ≥ 140/90 mmHg na primeira avaliação', opts: [[0, 'Não'], [1, 'Sim']] },
+        { label: 'Quadro clínico', opts: [[0, 'Outros sintomas'], [1, 'Alteração da fala sem fraqueza'], [2, 'Fraqueza unilateral']] },
+        { label: 'Duração dos sintomas', opts: [[0, '< 10 min'], [1, '10 a 59 min'], [2, '≥ 60 min']] },
+        { label: 'Diabetes', opts: [[0, 'Não'], [1, 'Sim']] }
+      ],
+      interp: function (s) {
+        return s <= 3 ? { score: s, txt: 'Baixo risco (0–3)', level: 'ok' } : s <= 5 ? { score: s, txt: 'Risco moderado (4–5)', level: 'warn' } : { score: s, txt: 'Alto risco (6–7)', level: 'bad' };
+      } },
+
+    { id: 'centor', cat: 'clinica', nome: 'Centor-McIsaac', desc: 'Probabilidade de faringoamigdalite estreptocócica',
+      fonte: 'Centor RM et al., Med Decis Making 1981; McIsaac WJ et al., CMAJ 1998',
+      items: [
+        { label: 'Temperatura > 38 °C', opts: [[0, 'Não'], [1, 'Sim']] },
+        { label: 'Ausência de tosse', opts: [[0, 'Não (tem tosse)'], [1, 'Sim (sem tosse)']] },
+        { label: 'Linfonodos cervicais anteriores aumentados e dolorosos', opts: [[0, 'Não'], [1, 'Sim']] },
+        { label: 'Edema ou exsudato amigdaliano', opts: [[0, 'Não'], [1, 'Sim']] },
+        { label: 'Idade', opts: [[1, '3 a 14 anos'], [0, '15 a 44 anos'], [-1, '≥ 45 anos']] }
+      ],
+      interp: function (s) {
+        return s <= 1 ? { score: s, txt: 'Baixa probabilidade: em geral sem teste nem antibiótico', level: 'ok' } : s <= 3 ? { score: s, txt: 'Probabilidade intermediária: considerar teste rápido ou cultura', level: 'warn' } : { score: s, txt: 'Alta probabilidade: teste e/ou tratamento conforme a avaliação médica', level: 'bad' };
+      } },
+
+    { id: 'timi', cat: 'cardio', nome: 'TIMI (AI/IAMSSST)', desc: 'Risco na angina instável e no infarto sem supra de ST',
+      fonte: 'Antman EM et al., JAMA 2000',
+      items: [
+        { label: 'Idade ≥ 65 anos', opts: [[0, 'Não'], [1, 'Sim']] },
+        { label: '≥ 3 fatores de risco para doença coronariana', opts: [[0, 'Não'], [1, 'Sim']] },
+        { label: 'Doença coronariana conhecida (estenose ≥ 50%)', opts: [[0, 'Não'], [1, 'Sim']] },
+        { label: 'Uso de AAS nos últimos 7 dias', opts: [[0, 'Não'], [1, 'Sim']] },
+        { label: '≥ 2 episódios de angina nas últimas 24 h', opts: [[0, 'Não'], [1, 'Sim']] },
+        { label: 'Desvio do segmento ST ≥ 0,5 mm', opts: [[0, 'Não'], [1, 'Sim']] },
+        { label: 'Marcador de necrose miocárdica elevado', opts: [[0, 'Não'], [1, 'Sim']] }
+      ],
+      interp: function (s) {
+        return s <= 2 ? { score: s, txt: 'Baixo risco (0–2)', level: 'ok' } : s <= 4 ? { score: s, txt: 'Risco intermediário (3–4)', level: 'warn' } : { score: s, txt: 'Alto risco (5–7)', level: 'bad' };
       } }
   ];
 

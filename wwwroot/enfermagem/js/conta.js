@@ -11,7 +11,7 @@
   // Plano gratuito bem básico: só o que é emergência (PCR, PCR pediátrica, códigos) e uma amostra.
   // Tudo o que não está nesta lista é premium. As listas e o catálogo continuam visíveis (vitrine), com cadeado.
   var GRATIS = ['', 'conta', 'sobre', 'conteudo', 'favoritos', 'botao-emergencia', 'sair-simulacao',
-    'pcr', 'emergencia', 'emergencia-ped', 'codigos', 'codigo', 'choque', 'calculadoras', 'drogas', 'protocolos', 'escalas', 'pops', 'perfil',
+    'pcr', 'emergencia', 'emergencia-ped', 'codigos', 'codigo', 'choque', 'alta-vigilancia', 'calculadoras', 'drogas', 'protocolos', 'escalas', 'pops', 'perfil',
     'indicacao', 'admin']; // painéis do parceiro e do administrador: o servidor confere quem pode ver
   var GRATIS_ITENS = { calc: ['gotejamento', 'dose', 'conversao'], escala: ['glasgow'], protocolo: ['pcr-adulto', 'pcr-ped'] };
   var PREMIUM = ['ciencia', 'simuladores', 'sim', 'ventilador', 'monitor', 'treino']; // mantido por compatibilidade
