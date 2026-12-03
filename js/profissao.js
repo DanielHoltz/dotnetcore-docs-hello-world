@@ -147,7 +147,7 @@
           ['#/protocolo/hiperk', '📑', 'Hipercalemia', 'Estabilização e tratamento'],
           ['#/protocolo/cad', '📑', 'Cetoacidose diabética', 'Hidratação, insulina e potássio']] },
         { t: 'Terapêutica e exames', ic: '💊', itens: [
-          ['#/prescricao', '📝', 'Prescrição e validação', 'Monte a prescrição e veja alergia, duplicidade, interações e rim'],
+          ['#/prescricao', '🧾', 'Receita e prescrição', 'Receita de consultório e alta para imprimir, modelos e checagem de segurança'],
           ['#/ajuste-renal', '🫘', 'Ajuste renal de doses', 'ClCr e medicamentos que pedem ajuste'],
           ['#/drogas', '💊', 'Bulário', 'Doses, apresentações, ajustes e interações'],
           ['#/antimicrobianos', '🦠', 'Antibióticos e resistência', 'Sítio + bactéria + antibiograma'],

@@ -917,7 +917,7 @@
     e.push({ key: 'view:compat', href: '#/compatibilidade', icon: '🔗', title: 'Interações e compatibilidade', desc: 'Checar medicamentos juntos', search: 'interacao compatibilidade y incompatibilidade' });
     MOD.MODULOS.forEach(function (m) { e.push({ key: 'mod:' + m.id, href: '#/modulo/' + m.id, icon: m.icon, title: 'Módulo ' + m.nome, desc: m.desc, search: 'modulo area ' + m.nome + ' ' + m.desc }); });
     PR.PROTOCOLOS.forEach(function (p) { e.push({ key: 'prot:' + p.id, href: '#/protocolo/' + p.id, icon: '📑', title: p.nome, desc: 'Protocolo · ' + p.resumo, search: textoProtocolo(p) + ' protocolo conduta' }); });
-    e.push({ key: 'view:prescricao', href: '#/prescricao', icon: '📝', title: 'Prescrição e validação', desc: 'Montar a prescrição e conferir alergia, duplicidade, interações e função renal', search: 'prescricao prescrever validacao farmaceutica triagem interacao duplicidade terapeutica alergia ajuste renal farmacia medico' });
+    e.push({ key: 'view:prescricao', href: '#/prescricao', icon: '📝', title: 'Prescrição e receita', desc: 'Receita de consultório e alta, prescrição hospitalar e validação', search: 'prescricao prescrever receita receituario controle especial antimicrobiano imprimir pdf validacao farmaceutica triagem interacao duplicidade terapeutica alergia ajuste renal farmacia medico' });
     e.push({ key: 'view:ajuste-renal', href: '#/ajuste-renal', icon: '🫘', title: 'Ajuste renal de doses', desc: 'Clearance de creatinina e medicamentos que pedem ajuste', search: 'ajuste renal clearance creatinina cockcroft gault insuficiencia renal dose kdigo farmacia' });
     e.push({ key: 'view:alta-vigilancia', href: '#/alta-vigilancia', icon: '🔴', title: 'Medicamentos de alta vigilância', desc: 'Lista do app, antídotos e barreiras de segurança', search: 'alta vigilancia mpp potencialmente perigosos ismp dupla checagem antidoto farmacia' });
     e.push({ key: 'view:choque', href: '#/choque', icon: '🩸', title: 'Choque — checklist rápido', desc: 'Reconhecer, estabilizar, tipo, tratar e reavaliar', search: 'choque checklist hipotensao hipoperfusao septico hipovolemico cardiogenico obstrutivo anafilatico indice de choque lactato pam noradrenalina' });
@@ -1212,8 +1212,8 @@
     var us = document.getElementById('pf-usar'); if (us) us.onclick = function () { escolherProfissao(pf.id); toast('Perfil: ' + pf.nome); viewPerfil(); };
   }
 
-  // ---- Prescrição: montar (Medicina) e validar (Farmácia) ----
-  var PRX = window.Prescricao, rxAtual = null; // rxAtual: função que devolve o item que a tela atual oferece para a prescrição
+  // ---- Prescrição: montar (Medicina) e validar (Farmácia); receituário para consultório e alta ----
+  var PRX = window.Prescricao, RC = window.Receita, rxAtual = null; // rxAtual: função que devolve o item que a tela atual oferece para a prescrição
   function rxCarregar() {
     var r = store.get('prescricao', null);
     if (!r || !Array.isArray(r.itens)) {
@@ -1221,10 +1221,11 @@
       r = { itens: [], idade: pac.idadeU !== 'meses' && pac.idade ? pac.idade : '', peso: pac.peso || '', creat: pac.creat || '', sexo: pac.sexo || '', clcr: '', alergias: Array.isArray(pac.alergias) ? pac.alergias.slice() : [] };
     }
     if (!Array.isArray(r.alergias)) r.alergias = [];
+    if (r.modo !== 'receita' && r.modo !== 'hospitalar') r.modo = (profissao() || {}).id === 'medicina' ? 'receita' : 'hospitalar';
     return r;
   }
   function rxSalvar(r) { store.set('prescricao', r); }
-  function rxAdicionar(item) { var r = rxCarregar(); r.itens.push(item); rxSalvar(r); return r.itens.length; }
+  function rxAdicionar(item) { var r = rxCarregar(); if (!r.itens.length) r.modo = 'hospitalar'; r.itens.push(item); rxSalvar(r); return r.itens.length; } // vindo do preparo/infusão: prescrição do internado
   function rxBotao(rot) { return '<button type="button" class="btn sm ghost" id="rx-add">➕ ' + esc(rot || 'Adicionar à prescrição') + '</button>'; }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('#rx-add');
@@ -1252,111 +1253,248 @@
   function rxLerRenal(r, raiz) {
     raiz.querySelectorAll('[data-rk]').forEach(function (i) { if (i.type === 'radio') { if (i.checked) r.sexo = i.value; } else r[i.getAttribute('data-rk')] = i.value.trim(); });
   }
-  function rxNome(id) { return NOMES[id] || id; }
+  function rxNome(id) { var a = RC.porId(id); return a ? a.nome : NOMES[id] || id; }
+  function rxHV(id) { var d = D.DRUGS.filter(function (x) { return x.id === id; })[0]; return !!d && isHV(d); }
+  function rxEhAtb(id) { var d = D.DRUGS.filter(function (x) { return x.id === id; })[0]; return !!d && /antibi/i.test(d.classe); }
+  function rxCtrl(it) { return RC.controleDe(it, rxEhAtb); }
+  var RX_CTRL_BADGE = { atb: ['info', 'Antimicrobiano · 2 vias'], C1: ['warn', 'Controle especial'], A2: ['warn', 'Controle especial'], A1: ['bad', 'Notificação A'], B1: ['bad', 'Notificação B'] };
+  function rxBadgeCtrl(c) { var b = RX_CTRL_BADGE[c]; return b ? ' <span class="badge ' + b[0] + '">' + b[1] + '</span>' : ''; }
   function rxBotaoDroga(d) {
+    if (d.apres) return '<button type="button" class="card" data-rx-d="' + esc(d.id) + '"><span class="card-ic">🧾</span><span class="card-t"><b>' + esc(d.nome) + '</b><small>' + esc(d.apres) + ' · ' + esc(d.via) + '</small>' + (d.ctrl ? '<span class="badges">' + rxBadgeCtrl(d.ctrl) + '</span>' : '') + '</span><span class="chev">＋</span></button>';
     var dd = DB.DOSES[d.id];
     return '<button type="button" class="card" data-rx-d="' + esc(d.id) + '"><span class="card-ic">' + (isHV(d) ? '🔴' : '💊') + '</span><span class="card-t"><b>' + esc(d.nome) + '</b><small>' + esc(d.classe) + (dd && dd.adulto && dd.adulto.txt ? ' · ' + esc(dd.adulto.txt) : '') + '</small></span><span class="chev">＋</span></button>';
   }
-  function rxHV(id) { var d = D.DRUGS.filter(function (x) { return x.id === id; })[0]; return !!d && isHV(d); }
+  // item como a validação enxerga: o de consultório usa o id do banco de doses quando é a mesma substância
+  function rxParaValidar(it) { var a = RC.porId(it.id); return a && a.ref ? Object.assign({}, it, { id: a.ref }) : it; }
+  function rxGrupo(id) { var a = RC.porId(id); return a ? a.grupo || null : null; }
+  function rxPrescritor() { var p = store.get('prescritor', null); return p && typeof p === 'object' ? p : {}; }
 
   function viewPrescricao() {
-    setHeader('Prescrição e validação', true);
-    var r = rxCarregar(), area = (profissao() || {}).id, editando = -1;
-    var drugs = D.DRUGS.slice().sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); });
+    setHeader('Prescrição e receita', true);
+    var r = rxCarregar(), area = (profissao() || {}).id, editando = -1, pr = rxPrescritor();
+    var hosp = D.DRUGS.slice().sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); });
+    var amb = RC.LISTA.slice().sort(function (a, b) { return (a.nome + a.apres).localeCompare(b.nome + b.apres, 'pt-BR'); });
+    function fonte() { return r.modo === 'receita' ? amb.concat(hosp) : hosp; }
+    function medDe(id) { return RC.porId(id) || D.DRUGS.filter(function (x) { return x.id === id; })[0] || null; }
+    function campoP(k, rot, ph) { return '<div class="field"><label for="pr-' + k + '">' + rot + '</label><input class="txt" id="pr-' + k + '" data-pr="' + k + '" type="text" value="' + esc(pr[k] || '') + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '></div>'; }
     $app.innerHTML = '<div class="head-row"><p class="lead">' + (area === 'farmacia' ? 'Triagem da prescrição: alergia, duplicidade, interações, incompatibilidades, função renal, via exclusiva, alta vigilância e antídotos.' :
-        'Monte a prescrição item a item e veja na hora o que conferir: alergia, duplicidade, interações, função renal e alta vigilância.') + '</p>' + favButton('view:prescricao') + '</div>' +
-      '<div class="alert warn">⚕️ Apoio à conferência, com os dados cadastrados no app. Não substitui a avaliação do prescritor nem a validação farmacêutica. Nada sai do aparelho.</div>' +
+        'Monte a prescrição do internado ou a receita do consultório e da alta, com a checagem de segurança na hora.') + '</p>' + favButton('view:prescricao') + '</div>' +
+      '<div class="seg rx-modo" role="radiogroup" aria-label="Tipo">' + [['receita', '🧾 Receita (consultório, alta)'], ['hospitalar', '🏥 Prescrição hospitalar']].map(function (m) {
+        return '<label class="seg-opt"><input type="radio" name="rx-modo" value="' + m[0] + '"' + (r.modo === m[0] ? ' checked' : '') + '><span>' + m[1] + '</span></label>';
+      }).join('') + '</div>' +
+      '<div class="alert warn">⚕️ Apoio à prescrição e à conferência, com os dados cadastrados no app. A decisão e a assinatura são do prescritor. Nada sai do aparelho.</div>' +
+      '<details class="sec rx-presc" id="rx-presc"' + (r.modo === 'receita' ? '' : ' hidden') + '><summary><b>🥼 Meus dados de prescritor</b> <small id="rx-presc-res"></small></summary>' +
+        campoP('nome', 'Nome completo', 'Dra. Ana Souza') +
+        '<div class="row2"><div class="field"><label for="pr-conselho">Conselho</label><select id="pr-conselho" data-pr="conselho">' + ['CRM', 'CRO', 'COREN', 'CRMV'].map(function (c) { return '<option' + ((pr.conselho || 'CRM') === c ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div>' +
+        campoP('registro', 'Número', '12345') + '</div><div class="row2">' + campoP('uf', 'UF', 'SC') + campoP('rqe', 'RQE (se houver)', '') + '</div>' +
+        campoP('especialidade', 'Especialidade', 'Clínica médica') + campoP('endereco', 'Endereço do consultório ou serviço', 'Rua, número — bairro') +
+        '<div class="row2">' + campoP('cidade', 'Cidade', 'Joinville') + campoP('telefone', 'Telefone', '(47) 0000-0000') + '</div>' +
+        '<p class="note">Fica só neste aparelho e aparece no cabeçalho da receita impressa.</p></details>' +
       '<details class="sec rx-pac"' + (r.itens.length ? '' : ' open') + '><summary><b>👤 Paciente (sem identificação)</b> <small id="rx-pac-res"></small></summary>' +
         rxRenalHtml(r, 'rx-') +
         '<span class="lbl">Alergias</span><div class="am-chips rx-al">' + DB.ALERGIAS.map(function (a) {
           return '<button type="button" class="am-chip' + (r.alergias.indexOf(a.id) >= 0 ? ' on' : '') + '" data-rx-al="' + esc(a.id) + '" aria-pressed="' + (r.alergias.indexOf(a.id) >= 0) + '"><b>' + esc(a.nome) + '</b></button>';
-        }).join('') + '</div></details>' +
-      '<h2>Itens <small id="rx-n"></small></h2><div id="rx-itens"></div>' +
-      '<div class="sec rx-novo"><h3>➕ Adicionar medicamento</h3><div class="search"><input id="rx-q" type="search" placeholder="Buscar no bulário (ex.: ceftriaxona)…" autocomplete="off" aria-label="Buscar medicamento"></div><div class="list" id="rx-res"></div>' +
+        }).join('') + '</div><p class="note">O nome do paciente só é digitado na hora de imprimir e não fica salvo.</p></details>' +
+      '<h2>Itens <small id="rx-n"></small></h2><div id="rx-itens"></div><div id="rx-acoes"></div>' +
+      '<div class="sec rx-novo"><h3>➕ Adicionar medicamento</h3><div id="rx-rec"></div><div class="search"><input id="rx-q" type="search" placeholder="Buscar medicamento (ex.: amoxicilina)…" autocomplete="off" aria-label="Buscar medicamento"></div><div class="list" id="rx-res"></div>' +
         '<form class="form" id="rx-form" onsubmit="return false" hidden></form>' +
-        '<div id="rx-cls"><p class="note">Ou escolha pela classe:</p>' + PRX.porClasse(drugs).map(function (g) {
-          return '<details class="rx-cl" data-rx-cl="' + g.id + '"><summary><span>' + g.ic + '</span> <b>' + esc(g.nome) + '</b> <small>' + g.itens.length + '</small></summary><div class="list">' + g.itens.map(rxBotaoDroga).join('') + '</div></details>';
-        }).join('') + '</div></div>' +
+        '<div id="rx-cls"></div></div>' +
+      '<details class="sec rx-mod"><summary><b>📁 Modelos de prescrição</b> <small id="rx-mod-n"></small></summary><div id="rx-mod"></div></details>' +
       '<h2>' + (area === 'farmacia' ? '⚗️ Validação farmacêutica' : '🛡️ O que conferir') + '</h2><div id="rx-val" aria-live="polite"></div>' +
       '<div id="rx-tp"></div>' +
       '<div class="ref-btns"><a class="btn sm ghost" href="#/ajuste-renal">🫘 Ajuste renal</a><a class="btn sm ghost" href="#/alta-vigilancia">🔴 Alta vigilância</a><a class="btn sm ghost" href="#/compatibilidade">🔀 Interações</a><a class="btn sm ghost" href="#/antimicrobianos">🦠 Antimicrobianos</a></div>' +
       '<button type="button" class="btn ghost dangerb" id="rx-limpar">Nova prescrição (apaga os itens)</button>' +
-      '<details class="sec"><summary><b>📚 De onde vêm os alertas</b></summary><ul class="fontes"><li>Interações, incompatibilidades, vias exclusivas e antídotos: os mesmos da tela de Interações e compatibilidade do app.</li>' +
+      '<details class="sec"><summary><b>📚 Fontes e regras</b></summary><ul class="fontes"><li>Interações, incompatibilidades, vias exclusivas e antídotos: os mesmos da tela de Interações e compatibilidade do app.</li>' +
         '<li>Ajuste renal: limites de ClCr cadastrados nas doses de referência do app; ClCr por Cockcroft-Gault (Cockcroft & Gault, Nephron 1976).</li>' +
         '<li>Alta vigilância: lista de medicamentos potencialmente perigosos do ISMP Brasil, conforme marcada no bulário do app.</li>' +
-        '<li>Etapas da triagem: Resolução CFF nº 585/2013 (atribuições clínicas do farmacêutico) e RDC Anvisa nº 36/2013 (segurança do paciente).</li></ul>' +
+        '<li>Tipos de receita: Portaria SVS/MS nº 344/1998 (listas A, B e C; Receita de Controle Especial e Notificação de Receita) e RDC Anvisa nº 471/2021 (antimicrobianos). Confira a atualização vigente das listas.</li>' +
+        '<li>Medicamentos de consultório: nome, concentração e forma farmacêutica conforme as apresentações disponíveis no Brasil (Relação Nacional de Medicamentos Essenciais — RENAME). O app não sugere posologia: ela é do prescritor.</li>' +
+        '<li>Etapas da triagem: Resolução CFF nº 585/2013 e RDC Anvisa nº 36/2013.</li></ul>' +
         '<p class="note">“Nenhum alerta” não garante segurança: a checagem cobre só o que está cadastrado no app.</p></details>' +
-      revisaoLinha('prescricao') + '<div class="ref-btns">' + reportarHtml('Prescrição e validação') + '</div>';
+      revisaoLinha('prescricao') + '<div class="ref-btns">' + reportarHtml('Prescrição e receita') + '</div>';
 
     var $res = document.getElementById('rx-res'), $q = document.getElementById('rx-q'), $form = document.getElementById('rx-form');
     function ctx() { var c = rxClcr(r); return { clcr: c.v, clcrMetodo: c.metodo, alergias: r.alergias }; }
+    function bindDrogas(raiz) { raiz.querySelectorAll('[data-rx-d]').forEach(function (b) { b.onclick = function () { abrirForm(b.getAttribute('data-rx-d'), -1); }; }); }
+    function renderFonte() {
+      var cls = document.getElementById('rx-cls');
+      cls.innerHTML = '<p class="note">Ou escolha pela classe:</p>' + PRX.porClasse(fonte()).map(function (g) {
+        return '<details class="rx-cl" data-rx-cl="' + g.id + '"><summary><span>' + g.ic + '</span> <b>' + esc(g.nome) + '</b> <small>' + g.itens.length + '</small></summary><div class="list">' + g.itens.map(rxBotaoDroga).join('') + '</div></details>';
+      }).join('');
+      bindDrogas(cls);
+      var rec = store.get('rxRecentes', []).filter(function (x) { return x && x.modo === r.modo; }).slice(0, 8);
+      document.getElementById('rx-rec').innerHTML = rec.length ? '<span class="lbl">Usados recentemente</span><div class="pchips rx-recs">' + rec.map(function (x, i) {
+        return '<button type="button" class="pchip" data-rx-rec="' + i + '">' + esc(x.nome + (x.apres ? ' ' + x.apres.split(' ')[0] + ' ' + (x.apres.split(' ')[1] || '') : '')) + '</button>';
+      }).join('') + '</div>' : '';
+      document.querySelectorAll('[data-rx-rec]').forEach(function (b) { b.onclick = function () { var x = rec[+b.getAttribute('data-rx-rec')]; abrirForm(x.id, -1, x.id ? '' : x.nome, x); }; });
+      $q.placeholder = r.modo === 'receita' ? 'Buscar medicamento (ex.: amoxicilina)…' : 'Buscar no bulário (ex.: ceftriaxona)…';
+      document.getElementById('rx-presc').hidden = r.modo !== 'receita';
+    }
+    function renderModelos() {
+      var ms = store.get('rxModelos', []);
+      document.getElementById('rx-mod-n').textContent = ms.length ? '(' + ms.length + ')' : '';
+      document.getElementById('rx-mod').innerHTML = (ms.length ? '<div class="list">' + ms.map(function (m, i) {
+        return '<div class="rx-modl"><span class="card-t"><b>' + esc(m.nome) + '</b><small>' + (m.modo === 'receita' ? '🧾 ' : '🏥 ') + esc(m.itens.map(function (x) { return x.nome; }).join(', ')) + '</small></span>' +
+          '<button type="button" class="btn sm" data-rx-mu="' + i + '">Usar</button><button type="button" class="icon-btn" data-rx-mx="' + i + '" aria-label="Excluir modelo ' + esc(m.nome) + '">🗑️</button></div>';
+      }).join('') + '</div>' : '<p class="note">Salve prescrições que você repete (ex.: “Amigdalite adulto”, “Pós-operatório”) e use com um toque.</p>') +
+        '<button type="button" class="btn sm ghost" id="rx-msalvar"' + (r.itens.length ? '' : ' disabled') + '>💾 Salvar os itens atuais como modelo</button>';
+      document.querySelectorAll('[data-rx-mu]').forEach(function (b) { b.onclick = function () {
+        var m = ms[+b.getAttribute('data-rx-mu')]; m.itens.forEach(function (x) { r.itens.push(Object.assign({}, x)); });
+        if (m.modo && m.modo !== r.modo) { r.modo = m.modo; document.querySelector('input[name=rx-modo][value=' + m.modo + ']').checked = true; renderFonte(); }
+        render(); toast('Modelo “' + m.nome + '” aplicado');
+      }; });
+      document.querySelectorAll('[data-rx-mx]').forEach(function (b) { b.onclick = function () {
+        var i = +b.getAttribute('data-rx-mx');
+        ask({ titulo: 'Excluir modelo', msg: 'Excluir o modelo “' + ms[i].nome + '”?', ok: 'Excluir' }).then(function (ok) { if (!ok) return; ms.splice(i, 1); store.set('rxModelos', ms); renderModelos(); });
+      }; });
+      document.getElementById('rx-msalvar').onclick = function () {
+        ask({ titulo: 'Salvar modelo', msg: 'Nome do modelo (sem dados do paciente):', input: true, ph: 'ex.: Amigdalite adulto', ok: 'Salvar' }).then(function (nome) {
+          nome = (nome || '').trim(); if (!nome) return;
+          ms.unshift({ nome: nome, modo: r.modo, itens: r.itens.map(function (x) { return Object.assign({}, x); }) });
+          store.set('rxModelos', ms.slice(0, 50)); renderModelos(); toast('Modelo salvo');
+        });
+      };
+    }
     function render() {
       rxSalvar(r);
       var c = ctx(), al = r.alergias.map(function (id) { var a = DB.ALERGIAS.filter(function (x) { return x.id === id; })[0]; return a ? a.nome : id; });
       document.getElementById('rx-pac-res').textContent = (c.clcr ? '· ClCr ≈ ' + Math.round(c.clcr) + ' mL/min' : '· ClCr não informado') + (al.length ? ' · alergia: ' + al.join(', ') : '');
+      document.getElementById('rx-presc-res').textContent = pr.nome ? '· ' + pr.nome + (pr.registro ? ' · ' + (pr.conselho || 'CRM') + ' ' + pr.registro + (pr.uf ? '/' + pr.uf : '') : '') : '· preencha para imprimir';
       document.getElementById('rx-n').textContent = r.itens.length ? '(' + r.itens.length + ')' : '';
-      var alertas = PRX.validar(r.itens, c, DB, { P: P, hv: rxHV, nome: rxNome });
+      var val = r.itens.map(rxParaValidar);
+      var alertas = PRX.validar(val, c, DB, { P: P, hv: rxHV, nome: rxNome, grupo: rxGrupo });
       document.getElementById('rx-itens').innerHTML = r.itens.length ? '<ol class="rx-l">' + r.itens.map(function (it, i) {
-        var marcas = alertas.filter(function (a) { return a.sev !== 'info' && it.id && a.ids.indexOf(it.id) >= 0; });
+        var vid = val[i].id, marcas = alertas.filter(function (a) { return a.sev !== 'info' && vid && a.ids.indexOf(vid) >= 0; });
         var pior = marcas.some(function (a) { return a.sev === 'grave'; }) ? 'bad' : marcas.length ? 'warn' : '';
-        return '<li class="rx-i ' + pior + '"><div class="rx-t"><b>' + esc(it.nome) + '</b>' + (it.id && rxHV(it.id) ? ' <span class="badge bad">Alta vigilância</span>' : '') +
+        var sub = it.posologia ? (it.apres ? it.apres + (it.quantidade ? ' — ' + it.quantidade : '') + ' · ' : '') + it.posologia : PRX.linhaItem(it, i).replace(/^\d+\. /, '').replace(it.nome, '').trim();
+        return '<li class="rx-i ' + pior + '"><div class="rx-t"><b>' + esc(it.nome) + '</b>' + (vid && rxHV(vid) ? ' <span class="badge bad">Alta vigilância</span>' : '') +
+          (r.modo === 'receita' ? rxBadgeCtrl(rxCtrl(it)) : '') +
           (marcas.length ? ' <span class="badge ' + pior + '">' + marcas.length + (marcas.length > 1 ? ' alertas' : ' alerta') + '</span>' : '') +
-          '<small>' + esc(PRX.linhaItem(it, i).replace(/^\d+\. /, '').replace(it.nome, '').trim()) + '</small></div>' +
+          '<small>' + esc(sub) + '</small></div>' +
           '<span class="rx-ac"><button type="button" class="icon-btn" data-rx-ed="' + i + '" aria-label="Editar ' + esc(it.nome) + '">✏️</button><button type="button" class="icon-btn" data-rx-rm="' + i + '" aria-label="Remover ' + esc(it.nome) + '">🗑️</button></span></li>';
-      }).join('') + '</ol>' : '<div class="empty-box">📝<p>Nenhum item ainda. Busque um medicamento abaixo ou use “Adicionar à prescrição” no preparo (Atender) e na infusão contínua.</p></div>';
+      }).join('') + '</ol>' : '<div class="empty-box">📝<p>Nenhum item ainda. Busque abaixo, escolha pela classe, use um modelo ou o botão “Adicionar à prescrição” do preparo e da infusão.</p></div>';
+      var docs = r.modo === 'receita' && r.itens.length ? RC.separar(r.itens, rxEhAtb) : [];
+      document.getElementById('rx-acoes').innerHTML = r.modo === 'receita' && r.itens.length ?
+        '<div class="rx-docs-res">' + docs.map(function (d) { var n = d.grupos.reduce(function (a, g) { return a + g.itens.length; }, 0); return '<span class="badge ' + (d.tipo === 'notificacao' ? 'bad' : d.tipo === 'simples' ? '' : 'warn') + '">' + esc(d.nome) + ' · ' + n + '</span>'; }).join('') + '</div>' +
+        '<div class="ref-btns"><a class="btn" href="#/receita" id="rx-gerar">🖨️ Gerar receita (imprimir ou PDF)</a><button type="button" class="btn ghost" id="rx-enviar">📤 Enviar texto ao paciente</button></div>' : '';
+      var en = document.getElementById('rx-enviar'); if (en) en.onclick = function () { compartilharTexto(RC.texto(r.itens, pr), 'Receita'); };
       var cont = PRX.contar(alertas);
       document.getElementById('rx-val').innerHTML = r.itens.length ?
         '<div class="rx-tri"><span class="badge bad">' + cont.grave + ' grave' + (cont.grave === 1 ? '' : 's') + '</span><span class="badge warn">' + cont.moderada + ' moderado' + (cont.moderada === 1 ? '' : 's') + '</span><span class="badge info">' + cont.info + ' informativo' + (cont.info === 1 ? '' : 's') + '</span></div>' +
         (alertas.length ? alertas.map(function (a) { return '<div class="int-item ' + sevClass(a.sev) + '"><b>' + sevIcon(a.sev) + ' ' + esc(a.tipo) + '</b><p>' + esc(a.txt) + '</p></div>'; }).join('')
           : '<div class="alert ok-box">✅ Nenhum alerta cadastrado para estes itens.</div>') : '';
-      porTexto(document.getElementById('rx-tp'), r.itens.length ? PRX.texto(r.itens, alertas, formatoTexto(), c, new Date(), al) : '');
+      if (r.modo === 'receita') porTexto(document.getElementById('rx-tp'), r.itens.length ? RC.texto(r.itens, pr) : '', true);
+      else porTexto(document.getElementById('rx-tp'), r.itens.length ? PRX.texto(val.map(function (x, i) { return Object.assign({}, x, { nome: r.itens[i].nome }); }), alertas, formatoTexto(), c, new Date(), al) : '');
       $app.querySelectorAll('[data-rx-rm]').forEach(function (b) { b.onclick = function () { var i = +b.getAttribute('data-rx-rm'), it = r.itens[i]; r.itens.splice(i, 1); if (editando === i) fecharForm(); render(); toast(it.nome + ' removido'); }; });
       $app.querySelectorAll('[data-rx-ed]').forEach(function (b) { b.onclick = function () { abrirForm(null, +b.getAttribute('data-rx-ed')); }; });
+      var ms = document.getElementById('rx-msalvar'); if (ms) ms.disabled = !r.itens.length;
     }
     tpRerender = render;
     function buscar() {
       var t = norm($q.value.trim());
       document.getElementById('rx-cls').hidden = !!t;
       if (!t) { $res.innerHTML = ''; return; }
-      var ok = drugs.filter(function (d) { return norm(d.nome + ' ' + d.classe).indexOf(t) >= 0; }).slice(0, 8);
-      $res.innerHTML = ok.length ? ok.map(rxBotaoDroga).join('') : '<p class="empty-msg">Nenhum medicamento. Você pode digitar um item livre:</p><button type="button" class="btn sm ghost" id="rx-livre">➕ Adicionar “' + esc($q.value.trim()) + '” como item livre</button>';
-      $res.querySelectorAll('[data-rx-d]').forEach(function (b) { b.onclick = function () { abrirForm(b.getAttribute('data-rx-d'), -1); }; });
-      var lv = document.getElementById('rx-livre'); if (lv) lv.onclick = function () { abrirForm('', -1, $q.value.trim()); };
+      var ok = fonte().filter(function (d) { return norm(d.nome + ' ' + (d.apres || d.classe)).indexOf(t) >= 0; }).slice(0, 10);
+      $res.innerHTML = ok.length ? ok.map(rxBotaoDroga).join('') : '<p class="empty-msg">Nenhum medicamento. Você pode digitar um item livre:</p>';
+      $res.innerHTML += '<button type="button" class="btn sm ghost" id="rx-livre">➕ Adicionar “' + esc($q.value.trim()) + '” como item livre</button>';
+      bindDrogas($res);
+      document.getElementById('rx-livre').onclick = function () { abrirForm('', -1, $q.value.trim()); };
     }
-    function fecharForm() { editando = -1; $form.hidden = true; $form.innerHTML = ''; }
-    function abrirForm(id, idx, livre) {
+    function fecharForm() { editando = -1; $form.hidden = true; $form.innerHTML = ''; $form.oninput = $form.onchange = null; }
+    function inp(k, rot, v, ph, extra) { return '<div class="field"><label for="rx-' + k + '">' + rot + '</label><input class="txt" id="rx-' + k + '" type="text" value="' + esc(v == null ? '' : String(v)) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + (extra || '') + '></div>'; }
+    function sel(k, rot, ops, v) { return '<div class="field"><label for="rx-' + k + '">' + rot + '</label><select id="rx-' + k + '">' + ops.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select></div>'; }
+    function abrirForm(id, idx, livre, base) {
       editando = idx;
-      var it = idx >= 0 ? r.itens[idx] : null, dd = id ? DB.DOSES[id] : null, d = id ? D.DRUGS.filter(function (x) { return x.id === id; })[0] : null;
-      if (it) { id = it.id; dd = id ? DB.DOSES[id] : null; }
-      var nomeIt = it ? it.nome : d ? d.nome : livre;
-      var viaSug = it ? it.via : dd && dd.via === 'continua' ? 'EV contínuo' : dd && (dd.via === 'infusao' || dd.via === 'bolus') ? 'EV' : dd && /IM/.test(dd.viaTxt || '') ? 'IM' : '';
+      var it = idx >= 0 ? r.itens[idx] : base || null;
+      if (idx >= 0) id = it.id;
+      var med = id ? medDe(id) : null;
+      var nomeIt = it ? it.nome : med ? med.nome : livre;
+      if (r.modo === 'receita' && (idx < 0 || it.posologia || !it.dose)) return formReceita(id, med, nomeIt, it, idx >= 0);
+      $form.oninput = $form.onchange = null;
+      var dd = id ? DB.DOSES[id] : null;
+      var viaSug = idx >= 0 || base ? it.via : dd && dd.via === 'continua' ? 'EV contínuo' : dd && (dd.via === 'infusao' || dd.via === 'bolus') ? 'EV' : dd && /IM/.test(dd.viaTxt || '') ? 'IM' : '';
       var dilSug = it ? it.diluicao || '' : dd && dd.diluente && dd.volDil ? 'em ' + dd.volDil + ' mL de ' + dd.diluente : '';
       var tempoSug = it ? it.tempo || '' : dd && dd.tempo ? dd.tempo + ' min' : '';
-      function inp(k, rot, v, ph) { return '<div class="field"><label for="rx-' + k + '">' + rot + '</label><input id="rx-' + k + '" type="text" value="' + esc(v || '') + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '></div>'; }
-      $form.innerHTML = '<h3>' + (it ? '✏️ Editar' : '➕') + ' ' + esc(nomeIt) + '</h3>' +
+      $form.innerHTML = '<h3>' + (idx >= 0 ? '✏️ Editar' : '➕') + ' ' + esc(nomeIt) + '</h3>' +
         (dd && dd.adulto && dd.adulto.txt ? '<p class="note">Referência do app (adulto): ' + esc(dd.adulto.txt) + (dd.freq ? ' · ' + esc(dd.freq) : '') + (dd.renal ? ' · ajuste se ClCr < ' + dd.renal.clcr + ' mL/min' : '') + '</p>' : '') +
         inp('dose', 'Dose', it ? it.dose : '', 'ex.: 1 g') +
-        '<div class="field"><label for="rx-via">Via</label><select id="rx-via">' + ['', ].concat(PRX.VIAS).map(function (v) { return '<option' + (v === viaSug ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('') + '</select></div>' +
+        sel('via', 'Via', [''].concat(PRX.VIAS), viaSug) +
         inp('intervalo', 'Intervalo', it ? it.intervalo : dd && dd.freq ? dd.freq : '', 'ex.: a cada 12 h') +
         '<div class="row2">' + inp('diluicao', 'Diluição', dilSug, 'ex.: em 100 mL de SF 0,9%') + inp('tempo', 'Tempo de infusão', tempoSug, 'ex.: 30 min') + '</div>' +
         inp('obs', 'Observação', it ? it.obs : '', 'ex.: se dor, se febre') +
-        '<div class="ref-btns"><button type="button" class="btn" id="rx-ok">' + (it ? 'Salvar alteração' : 'Adicionar') + '</button><button type="button" class="btn ghost" id="rx-cancel">Cancelar</button></div>';
+        '<div class="ref-btns"><button type="button" class="btn" id="rx-ok">' + (idx >= 0 ? 'Salvar alteração' : 'Adicionar') + '</button><button type="button" class="btn ghost" id="rx-cancel">Cancelar</button></div>';
+      mostrarForm('rx-dose', function (v) {
+        var novo = { id: id || '', nome: nomeIt, dose: v('dose'), via: v('via'), intervalo: v('intervalo'), diluicao: /^EV/.test(v('via')) ? v('diluicao') : '', tempo: /^EV/.test(v('via')) ? v('tempo') : '', obs: v('obs') };
+        if (!novo.dose) { toast('Informe a dose.', true); document.getElementById('rx-dose').focus(); return null; }
+        return novo;
+      });
+    }
+    function formReceita(id, med, nomeIt, it, editar) {
+      var a = id ? RC.porId(id) : null;
+      if (!it && id) it = store.get('rxRecentes', []).filter(function (x) { return x && x.id === id && x.modo === 'receita'; })[0] || null;
+      var lembrou = !editar && it && it.posologia;
+      var forma = it && it.forma || (a ? a.forma : med ? 'ampola' : 'comprimido');
+      var via = it && it.via || (a ? a.via : med && DB.DOSES[id] && /IM/.test(DB.DOSES[id].viaTxt || '') ? 'IM' : med ? 'EV' : 'VO');
+      var ivs = RC.INTERVALOS.map(function (x) { return x[0]; }), ivAtual = it && it.intervalo || '';
+      $form.innerHTML = '<h3>' + (editar ? '✏️ Editar' : '➕') + ' ' + esc(nomeIt) + '</h3>' +
+        (lembrou ? '<p class="note">↩️ Preenchido com a última posologia que você usou para este medicamento.</p>' : '') +
+        (a && a.ctrl ? '<div class="alert ' + (a.ctrl === 'A1' || a.ctrl === 'B1' ? 'bad' : 'warn') + '">' + esc(RC.LISTA_NOME[a.ctrl] || a.ctrl) + (a.ctrl === 'A1' || a.ctrl === 'B1' ? ': precisa do talonário de Notificação de Receita; o app lista o item, mas não imprime este documento.' : '') + '</div>' : '') +
+        inp('apres', 'Apresentação', it && it.apres != null ? it.apres : a ? a.apres : '', 'ex.: 500 mg comprimido') +
+        '<div class="row2">' + inp('qtd', 'Quantidade por dose', it && it.qtdDose != null ? String(it.qtdDose).replace('.', ',') : '', 'ex.: 1', ' inputmode="decimal"') + sel('forma', 'Unidade', Object.keys(RC.FORMAS), forma) + '</div>' +
+        '<div class="row2">' + sel('via', 'Via', RC.VIAS, via) +
+          '<div class="field"><label for="rx-iv">Intervalo</label><select id="rx-iv">' + ['', ].concat(ivs).concat(['outro…']).map(function (o) { return '<option' + (o === ivAtual || (o === 'outro…' && ivAtual && ivs.indexOf(ivAtual) < 0) ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select></div></div>' +
+        '<div id="rx-ivo-w"' + (ivAtual && ivs.indexOf(ivAtual) < 0 ? '' : ' hidden') + '>' + inp('ivo', 'Intervalo (texto livre)', ivs.indexOf(ivAtual) < 0 ? ivAtual : '', 'ex.: antes do café da manhã') + '</div>' +
+        '<div class="row2">' + inp('dur', 'Duração (dias)', it && it.duracao || '', 'ex.: 7', ' inputmode="numeric"') +
+          '<div class="field"><span class="lbl">&nbsp;</span><label class="rx-cont"><input type="checkbox" id="rx-cont"' + (it && it.continuo ? ' checked' : '') + '> Uso contínuo</label></div></div>' +
+        inp('qt', 'Quantidade total a dispensar', it && it.quantidade || '', 'calculada quando possível — ex.: 1 frasco') +
+        inp('instr', 'Orientações ao paciente', it && it.instrucoes || '', 'ex.: após as refeições') +
+        '<div class="rx-prev" id="rx-prev" aria-live="polite"></div>' +
+        '<div class="ref-btns"><button type="button" class="btn" id="rx-ok">' + (editar ? 'Salvar alteração' : 'Adicionar à receita') + '</button><button type="button" class="btn ghost" id="rx-cancel">Cancelar</button></div>';
+      var qtManual = !!(it && it.quantidade && editar);
+      function ler() {
+        function v(k) { return document.getElementById('rx-' + k).value.trim(); }
+        var iv = v('iv') === 'outro…' ? v('ivo') : v('iv');
+        var o = { modo: 'receita', id: id || '', nome: nomeIt, apres: v('apres'), forma: v('forma'), qtdDose: v('qtd'), via: v('via'), intervalo: iv, duracao: document.getElementById('rx-cont').checked ? '' : v('dur'), continuo: document.getElementById('rx-cont').checked, instrucoes: v('instr') };
+        if (a && a.ctrl) o.ctrl = a.ctrl;
+        var q = RC.quantidade(o);
+        if (!qtManual) { document.getElementById('rx-qt').value = q ? q.txt : ''; }
+        o.quantidade = v('qt');
+        o.posologia = RC.posologia(o);
+        return o;
+      }
+      function prev() { var o = ler(); document.getElementById('rx-prev').innerHTML = '<small>Como vai sair na receita</small><b>' + esc(RC.linhaReceita(o)) + '</b><span>' + esc(o.posologia) + '</span>'; }
+      $form.oninput = function (e) { if (e.target.id === 'rx-qt') qtManual = !!e.target.value; prev(); };
+      $form.onchange = function (e) { if (e.target.id === 'rx-iv') document.getElementById('rx-ivo-w').hidden = e.target.value !== 'outro…'; if (e.target.id === 'rx-cont') document.getElementById('rx-dur').disabled = e.target.checked; prev(); };
+      document.getElementById('rx-dur').disabled = !!(it && it.continuo);
+      mostrarForm('rx-qtd', function () {
+        var o = ler();
+        if (!o.qtdDose && o.forma !== 'aplicação') { toast('Informe a quantidade por dose.', true); document.getElementById('rx-qtd').focus(); return null; }
+        if (!o.intervalo) { toast('Escolha o intervalo.', true); document.getElementById('rx-iv').focus(); return null; }
+        var rec = store.get('rxRecentes', []).filter(function (x) { return x && !(x.id === o.id && x.nome === o.nome && x.modo === 'receita'); });
+        rec.unshift(o); store.set('rxRecentes', rec.slice(0, 20));
+        return o;
+      });
+      prev();
+    }
+    function mostrarForm(foco, montar) {
       $form.hidden = false;
-      document.getElementById('rx-dose').focus();
+      document.getElementById(foco).focus();
       document.getElementById('rx-cancel').onclick = fecharForm;
       document.getElementById('rx-ok').onclick = function () {
         function v(k) { return document.getElementById('rx-' + k).value.trim(); }
-        var novo = { id: id || '', nome: nomeIt, dose: v('dose'), via: v('via'), intervalo: v('intervalo'), diluicao: /^EV/.test(v('via')) ? v('diluicao') : '', tempo: /^EV/.test(v('via')) ? v('tempo') : '', obs: v('obs') };
-        if (!novo.dose) { toast('Informe a dose.', true); document.getElementById('rx-dose').focus(); return; }
+        var novo = montar(v); if (!novo) return;
         var era = editando;
         if (era >= 0) r.itens[era] = novo; else r.itens.push(novo);
-        fecharForm(); $q.value = ''; buscar(); render();
+        fecharForm(); $q.value = ''; buscar(); render(); renderFonte();
         toast(era >= 0 ? 'Item alterado' : novo.nome + ' adicionado');
       };
       $form.scrollIntoView({ block: 'nearest' });
     }
     $q.oninput = buscar; addVoz($q);
-    $app.querySelectorAll('#rx-cls [data-rx-d]').forEach(function (b) { b.onclick = function () { abrirForm(b.getAttribute('data-rx-d'), -1); }; });
+    $app.querySelectorAll('input[name=rx-modo]').forEach(function (i) { i.onchange = function () { r.modo = i.value; fecharForm(); renderFonte(); buscar(); render(); }; });
+    var $presc = document.getElementById('rx-presc');
+    $presc.addEventListener('input', function () { $presc.querySelectorAll('[data-pr]').forEach(function (i) { pr[i.getAttribute('data-pr')] = i.value.trim(); }); store.set('prescritor', pr); render(); });
+    $presc.addEventListener('change', function () { $presc.querySelectorAll('[data-pr]').forEach(function (i) { pr[i.getAttribute('data-pr')] = i.value.trim(); }); store.set('prescritor', pr); render(); });
     var $pac = $app.querySelector('.rx-pac');
     $pac.addEventListener('input', function () { rxLerRenal(r, $pac); render(); });
     $pac.addEventListener('change', function () { rxLerRenal(r, $pac); render(); });
@@ -1368,8 +1506,60 @@
       };
     });
     document.getElementById('rx-limpar').onclick = function () {
-      ask({ titulo: 'Nova prescrição', msg: 'Apagar os itens da prescrição atual neste aparelho? Os dados do paciente continuam.', ok: 'Apagar' }).then(function (ok) { if (!ok) return; r.itens = []; fecharForm(); render(); toast('Prescrição apagada'); });
+      ask({ titulo: 'Nova prescrição', msg: 'Apagar os itens da prescrição atual neste aparelho? Os dados do paciente, os modelos e seus dados de prescritor continuam.', ok: 'Apagar' }).then(function (ok) { if (!ok) return; r.itens = []; fecharForm(); render(); toast('Prescrição apagada'); });
     };
+    renderFonte(); renderModelos(); render();
+  }
+
+  // ---- Receita para imprimir (PDF) ----
+  function viewReceita() {
+    setHeader('Receita para imprimir', true);
+    var r = rxCarregar(), pr = rxPrescritor();
+    if (!r.itens.length) { $app.innerHTML = '<div class="empty-box">🧾<p>Nenhum item na prescrição.</p><a class="btn" href="#/prescricao">Montar a receita</a></div>'; return; }
+    document.body.classList.add('rc-imprimir');
+    var docs = RC.separar(r.itens, rxEhAtb), hoje = new Date(), pac = { nome: '', end: '' }, dataIso = hoje.toISOString().slice(0, 10);
+    $app.innerHTML = '<div class="rc-ctrl no-print">' +
+        (!pr.nome || !pr.registro ? '<div class="alert warn">🥼 Preencha seus dados de prescritor (nome e registro no conselho) na tela de prescrição para o cabeçalho sair completo. <a href="#/prescricao">Preencher</a></div>' : '') +
+        '<div class="field"><label for="rc-nome">Nome do paciente</label><input class="txt" id="rc-nome" type="text" autocomplete="off" placeholder="Não fica salvo no aparelho"></div>' +
+        (docs.some(function (d) { return d.tipo === 'especial'; }) ? '<div class="field"><label for="rc-end">Endereço do paciente (obrigatório no controle especial)</label><input class="txt" id="rc-end" type="text" autocomplete="off" placeholder="Não fica salvo no aparelho"></div>' : '') +
+        '<div class="field"><label for="rc-data">Data</label><input id="rc-data" type="date" value="' + dataIso + '"></div>' +
+        '<div class="ref-btns"><button type="button" class="btn" id="rc-print">🖨️ Imprimir ou salvar PDF</button><a class="btn ghost" href="#/prescricao">‹ Voltar e editar</a></div>' +
+        '<p class="note">No celular, escolha “Salvar como PDF” na impressão para enviar o arquivo. A receita só vale com a sua assinatura (manuscrita, ou digital com certificado ICP-Brasil quando o arquivo for assinado em um assinador).</p>' +
+      '</div><div class="rc-docs" id="rc-docs"></div>';
+    function dataExtenso() { var d = document.getElementById('rc-data').value; var dt = d ? new Date(d + 'T12:00:00') : hoje; return dt.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }); }
+    function cab() {
+      return '<header class="rc-cab"><b>' + esc(pr.nome || '________________________') + '</b><span>' + esc([pr.especialidade, (pr.conselho || 'CRM') + ' ' + (pr.registro || '______') + (pr.uf ? '/' + pr.uf : ''), pr.rqe ? 'RQE ' + pr.rqe : ''].filter(Boolean).join(' · ')) + '</span>' +
+        (pr.endereco || pr.telefone ? '<span>' + esc([pr.endereco, pr.cidade, pr.telefone].filter(Boolean).join(' · ')) + '</span>' : '') + '</header>';
+    }
+    function itemHtml(x, n) {
+      var it = x.it, pos = RC.descricao(it), q = RC.linhaReceita(it).split(' — ');
+      return '<li value="' + n + '"><div class="rc-l"><b>' + esc(q[0]) + '</b><span class="rc-pt"></span><span>' + esc(q[1] || '') + '</span></div><p>' + esc(pos) + '</p></li>';
+    }
+    function folha(d, via) {
+      var n = 0;
+      return '<section class="rc-folha">' + cab() +
+        '<h2 class="rc-tit">' + esc(d.tipo === 'especial' ? 'Receituário de Controle Especial' : 'Receituário') + '</h2>' +
+        (d.vias > 1 ? '<p class="rc-via">' + (via === 1 ? '1ª via — retida na farmácia' : '2ª via — paciente') + '</p>' : '') +
+        '<div class="rc-pac"><span>Paciente: <b>' + esc(pac.nome || '__________________________________') + '</b></span>' + (d.tipo === 'especial' ? '<span>Endereço: ' + esc(pac.end || '__________________________________') + '</span>' : '') + '</div>' +
+        d.grupos.map(function (g) { return '<h3 class="rc-uso">' + esc(g.uso) + '</h3><ol class="rc-itens">' + g.itens.map(function (x) { n++; return itemHtml(x, n); }).join('') + '</ol>'; }).join('') +
+        '<footer class="rc-pe"><p>' + esc((pr.cidade ? pr.cidade + ', ' : '') + dataExtenso()) + '</p><div class="rc-ass"><span></span>' + esc(pr.nome || 'Assinatura e carimbo') + (pr.registro ? '<small>' + esc((pr.conselho || 'CRM') + ' ' + pr.registro + (pr.uf ? '/' + pr.uf : '')) + '</small>' : '') + '</div>' +
+          (d.tipo === 'especial' ? '<div class="rc-ident"><div><b>Identificação do comprador</b><p>Nome: ______________________</p><p>RG: __________ Órgão emissor: ______</p><p>Endereço: ______________________</p><p>Cidade: ____________ UF: ___ Telefone: __________</p></div>' +
+            '<div><b>Identificação do fornecedor</b><p>Data: ___/___/______</p><p>Assinatura do farmacêutico: ______________</p></div></div>' : '') +
+          (d.obs ? '<p class="rc-obs">' + esc(d.obs) + '</p>' : '') + '</footer></section>';
+    }
+    function render() {
+      var out = '';
+      docs.forEach(function (d) {
+        if (d.tipo === 'notificacao') {
+          out += '<div class="alert bad no-print">⛔ <b>Não incluídos (Notificação de Receita):</b> ' + esc(d.grupos.map(function (g) { return g.itens.map(function (x) { return x.it.nome + (x.it.apres ? ' ' + x.it.apres : ''); }).join(', '); }).join(', ')) + '. ' + esc(d.obs) + '</div>';
+          return;
+        }
+        for (var v = 1; v <= Math.max(1, d.vias); v++) out += folha(d, v);
+      });
+      document.getElementById('rc-docs').innerHTML = out;
+    }
+    ['rc-nome', 'rc-end', 'rc-data'].forEach(function (k) { var e = document.getElementById(k); if (e) e.oninput = e.onchange = function () { pac.nome = (document.getElementById('rc-nome') || {}).value || ''; pac.end = (document.getElementById('rc-end') || {}).value || ''; render(); }; });
+    document.getElementById('rc-print').onclick = function () { window.print(); };
     render();
   }
 
@@ -6123,7 +6313,7 @@
       ['uti', '🫁', 'UTI e paciente crítico', [['#/uti', '🏥', 'Aba UTI'], ['#/assistente-vm', '🫁', 'Assistente de ventilação (VM, VNI, alto fluxo)'], ['#/infusao', '🫀', 'Drogas vasoativas / infusão contínua'],
         ['#/gasometria', '🧪', 'Interpretar gasometria'], ['#/calc/relacao-pf', '🫁', 'Relação P/F'], ['#/escala/rass', '📋', 'RASS'], ['#/ecg', '💓', 'ECG básico']]],
       ['med', '💊', 'Medicamentos', [['#/drogas', '💊', 'Bulário'], ['#/aplicacao', '💉', 'Aplicação de medicamentos'], ['#/aplicacao/sonda', '🧷', 'Posso triturar? (sonda)'], ['#/aplicacao/certos', '✅', 'Checklist dos 9 certos'], ['#/aplicacao/conserv', '🗓️', 'Estabilidade e proteção da luz'], ['#/classes', '🧭', 'Classes de medicamentos'], ['#/antimicrobianos', '🦠', 'Antibióticos e resistência'], ['#/compatibilidade', '🔗', 'Interações e compatibilidade em Y'],
-        ['#/hipodermoclise', '💧', 'Hipodermóclise'], ['#/scanner', '📷', 'Ler código de barras da caixa'], ['#/conferencia', '✅', 'Conferência das fichas'], ['#/prescricao', '📝', 'Prescrição e validação'], ['#/ajuste-renal', '🫘', 'Ajuste renal de doses'], ['#/alta-vigilancia', '🔴', 'Alta vigilância']]],
+        ['#/hipodermoclise', '💧', 'Hipodermóclise'], ['#/scanner', '📷', 'Ler código de barras da caixa'], ['#/conferencia', '✅', 'Conferência das fichas'], ['#/prescricao', '🧾', 'Receita e prescrição'], ['#/ajuste-renal', '🫘', 'Ajuste renal de doses'], ['#/alta-vigilancia', '🔴', 'Alta vigilância']]],
       ['calc', '🧮', 'Cálculos e avaliação', [['#/calculadoras', '🧮', 'Todas as calculadoras'], ['#/calc/gotejamento', '💧', 'Gotejamento'], ['#/escalas', '📋', 'Escalas clínicas'], ['#/escala/glasgow', '🧠', 'Glasgow'], ['#/escala/news2', '📊', 'NEWS2'],
         ['#/escala-historico', '🗂️', 'Avaliações salvas'], ['#/laboratorio', '🧪', 'Valores laboratoriais']]],
       ['cuid', '📑', 'Protocolos e cuidado', [['#/protocolos', '📑', 'Protocolos'], ['#/pops', '📘', 'POPs de enfermagem'], ['#/processo-enfermagem', '🧾', 'Processo de Enfermagem']].concat(MOD.MODULOS.map(function (m) { return ['#/modulo/' + m.id, m.icon, m.nome]; }))],
@@ -6333,7 +6523,7 @@
     var parts = h.split('/');
     window.scrollTo(0, 0);
     pararPCRTimers();
-    tpRerender = null; tpTexto = ''; rxAtual = null;
+    tpRerender = null; tpTexto = ''; rxAtual = null; document.body.classList.remove('rc-imprimir');
     var rk = { protocolo: 'prot:' + parts[1], sri: 'view:sri', hipodermoclise: 'view:hipo', calc: 'calc:' + parts[1], droga: 'droga:' + parts[1], escala: 'escala:' + parts[1], pcr: 'view:pcr', 'emergencia-ped': 'view:emergped', compatibilidade: 'view:compat', infusao: 'view:infusao', modulo: 'mod:' + parts[1], scanner: 'view:scanner', classes: 'view:classes', plantao: 'view:plantao', sbar: 'view:sbar', antimicrobianos: 'view:antimicrobianos', pop: 'pop:' + parts[1], 'processo-enfermagem': 'view:pe', laboratorio: 'view:lab', ecg: 'view:ecg', ventilador: 'view:vent', 'assistente-vm': 'view:avm', codigo: 'cod:' + parts[1], choque: 'view:choque', prescricao: 'view:prescricao', 'ajuste-renal': 'view:ajuste-renal', 'alta-vigilancia': 'view:alta-vigilancia', gasometria: 'view:gaso', queimados: 'view:queim', monitor: 'view:monitor', treino: 'view:treino' }[parts[0]];
     if (rk && (parts[1] || rk.indexOf('view:') === 0)) addRecente(rk);
     var bloqueado = !window.Conta.liberado(location.hash || '#/');
@@ -6347,6 +6537,7 @@
       case 'perfil': viewPerfil(parts[1]); break;
       case 'choque': viewChoque(); break;
       case 'prescricao': viewPrescricao(); break;
+      case 'receita': viewReceita(); break;
       case 'ajuste-renal': viewAjusteRenal(); break;
       case 'alta-vigilancia': viewAltaVigilancia(); break;
       case 'botao-emergencia': viewBotaoEmergencia(); break;
