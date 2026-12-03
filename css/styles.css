@@ -1787,3 +1787,9 @@ body { background: radial-gradient(900px 420px at 110% -10%, rgba(6, 182, 212, .
 .rx-pac summary small { color: var(--muted); font-weight: 400; }
 .rx-al { margin-bottom: 6px; }
 #rx-form { margin-top: 10px; }
+.rx-cl { border: 1px solid var(--line); border-radius: 10px; margin-top: 6px; background: var(--surface); }
+.rx-cl summary { padding: 10px 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.rx-cl summary b { flex: 1 1 auto; }
+.rx-cl summary small { color: var(--muted); font-weight: 600; }
+.rx-cl[open] summary { border-bottom: 1px solid var(--line); }
+.rx-cl .list { margin: 0; border: 0; border-radius: 0 0 10px 10px; }

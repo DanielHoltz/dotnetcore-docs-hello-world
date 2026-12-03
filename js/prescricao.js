@@ -92,6 +92,34 @@
     return out.sort(function (a, b) { return PESO[a.sev] - PESO[b.sev]; });
   }
 
+  // Classes terapêuticas para navegar na hora de prescrever (a ordem das regras importa)
+  var CLASSES = [
+    { id: 'antimicrobianos', ic: '🦠', nome: 'Antibióticos e antimicrobianos', re: /antibi|antimicrob|antif[uú]ng|antiviral/i },
+    { id: 'analgesia', ic: '💊', nome: 'Analgésicos, opioides e anti-inflamatórios', re: /analg|aine|opioide/i },
+    { id: 'antiemeticos', ic: '🤢', nome: 'Antieméticos e gastrointestinais', re: /antiem|bomba de pr[oó]tons|antiespasm/i },
+    { id: 'sedacao', ic: '😴', nome: 'Sedação, anestesia e bloqueio neuromuscular', re: /benzodiaz|sedativo|hipn[oó]tico|dissociativo|bloqueador neuro/i },
+    { id: 'cardio', ic: '🫀', nome: 'Cardiovascular e vasoativos', re: /vasopress|inotr|vasodilat|anti-hipert|antiarr|anticolin|diur[eé]tico/i },
+    { id: 'coagulacao', ic: '🩸', nome: 'Anticoagulação e hemostasia', re: /anticoag|antifibrin/i },
+    { id: 'eletrolitos', ic: '🧂', nome: 'Eletrólitos e soluções', re: /eletr[oó]lito|alcalin|hipert[oô]nico/i },
+    { id: 'hormonios', ic: '🧬', nome: 'Corticoides, insulina e hormônios', re: /corticos|hipoglic|uterot/i },
+    { id: 'neuro', ic: '🧠', nome: 'Anticonvulsivantes e antipsicóticos', re: /anticonvuls|antipsic/i },
+    { id: 'antidotos', ic: '🛟', nome: 'Antídotos e reversores', re: /ant[ií]doto/i },
+    { id: 'outros', ic: '📦', nome: 'Outros', re: /.*/ }
+  ];
+  /** Classe terapêutica de um medicamento do bulário, pela descrição da classe. */
+  function classeDe(classe) {
+    var c = String(classe || '');
+    var ordem = ['coagulacao', 'antidotos'].concat(CLASSES.map(function (x) { return x.id; }));  // reversores antes das classes que eles revertem
+    for (var i = 0; i < ordem.length; i++) { var k = CLASSES.filter(function (x) { return x.id === ordem[i]; })[0]; if (k.re.test(c)) return k; }
+    return CLASSES[CLASSES.length - 1];
+  }
+  /** Agrupa os medicamentos por classe terapêutica, na ordem de CLASSES, sem grupos vazios. */
+  function porClasse(drugs) {
+    return CLASSES.map(function (c) {
+      return { id: c.id, ic: c.ic, nome: c.nome, itens: drugs.filter(function (d) { return classeDe(d.classe) === c; }) };
+    }).filter(function (g) { return g.itens.length; });
+  }
+
   function contar(alertas) {
     var c = { grave: 0, moderada: 0, info: 0 };
     alertas.forEach(function (a) { c[a.sev]++; });
@@ -163,7 +191,7 @@
     return L.join('\n');
   }
 
-  var api = { VIAS: VIAS, GRUPO_NOME: GRUPO_NOME, validar: validar, contar: contar, ajusteRenal: ajusteRenal, estagioRenal: estagioRenal, texto: texto, linhaItem: linhaItem };
+  var api = { VIAS: VIAS, CLASSES: CLASSES, classeDe: classeDe, porClasse: porClasse, GRUPO_NOME: GRUPO_NOME, validar: validar, contar: contar, ajusteRenal: ajusteRenal, estagioRenal: estagioRenal, texto: texto, linhaItem: linhaItem };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Prescricao = api;
 })(this);

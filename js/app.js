@@ -1253,6 +1253,10 @@
     raiz.querySelectorAll('[data-rk]').forEach(function (i) { if (i.type === 'radio') { if (i.checked) r.sexo = i.value; } else r[i.getAttribute('data-rk')] = i.value.trim(); });
   }
   function rxNome(id) { return NOMES[id] || id; }
+  function rxBotaoDroga(d) {
+    var dd = DB.DOSES[d.id];
+    return '<button type="button" class="card" data-rx-d="' + esc(d.id) + '"><span class="card-ic">' + (isHV(d) ? '🔴' : '💊') + '</span><span class="card-t"><b>' + esc(d.nome) + '</b><small>' + esc(d.classe) + (dd && dd.adulto && dd.adulto.txt ? ' · ' + esc(dd.adulto.txt) : '') + '</small></span><span class="chev">＋</span></button>';
+  }
   function rxHV(id) { var d = D.DRUGS.filter(function (x) { return x.id === id; })[0]; return !!d && isHV(d); }
 
   function viewPrescricao() {
@@ -1269,7 +1273,10 @@
         }).join('') + '</div></details>' +
       '<h2>Itens <small id="rx-n"></small></h2><div id="rx-itens"></div>' +
       '<div class="sec rx-novo"><h3>➕ Adicionar medicamento</h3><div class="search"><input id="rx-q" type="search" placeholder="Buscar no bulário (ex.: ceftriaxona)…" autocomplete="off" aria-label="Buscar medicamento"></div><div class="list" id="rx-res"></div>' +
-        '<form class="form" id="rx-form" onsubmit="return false" hidden></form></div>' +
+        '<form class="form" id="rx-form" onsubmit="return false" hidden></form>' +
+        '<div id="rx-cls"><p class="note">Ou escolha pela classe:</p>' + PRX.porClasse(drugs).map(function (g) {
+          return '<details class="rx-cl" data-rx-cl="' + g.id + '"><summary><span>' + g.ic + '</span> <b>' + esc(g.nome) + '</b> <small>' + g.itens.length + '</small></summary><div class="list">' + g.itens.map(rxBotaoDroga).join('') + '</div></details>';
+        }).join('') + '</div></div>' +
       '<h2>' + (area === 'farmacia' ? '⚗️ Validação farmacêutica' : '🛡️ O que conferir') + '</h2><div id="rx-val" aria-live="polite"></div>' +
       '<div id="rx-tp"></div>' +
       '<div class="ref-btns"><a class="btn sm ghost" href="#/ajuste-renal">🫘 Ajuste renal</a><a class="btn sm ghost" href="#/alta-vigilancia">🔴 Alta vigilância</a><a class="btn sm ghost" href="#/compatibilidade">🔀 Interações</a><a class="btn sm ghost" href="#/antimicrobianos">🦠 Antimicrobianos</a></div>' +
@@ -1309,12 +1316,10 @@
     tpRerender = render;
     function buscar() {
       var t = norm($q.value.trim());
+      document.getElementById('rx-cls').hidden = !!t;
       if (!t) { $res.innerHTML = ''; return; }
       var ok = drugs.filter(function (d) { return norm(d.nome + ' ' + d.classe).indexOf(t) >= 0; }).slice(0, 8);
-      $res.innerHTML = ok.length ? ok.map(function (d) {
-        var dd = DB.DOSES[d.id];
-        return '<button type="button" class="card" data-rx-d="' + esc(d.id) + '"><span class="card-ic">' + (isHV(d) ? '🔴' : '💊') + '</span><span class="card-t"><b>' + esc(d.nome) + '</b><small>' + esc(d.classe) + (dd && dd.adulto && dd.adulto.txt ? ' · ' + esc(dd.adulto.txt) : '') + '</small></span><span class="chev">＋</span></button>';
-      }).join('') : '<p class="empty-msg">Nenhum medicamento. Você pode digitar um item livre:</p><button type="button" class="btn sm ghost" id="rx-livre">➕ Adicionar “' + esc($q.value.trim()) + '” como item livre</button>';
+      $res.innerHTML = ok.length ? ok.map(rxBotaoDroga).join('') : '<p class="empty-msg">Nenhum medicamento. Você pode digitar um item livre:</p><button type="button" class="btn sm ghost" id="rx-livre">➕ Adicionar “' + esc($q.value.trim()) + '” como item livre</button>';
       $res.querySelectorAll('[data-rx-d]').forEach(function (b) { b.onclick = function () { abrirForm(b.getAttribute('data-rx-d'), -1); }; });
       var lv = document.getElementById('rx-livre'); if (lv) lv.onclick = function () { abrirForm('', -1, $q.value.trim()); };
     }
@@ -1351,6 +1356,7 @@
       $form.scrollIntoView({ block: 'nearest' });
     }
     $q.oninput = buscar; addVoz($q);
+    $app.querySelectorAll('#rx-cls [data-rx-d]').forEach(function (b) { b.onclick = function () { abrirForm(b.getAttribute('data-rx-d'), -1); }; });
     var $pac = $app.querySelector('.rx-pac');
     $pac.addEventListener('input', function () { rxLerRenal(r, $pac); render(); });
     $pac.addEventListener('change', function () { rxLerRenal(r, $pac); render(); });
