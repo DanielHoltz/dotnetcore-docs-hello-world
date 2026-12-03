@@ -286,3 +286,8 @@ __pycache__/
 *.btm.cs
 *.odx.cs
 *.xsd.cs
+
+# banco local do EnfCalc (contas)
+*.db
+*.db-shm
+*.db-wal

@@ -1,0 +1,33 @@
+# Plantonista no Render (Blueprint). Guia completo: docs/publicar-servidor.md
+# Segredos NÃO ficam aqui: os itens com "sync: false" são pedidos no painel do Render na criação.
+# Configuração GRATUITA: servidor no plano free do Render + banco PostgreSQL grátis no Neon (neon.com).
+# Para o plano pago (sem "soneca"), veja a seção "Quando quiser sair do grátis" em docs/publicar-servidor.md.
+services:
+  - type: web
+    name: plantonista
+    runtime: docker
+    dockerfilePath: ./Dockerfile.linux
+    plan: free               # grátis; "dorme" após 15 min sem uso e leva ~1 min para acordar. Pago: starter (US$ 7/mês)
+    region: virginia         # região mais próxima do Brasil oferecida pelo Render
+    healthCheckPath: /saude
+    autoDeploy: true
+    envVars:
+      - key: ConnectionStrings__EnfCalc   # cole a "connection string" do Neon (postgresql://...)
+        sync: false
+      - key: App__UrlBase          # ex.: https://app.seudominio.com.br (ou https://plantonista.onrender.com no início)
+        sync: false
+      - key: Admin__Emails         # seu e-mail de administrador
+        sync: false
+      - key: Admin__Chave          # gerada automaticamente (usada para importar clientes por planilha)
+        generateValue: true
+      - key: Email__Host
+        value: smtp-relay.brevo.com
+      - key: Email__Porta
+        value: "587"
+      - key: Email__Usuario        # login SMTP do Brevo
+        sync: false
+      - key: Email__Senha          # chave SMTP do Brevo
+        sync: false
+      - key: Email__Remetente      # ex.: nao-responda@seudominio.com.br (domínio verificado no Brevo)
+        sync: false
+

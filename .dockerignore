@@ -1,0 +1,15 @@
+bin/
+obj/
+tests/servidor/bin/
+tests/servidor/obj/
+node_modules/
+*.db
+*.db-shm
+*.db-wal
+app-nativo/
+tests/
+docs/
+tools/
+.git/
+*.md
+!README.md
