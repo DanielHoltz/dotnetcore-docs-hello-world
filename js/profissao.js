@@ -1,8 +1,7 @@
 /*
  * Plantonista — perfis por área profissional (Enfermagem, Medicina, Farmácia, Fisioterapia e Estudante).
- * Escolhido no primeiro acesso e trocável a qualquer momento; fica só no aparelho.
- * Cada perfil reorganiza a tela inicial e tem uma página "Para você" com o conteúdo
- * do app mais usado por aquela profissão. Os textos são próprios do Plantonista;
+ * O app tem um usuário só e todo o conteúdo é aberto a qualquer profissional: cada área é
+ * uma página de atalhos (#/perfil/<id>) com o conteúdo do app mais usado por aquela profissão. Os textos são próprios do Plantonista;
  * os atalhos apontam para conteúdos que já têm fonte e revisão própria.
  * Estrutura: { id, nome, curto, icon, cor, desc, sub, rotuloTexto, legal: [[norma, resumo]],
  *              qa: [[href, ícone, título, classe?]], grupos: [{ t, ic, itens: [[href, ícone, título, descrição]] }],
