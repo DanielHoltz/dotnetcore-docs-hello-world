@@ -245,6 +245,19 @@
         { t: 'Enfermagem', tipo: 'lista', itens: ['Sinais vitais frequentes e índice de choque.', 'Registrar volume e aspecto do sangramento.', 'Jejum até a endoscopia; cabeceira elevada.'] }
       ] },
 
+    { id: 'cirrose', nome: 'Cirrose — complicações agudas', icon: '🟤', grupo: 'outros',
+      resumo: 'Ascite, peritonite bacteriana espontânea, encefalopatia hepática, sangramento varicoso e lesão renal aguda no cirrótico.',
+      msd: [['Cirrose', '/pt/profissional/distúrbios-hepáticos-e-biliares/fibrose-e-cirrose/cirrose'], ['Encefalopatia hepática', '/pt/profissional/distúrbios-hepáticos-e-biliares/abordagem-do-paciente-com-doença-hepática/encefalopatia-hepática']],
+      secoes: [
+        { t: 'Quando acionar', tipo: 'lista', itens: ['Cirrótico com piora do estado geral, febre, dor abdominal, aumento do volume abdominal, confusão ou sonolência, sangramento ou queda da diurese.', 'Toda descompensação: investigar infecção e sangramento como gatilhos.'] },
+        { t: 'Ascite e paracentese', tipo: 'passos', itens: ['Paracentese diagnóstica em toda internação com ascite e em toda piora clínica (celularidade, albumina, cultura em frasco de hemocultura à beira-leito).', 'Paracentese de alívio: acima de 5 L retirados, repor albumina 6–8 g por litro retirado.', 'Restrição de sódio (cerca de 2 g/dia); diurético (espironolactona com ou sem furosemida) conforme prescrição, com controle de peso, sódio, potássio e creatinina.'] },
+        { t: 'Peritonite bacteriana espontânea (PBE)', tipo: 'passos', itens: ['Diagnóstico: neutrófilos no líquido ascítico ≥ 250/mm³.', 'Antibiótico EV empírico (cefalosporina de 3ª geração, ajustado ao perfil local) logo após a coleta.', 'Albumina 1,5 g/kg no 1º dia e 1 g/kg no 3º dia (reduz lesão renal e mortalidade).', 'Suspender betabloqueador se hipotensão ou lesão renal.'] },
+        { t: 'Encefalopatia hepática', tipo: 'passos', itens: ['Graduar (West Haven) e proteger a via aérea se rebaixamento importante.', 'Procurar e tratar o gatilho: infecção, sangramento, constipação, distúrbio eletrolítico, sedativos, diuréticos em excesso.', 'Lactulose oral ou por sonda, ajustada para 2–3 evacuações pastosas por dia; enema se não puder usar via oral.', 'Rifaximina associada na recorrência, conforme prescrição.', 'Não restringir proteínas.'] },
+        { t: 'Sangramento varicoso', tipo: 'passos', itens: ['Vasoconstritor esplâncnico (terlipressina ou octreotida) o quanto antes, mantido por 2–5 dias.', 'Antibiótico profilático (ex.: ceftriaxona 1 g/dia por até 7 dias).', 'Transfusão restritiva: alvo de Hb 7–8 g/dL (excesso de volume aumenta a pressão portal).', 'Endoscopia em até 12 h após estabilização.'] },
+        { t: 'Lesão renal aguda e síndrome hepatorrenal', tipo: 'passos', itens: ['Suspender diuréticos, betabloqueador e nefrotóxicos (AINE, contraste se possível).', 'Albumina 1 g/kg por 2 dias (máx. 100 g/dia) e reavaliar.', 'Sem resposta e critérios de síndrome hepatorrenal: terlipressina com albumina, conforme protocolo.'] },
+        { t: 'Medicamentos', tipo: 'meds', itens: [[null, 'Albumina humana 20%: conforme as indicações acima'], ['ceftriaxona', 'PBE e profilaxia no sangramento varicoso'], [null, 'Lactulose: dose ajustada pelo número de evacuações'], [null, 'Terlipressina / octreotida: sangramento varicoso; terlipressina na síndrome hepatorrenal'], ['furosemida', 'Ascite (com espironolactona), conforme função renal e eletrólitos']] },
+        { t: 'Enfermagem', tipo: 'lista', itens: ['Peso diário em jejum e circunferência abdominal no mesmo ponto.', 'Balanço hídrico e diurese; sódio e potássio conforme rotina.', 'Nível de consciência (flapping, orientação) e número de evacuações por turno.', 'Vigiar sangramentos (gengival, digestivo, locais de punção) e sinais de infecção.', 'Paracentese: medir e registrar volume e aspecto; PA antes e depois; curativo compressivo.', 'Prevenção de quedas e de lesão por pressão; cuidado com sedativos.'] }
+      ] },
     { id: 'queimados', nome: 'Queimaduras — atendimento inicial', icon: '🔥', grupo: 'outros',
       resumo: 'Interromper a queimadura, via aérea, estimar a área e repor volume pela fórmula de Parkland nas grandes queimaduras.',
       msd: [['Queimaduras', '/pt/profissional/lesões-intoxicação/queimaduras/queimaduras'], ['Inalação de fumaça', '/pt/profissional/lesões-intoxicação/queimaduras/inalação-de-fumaça']],
@@ -912,6 +925,9 @@
   // br: true = referência brasileira. Edições/anos indicados quando conhecidos; consultar sempre a versão vigente.
   var REFS = {
     // Brasil
+    'aasld-ascite': { org: 'AASLD', t: 'Biggins SW et al. Diagnosis, evaluation, and management of ascites, spontaneous bacterial peritonitis and hepatorenal syndrome: 2021 Practice Guidance. Hepatology 2021;74:1014–1048' },
+    'easl-cirrose': { org: 'EASL', t: 'EASL Clinical Practice Guidelines for the management of patients with decompensated cirrhosis. J Hepatol 2018;69:406–460' },
+    'baveno7': { org: 'Baveno VII', t: 'de Franchis R et al. Baveno VII — Renewing consensus in portal hypertension. J Hepatol 2022;76:959–974' },
     'ms-pnsp': { br: true, org: 'Ministério da Saúde / Anvisa / Fiocruz', t: 'Protocolos básicos de segurança do paciente — Programa Nacional de Segurança do Paciente (2013)' },
     'ms-hemo': { br: true, org: 'Ministério da Saúde', t: 'Guia para uso de hemocomponentes (2ª ed., 2015)' },
     'anvisa-hemovig': { br: true, org: 'Anvisa', t: 'Marco conceitual e operacional de hemovigilância: guia para a hemovigilância no Brasil (2015)' },
@@ -1012,7 +1028,7 @@
 
   // Fontes de cada protocolo (chaves de REFS). O Manual MSD aparece à parte, como leitura complementar.
   var FONTES = {
-    'fa': ['sbc-fa', 'esc-fa', 'aha'], 'pneumonia': ['sbpt-pac', 'ats-pac'], 'itu': ['idsa-itu', 'ms-gar'], 'cefaleia': ['sbcef', 'ahs-cefaleia'],
+    'cirrose': ['aasld-ascite', 'easl-cirrose', 'baveno7'], 'fa': ['sbc-fa', 'esc-fa', 'aha'], 'pneumonia': ['sbpt-pac', 'ats-pac'], 'itu': ['idsa-itu', 'ms-gar'], 'cefaleia': ['sbcef', 'ahs-cefaleia'],
     'agitacao': ['abp-agitacao', 'cofen-427'], 'irpa': ['bts-o2', 'sbpt-dpoc'], 'pcr-ped': ['sbc-rcp', 'aha-pals', 'ilcor'], 'sifilis-gestacao': ['ms-ist', 'ms-gar'],
     'extravasamento': ['ins', 'ms-pnsp'], 'hemotransfusao': ['ms-hemo', 'anvisa-hemovig', 'aabb'], 'nutricao-enteral': ['braspen', 'aspen-ne'], 'pav': ['anvisa-iras', 'shea-pav'],
     'ics-cvc': ['anvisa-iras', 'cdc-cvc', 'ins'], 'itu-cateter': ['anvisa-iras', 'cdc-cauti'], 'dai': ['sobest', 'globiad'], 'ferida-operatoria': ['anvisa-iras', 'oms-isc'],

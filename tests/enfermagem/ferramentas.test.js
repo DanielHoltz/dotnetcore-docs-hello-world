@@ -44,3 +44,25 @@ test('CID-10: tabela do DATASUS e busca', () => {
   assert.strictEqual(X.onde(dados, 'J18.9').cap[0], 'X');
   assert.deepStrictEqual(X.buscar(ix, ''), []);
 });
+
+const T = require('../../wwwroot/enfermagem/js/trombolise.js');
+const MD = require('../../wwwroot/enfermagem/js/modelos.js');
+test('trombólise: doses pelo peso e tetos', () => {
+  assert.deepStrictEqual(T.doses('avc', 70).map(d => d.total), ['63 mg', '17,5 mg']);
+  assert.deepStrictEqual(T.doses('avc', 110).map(d => d.total), ['90 mg', '25 mg']);
+  assert.deepStrictEqual(T.doses('iam', 59).map(d => d.total).slice(0, 2), ['30 mg', '88,8 mg']);
+  assert.strictEqual(T.doses('iam', 95)[1].total, '100 mg');
+  assert.strictEqual(T.doses('iam', 95, true)[0].total, '25 mg');
+  assert.strictEqual(T.doses('tep', 100)[1].total, '50 mg');
+  assert.strictEqual(T.doses('avc', 0), null);
+});
+test('modelos: encaminhamento e pastas', () => {
+  const t = MD.encaminhamento({ para: 'Nefrologia', motivo: 'creatinina em elevação.', hipotese: 'DRC', cid: 'N18.9', cidAutorizado: false });
+  assert.match(t, /Ao serviço de Nefrologia/);
+  assert.match(t, /por creatinina em elevação\./);
+  assert.doesNotMatch(t, /N18\.9/);
+  assert.match(MD.encaminhamento({ hipotese: 'DRC', cid: 'N18.9', cidAutorizado: true }), /DRC — CID-10 N18\.9/);
+  const g = MD.porPasta([{ titulo: 'b', pasta: '' }, { titulo: 'z', pasta: 'A' }, { titulo: 'a', pasta: 'A' }]);
+  assert.deepStrictEqual(g.map(x => x.pasta), ['A', 'Sem pasta']);
+  assert.deepStrictEqual(g[0].itens.map(x => x.m.titulo), ['a', 'z']);
+});

@@ -1929,3 +1929,15 @@ body { background: radial-gradient(900px 420px at 110% -10%, rgba(6, 182, 212, .
 .jp-b { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 9px 10px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); color: var(--text); font: 600 .86rem Inter, system-ui, sans-serif; text-align: left; cursor: pointer; }
 .jp-b small { width: 100%; color: var(--muted); font-weight: 500; font-size: .72rem; }
 .jp-b.on { border-color: var(--primary); background: var(--primary-soft); }
+
+/* ---- urgências por sistema, modelos ---- */
+.conv-g button.pill { font: inherit; cursor: pointer; }
+.urg-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 18px 0 8px; }
+.urg-h h2 { margin: 0; font-size: .8rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.urg-n { min-width: 26px; height: 26px; padding: 0 8px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font: 700 .78rem Inter, system-ui, sans-serif; background: var(--surface-2, rgba(127, 127, 127, .12)); color: var(--muted); }
+.ev-t { width: 100%; min-height: 320px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font: .92rem/1.5 'JetBrains Mono', ui-monospace, monospace; resize: vertical; }
+.ev-t:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+.en-txt { white-space: pre-wrap; text-align: left; }
+.mm-i { display: flex; align-items: stretch; gap: 6px; }
+.mm-i .card { flex: 1; min-width: 0; }
+.mm-i .mm-c { flex: none; align-self: center; color: var(--text); background: var(--surface); border: 1px solid var(--line); }

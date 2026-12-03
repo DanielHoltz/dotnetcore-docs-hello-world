@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
   var EDITORIAL = {
-    versao: '2026.12.31',
+    versao: '2026.12.32',
     data: '2026-12-03',
     contato: '',
     conselho: [
@@ -19,6 +19,7 @@
       'Correções são registradas no histórico com data e versão do conteúdo.', 'Relatos de erro enviados pelo app são triados pelo conselho; erros de dose têm prioridade máxima e são corrigidos e comunicados.',
       'Revisão completa periódica (sugestão: anual) e sempre que uma diretriz de referência for atualizada.'],
     historico: [
+      ['2026-12-03', '2026.12.32', 'Urgências por sistema (choque, via aérea, cardiovascular, neurológico, metabólico, intoxicações, obstetrícia, pediatria), com filtro. Novo guia de trombólise no AVC isquêmico, IAM com supra e TEP de alto risco (dose pelo peso, contraindicações, cuidados; AHA/ASA 2019, ESO 2023, ESC 2017/2019/2023). Novo protocolo: cirrose — complicações agudas (AASLD 2021, EASL 2018, Baveno VII). Central de diluições (drogas e soluções, com solução personalizada) e modelos de texto: evoluções por cenário, encaminhamento com resumo clínico e Meus modelos em pastas.'],
       ['2026-12-03', '2026.12.31', 'Início reorganizado: chave Adulto/Pediatria (as telas de PCR, intubação, cardioversão e urgências abrem no modo escolhido), abas Conteúdo e Meu plantão e categorias em grade ou lista. Novos: conversores de unidades (mEq/mmol/mg por massa molar, gotejamento, concentrações, temperatura, pressão e exames laboratoriais), busca na CID-10 (tabela oficial do DATASUS, revisão 2008, funciona sem internet) e minha escala de plantões (calendário, padrões 12x36/24x48/24x72, horas do mês e exportação para a agenda).'],
       ['2026-12-03', '2026.12.30', 'Novo guia de cardioversão elétrica sincronizada: energia inicial por ritmo (adulto e pediatria, AHA 2020 e atualização de 2023) e checklist da equipe antes, durante e depois do choque, com horários e texto para o prontuário. Passagem de plantão por local: pacientes agrupados por setor, lista de pendências por paciente, copiar todos do local e PDF da passagem.'],
       ['2026-12-03', '2026.12.29', 'Novas páginas Por profissão: Nutrição (Lei 8.234/1991, CFN) e Atendimento pré-hospitalar (Portarias 2.048/2002 e 1.010/2012, CFM 2.110/2014). Nova escala NRS-2002 (risco nutricional) e novas calculadoras: gasto energético e proteína (Mifflin-St Jeor, Harris-Benedict, ASPEN/SCCM 2016), dieta enteral (volume e vazão), peso ideal e ajustado, perda de peso não intencional (Blackburn 1977), triagem START de múltiplas vítimas e escore de trauma revisado (RTS).'],

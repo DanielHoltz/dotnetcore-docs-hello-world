@@ -11,7 +11,7 @@ const path = require('path');
   const estoura = () => p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
 
   await p.goto(base + '#/'); await p.waitForTimeout(600);
-  await p.click('.cats a[href="#/aplicacao"]'); await p.waitForTimeout(500);
+  await p.click('.cats a[href="#/diluicoes"]'); await p.waitForTimeout(400); await p.click('a[href="#/aplicacao"]'); await p.waitForTimeout(500);
   ok('Central de aplicação aberta na aba Plantão', (await p.evaluate(() => location.hash)) === '#/aplicacao' && /active/.test(await p.$eval('.tabbar a[href="#/turno"]', a => a.className)));
   ok('10 vias com locais, agulha, volume e POP', (await p.$$('.via-card')).length === 10 && (await p.$$('.via-pop')).length === 10);
   ok('Sem estouro (vias)', !(await estoura()));

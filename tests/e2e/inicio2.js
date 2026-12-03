@@ -24,7 +24,7 @@ const path = require('path');
   await p.click('[data-aba="conteudo"]'); await p.waitForTimeout(200);
   ok('Sem estouro de largura no início', !(await estoura()));
   await p.click('[data-faixa="p"]'); await p.waitForTimeout(300);
-  ok('Pediatria: Urgências leva à emergência pediátrica', !!(await p.$('.cats a[href="#/emergencia-ped"]')) && (await p.getAttribute('[data-faixa="p"]', 'aria-checked')) === 'true');
+  ok('Pediatria: Urgências com pediatria primeiro', /Pediatria primeiro/.test(await p.textContent('.cats a[href="#/urgencias"]')) && (await p.getAttribute('[data-faixa="p"]', 'aria-checked')) === 'true');
   await p.goto(base + '#/pcr'); await p.waitForTimeout(500);
   ok('Pediatria: Modo PCR já abre no pediátrico', await p.isChecked('input[name=pcr-m][value=ped]') && await p.isVisible('#pcr-pf'));
   await p.goto(base + '#/sri'); await p.waitForTimeout(500);

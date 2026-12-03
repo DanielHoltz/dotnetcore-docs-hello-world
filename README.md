@@ -101,6 +101,14 @@ App de apoio ao plantão para profissionais de saúde, com foco na enfermagem (P
 
 As calculadoras novas ficam na categoria **Fisioterapia e reabilitação**. Todo o conteúdo novo aguarda revisão do conselho editorial (um fisioterapeuta).
 
+## Urgências, trombólise, diluições e modelos
+
+- **Urgências** (`#/urgencias`): ferramentas e protocolos agrupados por sistema, com filtro (lembrado em `urgFiltro`; na faixa Pediatria a seção pediátrica vem primeiro).
+- **Trombólise** (`#/trombolise/avc|iam|tep`, `js/trombolise.js`): doses pelo peso com tetos (alteplase, tenecteplase, estreptoquinase), contraindicações absolutas e relativas em checklist e cuidados de enfermagem.
+- **Cirrose — complicações agudas**: novo protocolo (ascite, PBE, encefalopatia, sangramento varicoso, LRA/SHR).
+- **Diluições** (`#/diluicoes`): drogas (DVA, heparina, amiodarona, insulina, adenosina, enoxaparina) e soluções (padronizadas da infusão, personalizada e calculadoras de soluções).
+- **Modelos** (`#/modelos`, `js/modelos.js`): 7 evoluções por cenário (com "Próximo ___"), encaminhamento com impressão (CID só com autorização; o nome do paciente não é guardado) e Meus modelos em pastas (store `modelos`).
+
 ## Início, conversores, CID-10 e escala de plantões
 
 - **Início**: chave **Adulto/Pediatria** (store `faixa`) que define o modo inicial do Modo PCR, SRI, cardioversão e do atalho Urgências; abas **Conteúdo** (categorias em grade ou lista) e **Meu plantão** (atalhos, próximo plantão, turno, favoritos, recentes).
