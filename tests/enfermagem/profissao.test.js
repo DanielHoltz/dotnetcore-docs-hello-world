@@ -27,7 +27,7 @@ function confere(href) {
 }
 
 test('áreas com ids únicos e campos completos', () => {
-  assert.deepStrictEqual(PF.PERFIS.map(p => p.id), ['enfermagem', 'medicina', 'farmacia', 'fisioterapia', 'estudante']);
+  assert.deepStrictEqual(PF.PERFIS.map(p => p.id), ['enfermagem', 'medicina', 'farmacia', 'fisioterapia', 'nutricao', 'aph', 'estudante']);
   PF.PERFIS.forEach(p => {
     ['nome', 'curto', 'icon', 'cor', 'desc', 'sub', 'rotuloTexto'].forEach(k => assert.ok(p[k], p.id + ' sem ' + k));
     assert.strictEqual(p.qa.length, 4, p.id + ': 4 atalhos rápidos');

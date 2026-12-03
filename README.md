@@ -101,6 +101,19 @@ App de apoio ao plantão para profissionais de saúde, com foco na enfermagem (P
 
 As calculadoras novas ficam na categoria **Fisioterapia e reabilitação**. Todo o conteúdo novo aguarda revisão do conselho editorial (um fisioterapeuta).
 
+## Nutrição e Atendimento pré-hospitalar
+
+- **Nutrição** (`#/perfil/nutricao`):
+  - escala NRS-2002;
+  - calculadoras de gasto energético e proteína, dieta enteral (volume, vazão, proteína e água), peso ideal e ajustado, perda de peso não intencional e calorias da parenteral;
+  - protocolos de nutrição enteral, hiperglicemia e hipoglicemia.
+- **Atendimento pré-hospitalar** (`#/perfil/aph`):
+  - XABCDE, Modo PCR, Glasgow;
+  - trauma: escore de trauma revisado (RTS), TCE, choque, queimados, afogamento e peçonhentos;
+  - triagem START de múltiplas vítimas;
+  - emergências clínicas, obstétricas e pediátricas, via aérea e autonomia do cilindro de O₂.
+- As calculadoras novas ficam nas categorias **Nutrição** e **Trauma e pré-hospitalar**. Conteúdo pendente de revisão do conselho editorial (nutricionista e profissional de APH).
+
 ## Publicar o servidor
 
 Veja [`docs/publicar-servidor.md`](docs/publicar-servidor.md): hospedagem (Render + PostgreSQL), custos, e-mail, domínio e o passo a passo. A configuração está em `render.yaml`; segredos só em variáveis de ambiente.
