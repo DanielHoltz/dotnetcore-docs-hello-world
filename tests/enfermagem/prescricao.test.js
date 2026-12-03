@@ -98,3 +98,18 @@ test('novos escores: faixas conforme as fontes', () => {
   assert.strictEqual(sum('timi', [1, 1, 0, 0, 0, 0, 0]).level, 'ok');
   ['heart', 'perc', 'abcd2', 'centor', 'timi'].forEach(id => assert.ok(S(id).fonte.length > 10, id));
 });
+
+test('classes terapêuticas: todo medicamento tem classe e os antídotos não se misturam', () => {
+  const g = PRX.porClasse(D.DRUGS);
+  assert.strictEqual(g.reduce((a, x) => a + x.itens.length, 0), D.DRUGS.length);
+  const de = id => PRX.classeDe(D.DRUGS.find(d => d.id === id).classe).id;
+  assert.strictEqual(de('ondansetrona'), 'antiemeticos');
+  assert.strictEqual(de('metoclopramida'), 'antiemeticos');
+  assert.strictEqual(de('ceftriaxona'), 'antimicrobianos');
+  assert.strictEqual(de('morfina'), 'analgesia');
+  assert.strictEqual(de('naloxona'), 'antidotos');
+  assert.strictEqual(de('flumazenil'), 'antidotos');
+  assert.strictEqual(de('fitomenadiona'), 'coagulacao');
+  assert.strictEqual(de('sulfato-magnesio'), 'eletrolitos');
+  assert.ok(g.find(x => x.id === 'outros').itens.length <= 2);
+});

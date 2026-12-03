@@ -63,6 +63,16 @@ const path = require('path');
   await f.fill('#rx-q', 'xarope caseiro'); await f.waitForTimeout(200);
   await f.click('#rx-livre'); await f.fill('#rx-dose', '10 mL'); await f.selectOption('#rx-via', 'VO'); await f.click('#rx-ok'); await f.waitForTimeout(250);
   ok('Item livre (fora do bulário)', /xarope caseiro 10 mL VO/.test(await txt(f)));
+  ok('Medicamentos por classe terapêutica', (await f.$$('.rx-cl')).length >= 10);
+  await f.click('[data-rx-cl="antiemeticos"] summary'); await f.waitForTimeout(200);
+  ok('Classe Antieméticos lista ondansetrona e metoclopramida', /Ondansetrona/.test(await f.textContent('[data-rx-cl="antiemeticos"]')) && /Metoclopramida/.test(await f.textContent('[data-rx-cl="antiemeticos"]')));
+  if (out) { await f.locator('[data-rx-cl="antiemeticos"]').scrollIntoViewIfNeeded(); await f.screenshot({ path: path.join(out, 'v34-classes.png') }); }
+  await f.click('[data-rx-cl="antiemeticos"] [data-rx-d="ondansetrona"]'); await f.waitForTimeout(200);
+  await f.fill('#rx-dose', '4 mg'); await f.click('#rx-ok'); await f.waitForTimeout(250);
+  ok('Adicionar pela classe', /Ondansetrona 4 mg/.test(await txt(f)));
+  await f.fill('#rx-q', 'cef'); await f.waitForTimeout(200);
+  ok('Busca esconde as classes', await f.$eval('#rx-cls', e => e.hidden));
+  await f.fill('#rx-q', ''); await f.waitForTimeout(150);
 
   // Ajuste renal
   await f.goto(base + '#/ajuste-renal'); await f.waitForTimeout(700);
