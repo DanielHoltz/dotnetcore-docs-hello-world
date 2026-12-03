@@ -56,6 +56,7 @@
           ['#/calc/debito-urinario', '🚻', 'Débito urinário', 'mL/kg/h']] },
         { t: 'Alta vigilância e terapia infusional', ic: '🫀', itens: [
           ['#/infusao', '🫀', 'Infusão contínua', 'Vasoativos, sedação, insulina e heparina: dose ↔ mL/h'],
+          ['#/calc/reposicao-k', '🔋', 'Reposição de potássio (KCl EV)', 'mL de KCl, concentração e velocidade com limites do acesso'],
           ['#/compatibilidade', '🔗', 'Interações e compatibilidade em Y', 'Checar medicamentos que correm juntos'],
           ['#/protocolo/hemotransfusao', '🩸', 'Hemotransfusão', 'Checagem, sinais vitais e reações'],
           ['#/protocolo/extravasamento', '⚠️', 'Extravasamento', 'O que fazer quando o medicamento sai da veia'],
@@ -74,6 +75,7 @@
           ['#/pop/cvc', '📘', 'Cuidados com cateter central', 'Curativo, manutenção e prevenção de infecção'],
           ['#/pop/hemotrans', '📘', 'Instalação de hemocomponente', 'Conferência à beira-leito']] },
         { t: 'Paciente grave e emergência', ic: '🚨', itens: [
+          ['#/choque', '🩸', 'Choque — checklist rápido', 'Reconhecer, estabilizar, tipo, tratar e reavaliar'],
           ['#/codigos', '⏱️', 'Códigos de emergência', 'Sepse, AVC, IAM e Trauma cronometrados'],
           ['#/emergencia', '🚑', 'Central de emergência', 'PCR, códigos e antídotos'],
           ['#/uti', '🏥', 'UTI', 'Ventilação, sedação, vasoativos e escalas do paciente crítico'],
@@ -104,6 +106,7 @@
       qa: [['#/pcr', '🚨', 'PCR', 'qa-red'], ['#/infusao', '🫀', 'Vasoativos'], ['#/sri', '💉', 'Intubação'], ['#/escalas', '📋', 'Escores']],
       grupos: [
         { t: 'Emergência e via aérea', ic: '🚨', itens: [
+          ['#/choque', '🩸', 'Choque — checklist rápido', 'Tipo provável, metas e registro com horários'],
           ['#/sri', '💉', 'Intubação — sequência rápida', 'Passo a passo, medicamentos e ventilação inicial'],
           ['#/codigos', '⏱️', 'Códigos de emergência', 'Sepse, AVC, IAM e Trauma cronometrados'],
           ['#/protocolo/sca', '❤️', 'Síndrome coronariana aguda', 'Conduta inicial'],
@@ -135,6 +138,7 @@
           ['#/calc/anion-gap', '🧪', 'Ânion gap', 'Acidose metabólica'],
           ['#/calc/osmolalidade', '🧪', 'Osmolalidade', 'Calculada e gap osmolar'],
           ['#/protocolo/hipona', '📑', 'Hiponatremia', 'Avaliação e correção segura'],
+          ['#/calc/reposicao-k', '🔋', 'Reposição de potássio (KCl EV)', 'Concentração e velocidade com limites do acesso'],
           ['#/protocolo/hiperk', '📑', 'Hipercalemia', 'Estabilização e tratamento'],
           ['#/protocolo/cad', '📑', 'Cetoacidose diabética', 'Hidratação, insulina e potássio']] },
         { t: 'Terapêutica e exames', ic: '💊', itens: [
@@ -187,6 +191,7 @@
           ['#/calc/kcal-np', '🍽️', 'Calorias da nutrição parenteral', 'Glicose, lipídios e aminoácidos'],
           ['#/calc/vig', '🍬', 'Velocidade de infusão de glicose', 'mg/kg/min'],
           ['#/calc/eletrolitos', '🧂', 'Eletrólitos', 'mEq ↔ mL das ampolas'],
+          ['#/calc/reposicao-k', '🔋', 'Reposição de potássio (KCl EV)', 'Concentração e velocidade com limites do acesso'],
           ['#/calc/osmolalidade', '🧪', 'Osmolalidade', 'Calculada e gap osmolar'],
           ['#/protocolo/nutricao-enteral', '📑', 'Nutrição enteral', 'Administração e cuidados']] },
         { t: 'Segurança e farmacovigilância', ic: '🛡️', itens: [

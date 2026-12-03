@@ -321,7 +321,15 @@
     if (peso > 0) { k.porKg = k.total / peso; k.protKg = a / peso; }
     return k;
   }
+  /** Reposição de KCl: mEq prescritos, mEq/mL da apresentação, volume do soro (mL) e tempo (h). O volume final soma o KCl ao soro. */
+  function reposicaoK(meq, meqMl, volSoro, horas) {
+    if (!(meq > 0) || !(meqMl > 0) || !(volSoro > 0) || !(horas > 0)) return null;
+    var mlKcl = meq / meqMl, volFinal = volSoro + mlKcl;
+    return { mlKcl: mlKcl, volFinal: volFinal, mEq100: meq / volFinal * 100, mEqL: meq / volFinal * 1000, mEqH: meq / horas, mlH: volFinal / horas };
+  }
+
   var api = {
+    reposicaoK: reposicaoK,
     vig: vig, calvert: calvert, dosePorM2: dosePorM2, kcalNP: kcalNP,
     numInfo: numInfo,
     calcioCorrigido: calcioCorrigido, deficitAguaLivre: deficitAguaLivre, CORTICOIDES: CORTICOIDES, equivCorticoide: equivCorticoide,

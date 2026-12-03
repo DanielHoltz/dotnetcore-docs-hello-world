@@ -127,13 +127,13 @@
       conc: { qtd: 600, u: 'mg', vol: 4 } },
 
     { id: 'cloreto-potassio', nome: 'Cloreto de potássio 19,1%', classe: 'Eletrólito — ALTA VIGILÂNCIA',
-      apresentacao: 'Ampola 10 mL — 2,5 mEq/mL',
+      apresentacao: 'Ampola 10 mL — 2,56 mEq/mL (25,6 mEq por ampola)',
       reconstituicao: 'Não necessita.',
       diluicao: 'SEMPRE diluído em SF 0,9% ou SG 5%. Acesso periférico: até 10 mEq em 100 mL (HSL/São Camilo); concentrações maiores somente em CVC/PICC.',
       administracao: 'Infusão em bomba. Periférico: máx. 10 mEq/h. Central com monitorização cardíaca: até 20–40 mEq/h conforme protocolo (bula: até 20 mEq/h).',
       estabilidade: 'Homogeneizar bem após adicionar ao soro.',
       obs: 'NUNCA administrar EV direto nem usar como diluente (risco de parada cardíaca). Vesicante. Dupla checagem. Armazenamento segregado.',
-      conc: { qtd: 25, u: 'mEq', vol: 10 } },
+      conc: { qtd: 25.6, u: 'mEq', vol: 10 } },
 
     { id: 'dexametasona', nome: 'Dexametasona', classe: 'Corticosteroide',
       apresentacao: 'Ampola 4 mg/mL (2,5 mL = 10 mg)',

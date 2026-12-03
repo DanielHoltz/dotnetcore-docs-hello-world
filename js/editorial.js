@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
   var EDITORIAL = {
-    versao: '2026.12.22',
+    versao: '2026.12.23',
     data: '2026-12-02',
     contato: '',
     conselho: [
@@ -19,6 +19,7 @@
       'Correções são registradas no histórico com data e versão do conteúdo.', 'Relatos de erro enviados pelo app são triados pelo conselho; erros de dose têm prioridade máxima e são corrigidos e comunicados.',
       'Revisão completa periódica (sugestão: anual) e sempre que uma diretriz de referência for atualizada.'],
     historico: [
+      ['2026-12-03', '2026.12.23', 'Checklist rápido do choque (reconhecer, estabilizar, tipo provável, tratar e reavaliar, com horários e registro); calculadora de reposição de potássio (KCl EV) com limites de concentração e velocidade por acesso; texto pronto em todas as calculadoras e no preparo para o paciente. Correção: KCl 19,1% = 2,56 mEq/mL (25,6 mEq por ampola) na ficha, como na tabela de eletrólitos.'],
       ['2026-12-03', '2026.12.22', 'Texto pronto para copiar na infusão contínua, no formato da área: Prescrição sugerida (Medicina), Resumo do preparo e da administração (Enfermagem), Resumo para validação farmacêutica (Farmácia) e Resumo do cálculo (Estudo).'],
       ['2026-12-03', '2026.12.21', 'Perfis por área: Enfermagem (enfermeiros, técnicos e auxiliares), Medicina, Farmácia e Estudante. Escolha no primeiro acesso, tela inicial personalizada e página “Para você” com o conteúdo, o checklist de início do plantão, a legislação e o estudo de cada área.'],
       ['2026-12-03', '2026.12.20', 'Novo nome: Plantonista (antes EnfCalc). Assinatura dentro dos apps da Google Play e da App Store.'],
