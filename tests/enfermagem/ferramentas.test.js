@@ -66,3 +66,14 @@ test('modelos: encaminhamento e pastas', () => {
   assert.deepStrictEqual(g.map(x => x.pasta), ['A', 'Sem pasta']);
   assert.deepStrictEqual(g[0].itens.map(x => x.m.titulo), ['a', 'z']);
 });
+
+const Vivo = require('../../wwwroot/enfermagem/js/vivo.js');
+test('vivo: intervalo entre gotas e desenhos', () => {
+  assert.strictEqual(Vivo.intervalo(60), 1000);
+  assert.ok(Math.abs(Vivo.intervalo(21) - 2857.14) < 0.1);
+  assert.strictEqual(Vivo.intervalo(0), null);
+  assert.strictEqual(Vivo.intervalo(NaN), null);
+  assert.match(Vivo.soro(), /aria-hidden="true"/);
+  assert.match(Vivo.cabecalho('ecg', 'A & B', 'x<y'), /A &amp; B/);
+  assert.match(Vivo.cabecalho('ecg', 'A', 'x<y'), /x&lt;y/);
+});

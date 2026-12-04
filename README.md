@@ -101,6 +101,13 @@ App de apoio ao plantão para profissionais de saúde, com foco na enfermagem (P
 
 As calculadoras novas ficam na categoria **Fisioterapia e reabilitação**. Todo o conteúdo novo aguarda revisão do conselho editorial (um fisioterapeuta).
 
+## Visual clínico e animações
+
+- Topo e menu lateral claros, painel inicial em tons suaves (sem a grade "tecnológica"); o tema escuro continua disponível.
+- Ilustrações em traço leve, animadas e discretas (`js/vivo.js`): soro → câmara de gotejamento → equipo → cateter no início (toque abre o gotejamento), ECG em Protocolos, gotas em Cálculos, pulmão respirando na UTI e checklist no Plantão.
+- Gotejador nas calculadoras de gotejamento e tempo de infusão: a câmara pinga no ritmo calculado (acima de 180 gotas/min mostra fluxo contínuo), com a dica de conferir contando por 15 s × 4.
+- Tudo respeita "reduzir movimento" do sistema.
+
 ## Urgências, trombólise, diluições e modelos
 
 - **Urgências** (`#/urgencias`): ferramentas e protocolos agrupados por sistema, com filtro (lembrado em `urgFiltro`; na faixa Pediatria a seção pediátrica vem primeiro).

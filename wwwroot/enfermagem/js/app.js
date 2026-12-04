@@ -1322,7 +1322,8 @@
     var pf = profissao(), aba = store.get('homeAba', 'conteudo') === 'plantao' ? 'plantao' : 'conteudo', vista = store.get('homeVista', 'grade') === 'lista' ? 'lista' : 'grade';
     $app.innerHTML =
       '<section class="home-hero"><svg class="ecg" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 H170 l10 -4 l8 4 H220 l8 -26 l10 48 l9 -30 l6 8 H330 l12 -6 l10 6 H600"/></svg>' +
-        '<div class="hh-top"><span id="hh-status" class="hh-status on" role="status" aria-live="polite">Online</span>' + contaChip() + '<span class="hh-clock" id="hh-clock">--:--</span></div>' +
+        (window.Vivo ? '<a class="hh-arte" href="#/calc/gotejamento" aria-label="Calcular gotejamento" title="Calcular gotejamento">' + window.Vivo.soro() + '</a>' : '') +
+        '<div class="hh-top"><span id="hh-status" class="hh-status on" role="status" aria-live="polite">Online</span>' + contaChip() + '<span class="hh-clock" id="hh-clock">' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '</span></div>' +
         (loadInst() ? '<p class="hh-inst">🏥 ' + esc(loadInst().nome) + '</p>' : '') + '<p class="hh-data">' + esc(hoje) + '</p><h2 class="hh-t">' + saudacao() + '!</h2><p class="hh-sub">' + esc(pf ? pf.sub : 'Cálculos, medicamentos, protocolos e estudo para o seu plantão — em um só lugar.') + '</p>' +
         '<div class="faixa" role="radiogroup" aria-label="Paciente">' + [['a', '🧑', 'Adulto'], ['p', '🧒', 'Pediatria']].map(function (x) { var on = (faixaPed() ? 'p' : 'a') === x[0]; return '<button type="button" role="radio" data-faixa="' + x[0] + '" aria-checked="' + on + '"' + (on ? ' class="on"' : '') + '>' + x[1] + ' ' + x[2] + '</button>'; }).join('') + '</div>' +
         '<button type="button" class="hh-search" id="hh-search"><span>🔍</span><span class="hh-ph">Medicamento, nome comercial, cálculo, protocolo…</span><kbd>/</kbd></button>' +
@@ -3075,11 +3076,12 @@
     return '<a class="sim-banner" href="#/simuladores"><span class="sim-tag">SIMULAÇÃO</span><span class="sim-ic">🎓</span><span class="sim-t"><b>Simulação e treino</b><small>' +
       (curto ? 'Simuladores, casos e quiz — para estudo' : 'Área separada de estudo: simuladores, ' + window.Simulacao.CASOS.length + ' casos clínicos e quiz de ' + window.Simulacao.AREAS.length + ' áreas') + '</small></span><span class="chev">›</span></a>';
   }
+  function pgHead(tipo, t, sub) { return window.Vivo ? window.Vivo.cabecalho(tipo, t, sub) : '<p class="lead">' + esc(sub) + '</p>'; }
   function viewUTI() {
     setHeader('UTI', false);
     var a = store.get('avmEstado', null), cs = store.get('codigos', {}), ativos = Object.keys(cs).filter(function (k) { return cs[k] && cs[k].inicio && !cs[k].fim; });
     $app.innerHTML =
-      '<p class="lead">Ferramentas para o paciente crítico, à beira do leito.</p>' +
+      pgHead('pulmao', 'Terapia intensiva', 'Ferramentas para o paciente crítico, à beira do leito.') +
       '<a class="uti-hero" href="#/assistente-vm"><span class="uti-hero-ic">🫁</span><span class="uti-hero-t"><small>ASSISTENTE DO PACIENTE</small><b>Ventilação inicial e sedoanalgesia</b>' +
         '<span>' + (a && a.altura ? 'Último: ' + esc((U.CONDICOES[a.cond] || {}).nome || '') + ' · ' + esc((a.meds || []).map(function (k) { return U.MEDS_UTI[k].nome; }).join(', ') || 'sem medicações') : 'Dados do paciente → parâmetros do ventilador, VNI, alto fluxo, doses, vazões e alertas') + '</span></span><span class="chev">›</span></a>' +
       (ativos.length ? '<div class="alert bad">⏱️ ' + ativos.map(function (k) { return '<a href="#/codigo/' + k + '">' + esc(U.CODIGOS[k].nome) + ' em andamento</a>'; }).join(' · ') + '</div>' : '') +
@@ -4285,7 +4287,7 @@
   // ---- Plantão: hub das ferramentas do turno ----
   function viewTurno() {
     setHeader('Plantão', false);
-    $app.innerHTML = '<p class="lead">Tudo o que você usa durante o turno, em um lugar.</p>' + painelTurno(true) +
+    $app.innerHTML = pgHead('lista', 'Seu turno', 'Tudo o que você usa durante o turno, em um lugar.') + painelTurno(true) +
       secT('Ao lado do leito') + '<div class="list">' +
         card('#/aplicacao', '💉', 'Aplicação de medicamentos', 'Vias, 9 certos, sonda, agulhas e conversões', 'view:aplicacao') +
         card('#/scanner', '📷', 'Ler caixa do medicamento', 'Código de barras → ficha, nome comercial e tipo', 'view:scanner') +
@@ -4346,7 +4348,7 @@
   function viewCalcList() {
     setHeader('Cálculos', false);
     var grupos = [{ id: 'g-infusao', icon: '💧', nome: 'Infusão' }].concat(CATS.filter(function (c) { return c.id !== 'infusao'; }).map(function (c) { return { id: 'g-' + c.id, icon: c.icon, nome: c.nome, cat: c.id }; }));
-    $app.innerHTML =
+    $app.innerHTML = pgHead('gotas', 'Cálculos do plantão', 'Infusão, preparo, soluções, pediatria e avaliação — com a conta mostrada.') +
       '<div class="chipnav" role="navigation" aria-label="Categorias">' + grupos.map(function (g) { return '<button type="button" class="chipnav-b" data-go="' + g.id + '">' + g.icon + ' ' + esc(g.nome.split(' ')[0]) + '</button>'; }).join('') + '</div>' +
       '<h2 id="g-infusao">💧 Infusão e gotejamento</h2><div class="list">' + card('#/infusao', '🫀', 'Infusão contínua / DVA', 'mcg/kg/min ↔ mL/h com predefinições', 'view:infusao') +
         card('#/hipodermoclise', '💧', 'Hipodermóclise', 'Vazão por sítio e medicamentos por via SC', 'view:hipo') +
@@ -4713,6 +4715,11 @@
   // calculadoras de preparo/administração (texto no formato da área); as demais geram "Registro do cálculo"
   var CALC_MED = ['gotejamento', 'tempo-infusao', 'vazao-bomba', 'dose', 'reconstituicao', 'penicilina', 'transformacao-soro', 'eletrolitos', 'dose-peso', 'aprazamento',
     'holliday', 'dose-m2', 'carboplatina', 'corticoides', 'reposicao-k', 'kcal-np', 'vig', 'parkland'];
+  // gotas/min a mostrar no gotejador de cada calculadora
+  var GOTEJA = {
+    'gotejamento': function (v) { var r = C.gotejamento(v.vol, (v.h || 0) * 60 + (v.min || 0), +v.eq); return r ? r.gotasMin : null; },
+    'tempo-infusao': function (v) { return v.gts > 0 ? v.gts : null; }
+  };
   function viewCalc(id, drugId) {
     var c = CALCS.filter(function (x) { return x.id === id; })[0];
     if (!c) return viewNotFound();
@@ -4722,9 +4729,15 @@
     $app.innerHTML = '<div class="head-row"><p class="lead">' + esc(c.desc) + '</p>' + favButton('calc:' + c.id) + '</div>' +
       (med ? '<div class="alias-box">💊 <b>' + esc(med) + '</b><br><small>Informe a apresentação que você tem em mãos (veja o rótulo). <a href="#/droga/' + esc(drugId) + '">Voltar à ficha</a></small></div>' : '') +
       '<form class="form" id="calc-form" autocomplete="off" onsubmit="return false">' + c.fields.map(function (f) { return fieldHtml(f); }).join('') + '</form>' +
+      (GOTEJA[c.id] && window.Vivo ? '<div id="calc-viz"></div>' : '') +
       '<div id="calc-out" aria-live="polite"></div><div id="calc-tp"></div>' +
       '<button class="btn ghost" id="btn-clear" type="button">Limpar campos</button>';
     var form = document.getElementById('calc-form');
+    var $viz = document.getElementById('calc-viz');
+    if ($viz) {   // gotejador: a câmara pinga no ritmo do resultado
+      var gotejador = window.Vivo.gotejador($viz), vizAtualiza = function () { var v = null; try { v = readValues(form, c.fields); } catch (e) { v = null; } gotejador.definir(v ? GOTEJA[c.id](v) : null, v && +v.eq === 60); };
+      form.addEventListener('input', vizAtualiza); form.addEventListener('change', vizAtualiza); setTimeout(vizAtualiza, 0);
+    }
     // rascunho da calculadora: lembra os valores ao trocar de tela (só nesta sessão do navegador)
     var chaveR = 'enfcalc.rasc.' + c.id;
     if (!drugId) { try { var rasc = JSON.parse(sessionStorage.getItem(chaveR) || 'null'); if (rasc) Object.keys(rasc).forEach(function (k) {
@@ -6569,7 +6582,7 @@
   }
   function viewProtocolos() {
     setHeader('Protocolos', false);
-    $app.innerHTML = '<p class="lead">Condutas resumidas para a enfermagem, com passo a passo, medicamentos e link para o Manual MSD.</p>' +
+    $app.innerHTML = pgHead('ecg', 'Protocolos clínicos', 'Condutas resumidas para a enfermagem, com passo a passo, medicamentos e link para o Manual MSD.') +
       '<div class="search"><input id="pq" type="search" placeholder="Buscar protocolo…" aria-label="Buscar protocolo"></div><div id="pl"></div>' +
       '<p class="disclaimer">Texto próprio, elaborado a partir do Manual MSD (edição profissional) e de diretrizes consolidadas. Siga o protocolo da sua instituição.</p>';
     var pq = document.getElementById('pq');
