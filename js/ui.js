@@ -15,7 +15,7 @@
     if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
     var b = document.getElementById('btn-tema'); if (b) { b.textContent = ICONE[t]; b.setAttribute('aria-label', 'Tema: ' + (t === 'auto' ? 'automático' : t === 'dark' ? 'escuro' : 'claro')); }
     var escuro = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-    var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', escuro ? '#0b1220' : '#0f766e');
+    var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', escuro ? '#0b1220' : '#ffffff');
   }
   var tema = ls('tema') || 'auto';
   aplicaTema(tema);
